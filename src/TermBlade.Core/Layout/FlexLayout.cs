@@ -1,20 +1,15 @@
 namespace TermBlade.Core.Layout;
 
-/// <summary>
-/// Represents flex layout.
-/// </summary>
+/// <summary>Computes local coordinates for single-line flex containers and absolute children.</summary>
 public static class FlexLayout
 {
-  /// <summary>
-  /// Calculate.
-  /// </summary>
-  /// <param name="root">The root value.</param>
-  /// <param name="containerWidth">The containerWidth value.</param>
-  /// <param name="containerHeight">The containerHeight value.</param>
+  /// <summary>Assigns the outer rectangle and recursively lays out descendants.</summary>
+  /// <param name="root">Root of the tree to update in place.</param>
+  /// <param name="containerWidth">Available terminal columns.</param>
+  /// <param name="containerHeight">Available terminal rows.</param>
   public static void Calculate(FlexNode root, int containerWidth, int containerHeight)
   {
-    root.ComputedX = 0;
-    root.ComputedY = 0;
+    root.ComputedX = root.ComputedY = 0;
     root.ComputedWidth = containerWidth;
     root.ComputedHeight = containerHeight;
     LayoutNode(root);
@@ -22,221 +17,115 @@ public static class FlexLayout
 
   private static void LayoutNode(FlexNode node)
   {
-    List<FlexNode> flexItems;
-    List<FlexNode> absoluteItems;
+    FlexNode[] children;
     lock (node.Children)
     {
       if (node.Children.Count == 0) return;
-      flexItems = new(node.Children.Count);
-      absoluteItems = new();
-      foreach (var child in node.Children)
-      {
-        if (child.Position == "absolute") absoluteItems.Add(child);
-        else flexItems.Add(child);
-      }
+      children = node.Children.ToArray();
     }
 
-    bool isRow = node.FlexDirection == FlexDirection.Row || node.FlexDirection == FlexDirection.RowReverse;
-    bool isReverse = node.FlexDirection == FlexDirection.RowReverse || node.FlexDirection == FlexDirection.ColumnReverse;
-
-    int innerX = node.PaddingLeft;
-    int innerY = node.PaddingTop;
-    int innerWidth = Math.Max(0, node.ComputedWidth - node.PaddingLeft - node.PaddingRight);
-    int innerHeight = Math.Max(0, node.ComputedHeight - node.PaddingTop - node.PaddingBottom);
-
-    // Position absolute children
-    foreach (var child in absoluteItems)
+    int width = Math.Max(0, node.ComputedWidth - node.PaddingLeft - node.PaddingRight);
+    int height = Math.Max(0, node.ComputedHeight - node.PaddingTop - node.PaddingBottom);
+    int count = 0;
+    foreach (var child in children)
     {
-      int cw = child.Width.Type == LayoutDimension.DimType.Auto
-          ? innerWidth
-          : (int)child.Width.Resolve(innerWidth);
-      int ch = child.Height.Type == LayoutDimension.DimType.Auto
-          ? innerHeight
-          : (int)child.Height.Resolve(innerHeight);
+      if (child.Position == "absolute") PlaceAbsolute(node, child, width, height);
+      else children[count++] = child;
+    }
+    if (count == 0) return;
 
-      if (child.Right.HasValue && !child.Left.HasValue)
-        child.ComputedX = node.ComputedWidth - cw - child.Right.Value;
-      else
-        child.ComputedX = child.Left ?? 0;
-
-      if (child.Bottom.HasValue && !child.Top.HasValue)
-        child.ComputedY = node.ComputedHeight - ch - child.Bottom.Value;
-      else
-        child.ComputedY = child.Top ?? 0;
-
-      child.ComputedWidth = cw;
-      child.ComputedHeight = ch;
+    var items = children.AsSpan(0, count);
+    bool row = node.FlexDirection is FlexDirection.Row or FlexDirection.RowReverse;
+    bool reverse = node.FlexDirection is FlexDirection.RowReverse or FlexDirection.ColumnReverse;
+    int length = row ? width : height;
+    int origin = row ? node.PaddingLeft : node.PaddingTop;
+    var sizes = new float[count];
+    float remaining = Distribute(items, sizes, length, row);
+    var (offset, gap) = Spacing(node.JustifyContent, remaining, count);
+    float cursor = reverse ? origin + length - offset : origin + offset;
+    for (int i = 0; i < items.Length; i++)
+    {
+      var child = items[i];
+      int before = row ? child.MarginLeft : child.MarginTop;
+      int after = row ? child.MarginRight : child.MarginBottom;
+      float start = reverse ? cursor - after - sizes[i] : cursor + before;
+      PlaceChild(node, child, row, start, sizes[i], row ? height : width);
+      cursor = reverse ? start - before - gap : start + sizes[i] + after + gap;
       LayoutNode(child);
     }
+  }
 
-    if (flexItems.Count == 0) return;
+  private static void PlaceAbsolute(FlexNode parent, FlexNode child, int width, int height)
+  {
+    child.ComputedWidth = (int)child.Width.Resolve(width);
+    child.ComputedHeight = (int)child.Height.Resolve(height);
+    child.ComputedX = child.Left ?? (child.Right is int right ? parent.ComputedWidth - child.ComputedWidth - right : 0);
+    child.ComputedY = child.Top ?? (child.Bottom is int bottom ? parent.ComputedHeight - child.ComputedHeight - bottom : 0);
+    LayoutNode(child);
+  }
 
-    // Compute base sizes for flex items
-    var baseSizes = new float[flexItems.Count];
-    float totalBase = 0;
-    float totalGrow = 0;
-    float totalShrink = 0;
-
-    for (int i = 0; i < flexItems.Count; i++)
+  private static float Distribute(ReadOnlySpan<FlexNode> items, Span<float> sizes, int length, bool row)
+  {
+    float basis = 0, grow = 0, shrink = 0;
+    int margins = 0;
+    for (int i = 0; i < items.Length; i++)
     {
-      var child = flexItems[i];
-      float margin = isRow
-          ? child.MarginLeft + child.MarginRight
-          : child.MarginTop + child.MarginBottom;
-
-      float baseSize;
-      if (child.FlexBasis.Type != LayoutDimension.DimType.Auto)
-      {
-        baseSize = child.FlexBasis.Resolve(isRow ? innerWidth : innerHeight);
-      }
-      else if (isRow && child.Width.Type != LayoutDimension.DimType.Auto)
-      {
-        baseSize = child.Width.Resolve(innerWidth);
-      }
-      else if (!isRow && child.Height.Type != LayoutDimension.DimType.Auto)
-      {
-        baseSize = child.Height.Resolve(innerHeight);
-      }
-      else
-      {
-        baseSize = 0;
-      }
-
-      baseSizes[i] = baseSize + margin;
-      totalBase += baseSize + margin;
-      totalGrow += child.FlexGrow;
-      totalShrink += child.FlexShrink;
+      var child = items[i];
+      var dimension = row ? child.Width : child.Height;
+      if (child.FlexBasis.Type != LayoutDimension.DimType.Auto) dimension = child.FlexBasis;
+      sizes[i] = dimension.Type == LayoutDimension.DimType.Auto ? 0 : dimension.Resolve(length);
+      basis += sizes[i];
+      margins += row ? child.MarginLeft + child.MarginRight : child.MarginTop + child.MarginBottom;
+      grow += child.FlexGrow;
+      shrink += child.FlexShrink;
     }
 
-    float containerMain = isRow ? innerWidth : innerHeight;
-    float freeSpace = containerMain - totalBase;
-
-    // Distribute free space
-    var finalSizes = new float[flexItems.Count];
-    for (int i = 0; i < flexItems.Count; i++)
+    float free = length - margins - basis;
+    float weight = free > 0 ? grow : shrink;
+    float used = 0;
+    for (int i = 0; i < items.Length; i++)
     {
-      var child = flexItems[i];
-      float margin = isRow
-          ? child.MarginLeft + child.MarginRight
-          : child.MarginTop + child.MarginBottom;
-
-      float size = baseSizes[i] - margin;
-
-      if (freeSpace > 0 && totalGrow > 0 && child.FlexGrow > 0)
-        size += freeSpace * (child.FlexGrow / totalGrow);
-      else if (freeSpace < 0 && totalShrink > 0 && child.FlexShrink > 0)
-        size += freeSpace * (child.FlexShrink / totalShrink);
-
-      // Apply min/max constraints
-      float minMain = isRow
-          ? child.MinWidth.Resolve(innerWidth)
-          : child.MinHeight.Resolve(innerHeight);
-      float maxMain = isRow
-          ? (child.MaxWidth.Type == LayoutDimension.DimType.Auto ? float.MaxValue : child.MaxWidth.Resolve(innerWidth))
-          : (child.MaxHeight.Type == LayoutDimension.DimType.Auto ? float.MaxValue : child.MaxHeight.Resolve(innerHeight));
-
-      size = Math.Max(minMain, Math.Min(maxMain, size));
-      finalSizes[i] = size;
+      var child = items[i];
+      float factor = free > 0 ? child.FlexGrow : child.FlexShrink;
+      if (weight > 0 && factor > 0) sizes[i] += free * (factor / weight);
+      float minimum = (row ? child.MinWidth : child.MinHeight).Resolve(length);
+      var maximum = row ? child.MaxWidth : child.MaxHeight;
+      if (maximum.Type != LayoutDimension.DimType.Auto)
+        sizes[i] = Math.Min(sizes[i], maximum.Resolve(length));
+      sizes[i] = Math.Max(minimum, sizes[i]);
+      used += sizes[i];
     }
+    return length - margins - used;
+  }
 
-    // JustifyContent positioning
-    float usedSpace = finalSizes.Sum(s => s) +
-        flexItems.Select((c, i) => isRow ? c.MarginLeft + c.MarginRight : c.MarginTop + c.MarginBottom).Sum();
-    float remaining = containerMain - usedSpace;
+  private static (float Offset, float Gap) Spacing(JustifyContent alignment, float free, int count) =>
+      alignment switch
+      {
+        JustifyContent.FlexEnd => (free, 0),
+        JustifyContent.Center => (free / 2, 0),
+        JustifyContent.SpaceBetween when count > 1 => (0, free / (count - 1)),
+        JustifyContent.SpaceAround => (free / count / 2, free / count),
+        JustifyContent.SpaceEvenly => (free / (count + 1), free / (count + 1)),
+        _ => (0, 0)
+      };
 
-    float startOffset = 0;
-    float gap = 0;
-
-    switch (node.JustifyContent)
+  private static void PlaceChild(FlexNode parent, FlexNode child, bool row, float start, float size, int cross)
+  {
+    int origin = row ? parent.PaddingTop : parent.PaddingLeft;
+    int before = row ? child.MarginTop : child.MarginLeft;
+    int after = row ? child.MarginBottom : child.MarginRight;
+    var dimension = row ? child.Height : child.Width;
+    float extent = dimension.Type == LayoutDimension.DimType.Auto
+        ? Math.Max(0, cross - before - after) : dimension.Resolve(cross);
+    float position = origin + (parent.AlignItems switch
     {
-      case JustifyContent.FlexEnd:
-        startOffset = remaining;
-        break;
-      case JustifyContent.Center:
-        startOffset = remaining / 2f;
-        break;
-      case JustifyContent.SpaceBetween:
-        if (flexItems.Count > 1) gap = remaining / (flexItems.Count - 1);
-        break;
-      case JustifyContent.SpaceAround:
-        gap = remaining / flexItems.Count;
-        startOffset = gap / 2f;
-        break;
-      case JustifyContent.SpaceEvenly:
-        gap = remaining / (flexItems.Count + 1);
-        startOffset = gap;
-        break;
-    }
-
-    float mainPos = (isRow ? innerX : innerY) + startOffset;
-    if (isReverse)
-      mainPos = (isRow ? innerX + innerWidth : innerY + innerHeight) - startOffset;
-
-    // Position items
-    for (int i = 0; i < flexItems.Count; i++)
-    {
-      var child = flexItems[i];
-      float mainSize = finalSizes[i];
-      float marginBefore = isRow ? child.MarginLeft : child.MarginTop;
-      float marginAfter = isRow ? child.MarginRight : child.MarginBottom;
-
-      // Cross axis size
-      float crossSize;
-      if (isRow)
-      {
-        if (child.Height.Type != LayoutDimension.DimType.Auto)
-          crossSize = child.Height.Resolve(innerHeight);
-        else if (node.AlignItems == AlignItems.Stretch)
-          crossSize = innerHeight - child.MarginTop - child.MarginBottom;
-        else
-          crossSize = innerHeight - child.MarginTop - child.MarginBottom;
-      }
-      else
-      {
-        if (child.Width.Type != LayoutDimension.DimType.Auto)
-          crossSize = child.Width.Resolve(innerWidth);
-        else if (node.AlignItems == AlignItems.Stretch)
-          crossSize = innerWidth - child.MarginLeft - child.MarginRight;
-        else
-          crossSize = innerWidth - child.MarginLeft - child.MarginRight;
-      }
-
-      // Cross axis position (AlignItems)
-      float crossPos;
-      float crossContainer = isRow ? innerHeight : innerWidth;
-      float crossMarginBefore = isRow ? child.MarginTop : child.MarginLeft;
-      float crossMarginAfter = isRow ? child.MarginBottom : child.MarginRight;
-
-      switch (node.AlignItems)
-      {
-        case AlignItems.FlexEnd:
-          crossPos = (isRow ? innerY : innerX) + crossContainer - crossSize - crossMarginAfter;
-          break;
-        case AlignItems.Center:
-          crossPos = (isRow ? innerY : innerX) + (crossContainer - crossSize) / 2f;
-          break;
-        default:
-          crossPos = (isRow ? innerY : innerX) + crossMarginBefore;
-          break;
-      }
-
-      if (isReverse)
-        mainPos -= mainSize + marginAfter;
-
-      int cx = isRow ? (int)(mainPos + marginBefore) : (int)crossPos;
-      int cy = isRow ? (int)crossPos : (int)(mainPos + marginBefore);
-
-      child.ComputedX = cx;
-      child.ComputedY = cy;
-      child.ComputedWidth = isRow ? (int)mainSize : (int)crossSize;
-      child.ComputedHeight = isRow ? (int)crossSize : (int)mainSize;
-
-      if (!isReverse)
-        mainPos += mainSize + marginBefore + marginAfter + gap;
-      else
-        mainPos -= marginBefore + gap;
-
-      LayoutNode(child);
-    }
+      AlignItems.FlexEnd => cross - extent - after,
+      AlignItems.Center => (cross - extent) / 2,
+      _ => before
+    });
+    child.ComputedX = (int)(row ? start : position);
+    child.ComputedY = (int)(row ? position : start);
+    child.ComputedWidth = (int)(row ? size : extent);
+    child.ComputedHeight = (int)(row ? extent : size);
   }
 }
