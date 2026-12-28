@@ -76,7 +76,11 @@ try:
     wait_for(lambda: not alive())
     assert child.wait() == 0
     if not windows:
-        assert termios.tcgetattr(slave) == before, "terminal attributes leaked"
+        after = termios.tcgetattr(slave)
+        changes = {name: (original, current) for name, original, current in zip(
+            ("iflag", "oflag", "cflag", "lflag", "ispeed", "ospeed", "cc"), before, after)
+            if original != current}
+        assert not changes, f"terminal attributes leaked: {changes}"
         wait_for(lambda: b"\x1b[?1049l" in b"".join(chunks))
     print("Terminal check passed for", args[0])
 finally:
