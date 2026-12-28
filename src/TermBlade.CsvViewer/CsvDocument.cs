@@ -1,7 +1,7 @@
 namespace TermBlade.CsvViewer;
 
 /// <summary>
-/// Represents a parsed delimited text document with optional headers.
+/// Holds parsed rows, column headers and the detected or supplied separator.
 /// </summary>
 public sealed class CsvDocument
 {
@@ -15,16 +15,16 @@ public sealed class CsvDocument
     ColumnCount = Math.Max(headers.Count, dataRows.Count == 0 ? 0 : dataRows.Max(row => row.Count));
   }
 
-  /// <summary>Gets the column header labels.</summary>
+  /// <summary>Column names for the parsed table.</summary>
   public IReadOnlyList<string> Headers { get; }
 
-  /// <summary>Gets the parsed data rows.</summary>
+  /// <summary>Data records in input order.</summary>
   public IReadOnlyList<IReadOnlyList<string>> Rows => _dataRows;
 
-  /// <summary>Gets the delimiter used to parse the document.</summary>
+  /// <summary>Character separating fields in a record.</summary>
   public char Delimiter { get; }
 
-  /// <summary>Gets the maximum number of columns across headers and rows.</summary>
+  /// <summary>Maximum field count across the headers and all data rows.</summary>
   public int ColumnCount { get; }
 
   /// <summary>Loads and parses a CSV document from a file path.</summary>

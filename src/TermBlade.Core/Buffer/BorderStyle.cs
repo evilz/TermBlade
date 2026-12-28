@@ -3,7 +3,7 @@ using System;
 namespace TermBlade.Core.Buffer
 {
   /// <summary>
-  /// Defines border style values.
+  /// Selects the glyph set for corners and strokes.
   /// </summary>
   public enum BorderStyle
   {
@@ -18,7 +18,7 @@ namespace TermBlade.Core.Buffer
   }
 
   /// <summary>
-  /// Defines border sides values.
+  /// Combine flags to draw specific edges of a rectangle.
   /// </summary>
   [Flags]
   public enum BorderSides
@@ -38,7 +38,7 @@ namespace TermBlade.Core.Buffer
   }
 
   /// <summary>
-  /// Defines text alignment values.
+  /// Places text within the columns available for a line.
   /// </summary>
   public enum TextAlignment
   {
@@ -51,33 +51,33 @@ namespace TermBlade.Core.Buffer
   }
 
   /// <summary>
-  /// Represents border chars.
+  /// Stores corner and edge glyphs for drawing a rectangular border.
   /// </summary>
   public static class BorderChars
   {
     // Index layout: 0=topLeft, 1=topRight, 2=bottomLeft, 3=bottomRight,
     //               4=horizontal, 5=vertical, 6=topT, 7=bottomT, 8=leftT, 9=rightT, 10=cross
     /// <summary>
-    /// Gets the single.
+    /// Uses single-line box drawing characters.
     /// </summary>
     public static readonly int[] Single = { '┌', '┐', '└', '┘', '─', '│', '┬', '┴', '├', '┤', '┼' };
     /// <summary>
-    /// Gets the double.
+    /// Uses double-line box drawing characters.
     /// </summary>
     public static readonly int[] Double = { '╔', '╗', '╚', '╝', '═', '║', '╦', '╩', '╠', '╣', '╬' };
     /// <summary>
-    /// Gets the rounded.
+    /// Uses curved corners with single-line edges.
     /// </summary>
     public static readonly int[] Rounded = { '╭', '╮', '╰', '╯', '─', '│', '┬', '┴', '├', '┤', '┼' };
     /// <summary>
-    /// Gets the heavy.
+    /// Uses thick strokes for the box outline.
     /// </summary>
     public static readonly int[] Heavy = { '┏', '┓', '┗', '┛', '━', '┃', '┳', '┻', '┣', '┫', '╋' };
 
     /// <summary>
-    /// Get chars.
+    /// Selects border glyphs for the requested stroke style.
     /// </summary>
-    /// <param name="style">The style value.</param>
+    /// <param name="style">Name of the line or text style to use.</param>
     public static int[] GetChars(BorderStyle style) => style switch
     {
       BorderStyle.Double => Double,

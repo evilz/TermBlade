@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents select.
+/// Highlights one option in a keyboard-navigable list.
 /// </summary>
 public sealed class Select : RenderableComponentBase<SelectRenderable>
 {

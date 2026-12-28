@@ -14,14 +14,14 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
     private Task _tail = Task.CompletedTask;
 
     /// <summary>
-    /// Gets the check access.
+    /// Checks whether the caller is already on the rendering dispatcher.
     /// </summary>
     public override bool CheckAccess() => _isExecuting.Value;
 
     /// <summary>
-    /// Invoke async.
+    /// Schedules work on the serialized rendering dispatcher.
     /// </summary>
-    /// <param name="workItem">The workItem value.</param>
+    /// <param name="workItem">Callback to run on the component dispatcher.</param>
     public override Task InvokeAsync(Action workItem)
     {
       ArgumentNullException.ThrowIfNull(workItem);
@@ -33,9 +33,9 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
     }
 
     /// <summary>
-    /// Invoke async.
+    /// Schedules work on the serialized rendering dispatcher.
     /// </summary>
-    /// <param name="workItem">The workItem value.</param>
+    /// <param name="workItem">Callback to run on the component dispatcher.</param>
     public override Task InvokeAsync(Func<Task> workItem)
     {
       ArgumentNullException.ThrowIfNull(workItem);
@@ -53,9 +53,9 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
     }
 
     /// <summary>
-    /// Member.
+    /// Returns the result of a callback serialized with other component updates.
     /// </summary>
-    /// <param name="workItem">The workItem value.</param>
+    /// <param name="workItem">Callback to run on the component dispatcher.</param>
     public override Task<TResult> InvokeAsync<TResult>(Func<TResult> workItem)
     {
       ArgumentNullException.ThrowIfNull(workItem);
@@ -63,9 +63,9 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
     }
 
     /// <summary>
-    /// Member.
+    /// Returns the result of a callback serialized with other component updates.
     /// </summary>
-    /// <param name="workItem">The workItem value.</param>
+    /// <param name="workItem">Callback to run on the component dispatcher.</param>
     public override Task<TResult> InvokeAsync<TResult>(Func<Task<TResult>> workItem)
     {
       ArgumentNullException.ThrowIfNull(workItem);
@@ -114,7 +114,7 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
   private readonly Dispatcher _dispatcher = new SerializedDispatcher();
 
   /// <summary>
-  /// Gets the dispatcher.
+  /// Serializes component updates for the terminal renderer.
   /// </summary>
   public override Dispatcher Dispatcher => _dispatcher;
 

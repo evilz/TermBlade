@@ -17,19 +17,19 @@ namespace TermBlade.Core.Buffer
     private static int _idSeq;
 
     /// <summary>
-    /// Gets the id.
+    /// Identifier used to distinguish this instance from its peers.
     /// </summary>
     public string Id { get; }
     /// <summary>
-    /// Gets or sets the width.
+    /// Number of columns in the current cell grid.
     /// </summary>
     public int Width { get; private set; }
     /// <summary>
-    /// Gets or sets the height.
+    /// Number of rows in the current cell grid.
     /// </summary>
     public int Height { get; private set; }
     /// <summary>
-    /// Gets or sets the respect alpha.
+    /// Enables alpha-aware drawing when blending cell colors.
     /// </summary>
     public bool RespectAlpha { get; set; }
 
@@ -37,12 +37,12 @@ namespace TermBlade.Core.Buffer
     private bool _disposed;
 
     /// <summary>
-    /// Cell buffer.
+    /// Creates a grid of cells with optional alpha blending.
     /// </summary>
-    /// <param name="width">The width value.</param>
-    /// <param name="height">The height value.</param>
-    /// <param name="id">The id value.</param>
-    /// <param name="respectAlpha">The respectAlpha value.</param>
+    /// <param name="width">Width in terminal columns.</param>
+    /// <param name="height">Height in terminal rows.</param>
+    /// <param name="id">Identifier used to distinguish this instance.</param>
+    /// <param name="respectAlpha">Enable alpha blending for cell writes.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions must be positive and the cell count must fit in an array.</exception>
     public CellBuffer(int width, int height, string? id = null, bool respectAlpha = false)
     {
@@ -98,7 +98,7 @@ namespace TermBlade.Core.Buffer
     }
 
     /// <summary>
-    /// Clear.
+    /// Restores the drawing surface to a blank state.
     /// </summary>
     public void Clear(Rgba? bg = null)
     {
@@ -113,10 +113,10 @@ namespace TermBlade.Core.Buffer
     // ── cell access ───────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Get cell.
+    /// Returns the cell at zero-based coordinates, or null outside the buffer.
     /// </summary>
-    /// <param name="x">The x value.</param>
-    /// <param name="y">The y value.</param>
+    /// <param name="x">Horizontal coordinate in the target surface.</param>
+    /// <param name="y">Vertical coordinate in the target surface.</param>
     public Cell? GetCell(int x, int y)
     {
       Guard();
@@ -198,7 +198,7 @@ namespace TermBlade.Core.Buffer
     // ── draw box ──────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Draw box.
+    /// Draws a rectangular border using the selected line style.
     /// </summary>
     public void DrawBox(int x, int y, int width, int height,
                         Rgba borderColor, Rgba bg,
@@ -268,13 +268,13 @@ namespace TermBlade.Core.Buffer
     }
 
     /// <summary>
-    /// Fill rect.
+    /// Fills the specified rectangle with the supplied color.
     /// </summary>
-    /// <param name="x">The x value.</param>
-    /// <param name="y">The y value.</param>
-    /// <param name="w">The w value.</param>
-    /// <param name="h">The h value.</param>
-    /// <param name="bg">The bg value.</param>
+    /// <param name="x">Horizontal coordinate in the target surface.</param>
+    /// <param name="y">Vertical coordinate in the target surface.</param>
+    /// <param name="w">Width in terminal columns.</param>
+    /// <param name="h">Height in terminal rows.</param>
+    /// <param name="bg">Background fill color.</param>
     public void FillRect(int x, int y, int w, int h, Rgba bg)
     {
       Guard();
@@ -355,10 +355,10 @@ namespace TermBlade.Core.Buffer
     // ── resize ────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Resize.
+    /// Reallocates the cell grid for the requested dimensions.
     /// </summary>
-    /// <param name="width">The width value.</param>
-    /// <param name="height">The height value.</param>
+    /// <param name="width">Width in terminal columns.</param>
+    /// <param name="height">Height in terminal rows.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions must be positive and the cell count must fit in an array.</exception>
     public void Resize(int width, int height)
     {
@@ -590,7 +590,7 @@ namespace TermBlade.Core.Buffer
     // ── IDisposable ───────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Dispose.
+    /// Releases this instance's resources. Repeated calls are safe.
     /// </summary>
     public void Dispose() { _disposed = true; }
   }

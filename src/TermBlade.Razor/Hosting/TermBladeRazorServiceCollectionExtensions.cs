@@ -5,14 +5,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace TermBlade.Razor.Hosting;
 
 /// <summary>
-/// Represents term blade razor service collection extensions.
+/// Registers the services used to render Razor components in a terminal.
 /// </summary>
 public static class TermBladeRazorServiceCollectionExtensions
 {
   extension(IServiceProvider services)
   {
     /// <summary>
-    /// Has term blade razor services.
+    /// Checks whether terminal rendering services are already registered.
     /// </summary>
     public bool HasTermBladeRazorServices =>
         services.GetService<IServiceProviderIsService>() is { } serviceChecker &&
@@ -23,8 +23,9 @@ public static class TermBladeRazorServiceCollectionExtensions
   extension(IServiceCollection services)
   {
     /// <summary>
-    /// Add term blade razor.
+    /// Registers the services required by the terminal component renderer.
     /// </summary>
+    /// <returns>The original collection with terminal services registered.</returns>
     public IServiceCollection AddTermBladeRazor()
     {
       services.AddOptions<TermBladeRazorOptions>();

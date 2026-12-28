@@ -8,23 +8,23 @@ namespace TermBlade.Core.Syntax
   public sealed class StyleDefinition
   {
     /// <summary>
-    /// Gets or sets the name.
+    /// Identifier used to look up this entry.
     /// </summary>
     public string Name { get; set; } = "";
     /// <summary>
-    /// Gets or sets the fg.
+    /// Foreground color used to draw the glyphs.
     /// </summary>
     public Rgba? Fg { get; set; }
     /// <summary>
-    /// Gets or sets the bg.
+    /// Background color behind the glyphs.
     /// </summary>
     public Rgba? Bg { get; set; }
     /// <summary>
-    /// Gets or sets the attributes.
+    /// Terminal style flags applied to the text.
     /// </summary>
     public TextAttributes Attributes { get; set; }
     /// <summary>
-    /// Gets or sets the priority.
+    /// Ordering weight used to resolve overlapping styles.
     /// </summary>
     public int Priority { get; set; }
   }
@@ -38,26 +38,26 @@ namespace TermBlade.Core.Syntax
         new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets the create.
+    /// Creates a registry of named syntax highlighting rules.
     /// </summary>
     public static SyntaxStyle Create() => new SyntaxStyle();
 
     /// <summary>
-    /// Register style.
+    /// Associates a style definition with its lookup name.
     /// </summary>
-    /// <param name="definition">The definition value.</param>
+    /// <param name="definition">Named style and its rendering attributes.</param>
     public void RegisterStyle(StyleDefinition definition)
         => _styles[definition.Name] = definition;
 
     /// <summary>
-    /// Get style.
+    /// Looks up a syntax style by name.
     /// </summary>
-    /// <param name="name">The name value.</param>
+    /// <param name="name">Registered name used for lookup.</param>
     public StyleDefinition? GetStyle(string name)
         => _styles.TryGetValue(name, out var s) ? s : null;
 
     /// <summary>
-    /// Gets the all styles.
+    /// Enumerates the registered syntax styles.
     /// </summary>
     public IEnumerable<StyleDefinition> AllStyles => _styles.Values;
 

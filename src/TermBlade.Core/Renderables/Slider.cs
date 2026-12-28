@@ -5,45 +5,45 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents slider renderable.
+/// Adjusts a number between two limits in discrete steps.
 /// </summary>
 public class SliderRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the min.
+  /// Lower limit for keyboard and mouse changes. Defaults to 0.
   /// </summary>
   public float Min { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the max.
+  /// Upper limit for keyboard and mouse changes. Defaults to 100.
   /// </summary>
   public float Max { get; set; } = 100;
   /// <summary>
-  /// Gets or sets the value.
+  /// Position of the thumb in the range from Min to Max. Defaults to 50.
   /// </summary>
   public float Value { get; set; } = 50;
   /// <summary>
-  /// Gets or sets the step.
+  /// Step increment for value changes.
   /// </summary>
   public float Step { get; set; } = 1;
   /// <summary>
-  /// Gets or sets the orientation.
+  /// Slider orientation: horizontal or vertical.
   /// </summary>
   public string Orientation { get; set; } = "horizontal";
   /// <summary>
-  /// Gets or sets the track color.
+  /// Color of the slider track.
   /// </summary>
   public string? TrackColor { get; set; }
   /// <summary>
-  /// Gets or sets the thumb color.
+  /// Color of the slider thumb.
   /// </summary>
   public string? ThumbColor { get; set; }
   /// <summary>
-  /// Gets or sets the value color.
+  /// Color of the value display.
   /// </summary>
   public string? ValueColor { get; set; }
 
   /// <summary>
-  /// Slider renderable.
+  /// Adjusts a number between two limits in discrete steps.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SliderRenderable(CliRenderer? renderer) : base(renderer)
@@ -52,9 +52,9 @@ public class SliderRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     bool isHorizontal = Orientation == "horizontal";
@@ -72,9 +72,9 @@ public class SliderRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle mouse.
+  /// Processes pointer activity for this control in terminal coordinates.
   /// </summary>
-  /// <param name="mouse">The mouse value.</param>
+  /// <param name="mouse">Decoded pointer activity.</param>
   public override void HandleMouse(MouseEvent mouse)
   {
     if (mouse.Button != MouseButton.Left || !mouse.Pressed)

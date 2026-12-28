@@ -1,7 +1,7 @@
 namespace TermBlade.Core.Input;
 
 /// <summary>
-/// Defines mouse button values.
+/// Identifies button actions and wheel directions in pointer events.
 /// </summary>
 public enum MouseButton
 {
@@ -20,36 +20,36 @@ public enum MouseButton
 }
 
 /// <summary>
-/// Represents mouse event.
+/// Describes pointer coordinates, button activity and modifier keys.
 /// </summary>
 public class MouseEvent
 {
   /// <summary>
-  /// Gets or sets the x.
+  /// Horizontal pointer position in terminal cells.
   /// </summary>
   public int X { get; init; }
   /// <summary>
-  /// Gets or sets the y.
+  /// Vertical pointer position in terminal rows.
   /// </summary>
   public int Y { get; init; }
   /// <summary>
-  /// Gets or sets the button.
+  /// Identifies the mouse button or wheel action.
   /// </summary>
   public MouseButton Button { get; init; }
   /// <summary>
-  /// Gets or sets the pressed.
+  /// Distinguishes a button press from a release.
   /// </summary>
   public bool Pressed { get; init; }
   /// <summary>
-  /// Gets or sets the ctrl.
+  /// True when the Control modifier was pressed.
   /// </summary>
   public bool Ctrl { get; init; }
   /// <summary>
-  /// Gets or sets the alt.
+  /// True when the Alt modifier was pressed.
   /// </summary>
   public bool Alt { get; init; }
   /// <summary>
-  /// Gets or sets the shift.
+  /// True when the Shift modifier was pressed.
   /// </summary>
   public bool Shift { get; init; }
 }

@@ -8,12 +8,12 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents markdown renderable.
+/// Formats Markdown content for a terminal viewport.
 /// </summary>
 public class MarkdownRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the content.
+  /// The Markdown text to render.
   /// </summary>
   public string Content { get; set; } = "";
 
@@ -28,7 +28,7 @@ public class MarkdownRenderable : Renderable
   private static readonly Rgba BlockquoteFg = Rgba.FromInts(150, 150, 150);
 
   /// <summary>
-  /// Markdown renderable.
+  /// Formats Markdown content for a terminal viewport.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public MarkdownRenderable(CliRenderer? renderer) : base(renderer) { }

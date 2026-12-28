@@ -7,6 +7,9 @@ namespace TermBlade.Core.Renderables;
 /// <summary>
 /// Data point for pie and doughnut charts.
 /// </summary>
+/// <param name="Value">Relative weight. Nonpositive and nonfinite weights occupy no arc.</param>
+/// <param name="Label">Legend text, or null for a numbered label.</param>
+/// <param name="Color">Slice color, or null to use the palette.</param>
 public readonly record struct PieSlice(double Value, string? Label = null, string? Color = null);
 
 /// <summary>
@@ -47,7 +50,7 @@ public class PieChartRenderable : Renderable
   private ChartAnimation _animation = new();
 
   /// <summary>
-  /// Pie chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public PieChartRenderable(CliRenderer? renderer) : base(renderer) { }

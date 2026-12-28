@@ -3,7 +3,7 @@ using TermBlade.Core.Renderables;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents irenderable parent.
+/// Tracks child renderables mounted by nested Razor components.
 /// </summary>
 public interface IRenderableParent
 {

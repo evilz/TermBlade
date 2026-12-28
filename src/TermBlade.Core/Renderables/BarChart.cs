@@ -47,7 +47,7 @@ public class BarChartRenderable : Renderable
   private bool _animationComplete;
 
   /// <summary>
-  /// Bar chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public BarChartRenderable(CliRenderer? renderer) : base(renderer) { }

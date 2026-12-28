@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents code.
+/// Shows a source listing with optional line numbers.
 /// </summary>
 public sealed class Code : RenderableComponentBase<CodeRenderable>
 {

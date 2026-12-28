@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents text.
+/// Draws a string with optional wrapping and alignment.
 /// </summary>
 public sealed class Text : RenderableComponentBase<TextRenderable>
 {

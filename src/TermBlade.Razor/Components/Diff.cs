@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents diff.
+/// Compares two text versions and displays added and removed lines.
 /// </summary>
 public sealed class Diff : RenderableComponentBase<DiffRenderable>
 {

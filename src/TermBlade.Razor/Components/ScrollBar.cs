@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents scroll bar.
+/// Shows how much content fits and which portion is visible.
 /// </summary>
 public sealed class ScrollBar : RenderableComponentBase<ScrollBarRenderable>
 {

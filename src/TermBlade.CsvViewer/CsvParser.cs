@@ -5,10 +5,10 @@ namespace TermBlade.CsvViewer;
 internal static class CsvParser
 {
   /// <summary>
-  /// Parse.
+  /// Splits the source into headers and records using an explicit or detected delimiter.
   /// </summary>
-  /// <param name="content">The content value.</param>
-  /// <param name="delimiter">The delimiter value.</param>
+  /// <param name="content">Delimited text to parse.</param>
+  /// <param name="delimiter">Character separating adjacent fields.</param>
   public static IReadOnlyList<IReadOnlyList<string>> Parse(string content, char delimiter)
   {
     var rows = new List<IReadOnlyList<string>>();

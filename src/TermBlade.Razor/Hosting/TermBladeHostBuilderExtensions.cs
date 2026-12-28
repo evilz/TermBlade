@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 namespace TermBlade.Razor.Hosting;
 
 /// <summary>
-/// Represents term blade host builder extensions.
+/// Connects a root Razor component to the generic host lifecycle.
 /// </summary>
 public static class TermBladeHostBuilderExtensions
 {
@@ -16,6 +16,7 @@ public static class TermBladeHostBuilderExtensions
     /// Registers the terminal services and starts the root component with this host.
     /// </summary>
     /// <typeparam name="TComponent">Root Razor component mounted into the terminal.</typeparam>
+    /// <returns>The same builder for additional host configuration.</returns>
     public IHostBuilder UseTermBladeRazor<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>()
         where TComponent : IComponent
     {

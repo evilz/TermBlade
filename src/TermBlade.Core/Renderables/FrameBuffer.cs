@@ -4,26 +4,26 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents frame buffer renderable.
+/// Packs vertically adjacent pixels into terminal half blocks.
 /// </summary>
 public class FrameBufferRenderable : Renderable
 {
   /// <summary>
-  /// Gets the buffer width.
+  /// Horizontal resolution of the drawing surface in pixels.
   /// </summary>
   public int BufferWidth { get; }
   /// <summary>
-  /// Gets the buffer height.
+  /// Vertical resolution of the drawing surface in pixels.
   /// </summary>
   public int BufferHeight { get; }
 
   private Rgba[]? _pixels;
 
   /// <summary>
-  /// Frame buffer renderable.
+  /// Packs vertically adjacent pixels into terminal half blocks.
   /// </summary>
-  /// <param name="renderer">The renderer value.</param>
-  /// <param name="pixelWidth">The pixelWidth value.</param>
+  /// <param name="renderer">Renderer responsible for scheduling frames.</param>
+  /// <param name="pixelWidth">Horizontal resolution in pixels.</param>
   /// <param name="pixelHeight">Number of pixel rows.</param>
   /// <exception cref="ArgumentOutOfRangeException">The dimensions are nonpositive or exceed array limits.</exception>
   public FrameBufferRenderable(CliRenderer? renderer, int pixelWidth, int pixelHeight) : base(renderer)
@@ -35,11 +35,11 @@ public class FrameBufferRenderable : Renderable
   }
 
   /// <summary>
-  /// Set pixel.
+  /// Changes the color of a single pixel on the drawing surface.
   /// </summary>
-  /// <param name="x">The x value.</param>
-  /// <param name="y">The y value.</param>
-  /// <param name="color">The color value.</param>
+  /// <param name="x">Horizontal coordinate in the target surface.</param>
+  /// <param name="y">Vertical coordinate in the target surface.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void SetPixel(int x, int y, Rgba color)
   {
     var pixels = _pixels ?? throw new ObjectDisposedException(nameof(FrameBufferRenderable));
@@ -48,9 +48,9 @@ public class FrameBufferRenderable : Renderable
   }
 
   /// <summary>
-  /// Clear.
+  /// Restores the drawing surface to a blank state.
   /// </summary>
-  /// <param name="color">The color value.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void Clear(Rgba color)
   {
     var pixels = _pixels ?? throw new ObjectDisposedException(nameof(FrameBufferRenderable));
@@ -58,13 +58,13 @@ public class FrameBufferRenderable : Renderable
   }
 
   /// <summary>
-  /// Draw line.
+  /// Rasterizes a line between two pixel coordinates.
   /// </summary>
-  /// <param name="x1">The x1 value.</param>
-  /// <param name="y1">The y1 value.</param>
-  /// <param name="x2">The x2 value.</param>
-  /// <param name="y2">The y2 value.</param>
-  /// <param name="color">The color value.</param>
+  /// <param name="x1">Starting pixel column.</param>
+  /// <param name="y1">Starting pixel row.</param>
+  /// <param name="x2">Ending pixel column.</param>
+  /// <param name="y2">Ending pixel row.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void DrawLine(int x1, int y1, int x2, int y2, Rgba color)
   {
     int dx = Math.Abs(x2 - x1), dy = Math.Abs(y2 - y1);
@@ -83,13 +83,13 @@ public class FrameBufferRenderable : Renderable
   }
 
   /// <summary>
-  /// Fill rect.
+  /// Fills the specified rectangle with the supplied color.
   /// </summary>
-  /// <param name="px">The px value.</param>
-  /// <param name="py">The py value.</param>
-  /// <param name="pw">The pw value.</param>
-  /// <param name="ph">The ph value.</param>
-  /// <param name="color">The color value.</param>
+  /// <param name="px">Left pixel coordinate.</param>
+  /// <param name="py">Top pixel coordinate.</param>
+  /// <param name="pw">Rectangle width in pixels.</param>
+  /// <param name="ph">Rectangle height in pixels.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void FillRect(int px, int py, int pw, int ph, Rgba color)
   {
     for (int y = py; y < py + ph; y++)
@@ -98,12 +98,12 @@ public class FrameBufferRenderable : Renderable
   }
 
   /// <summary>
-  /// Draw circle.
+  /// Draws a circle around the specified center in pixel coordinates.
   /// </summary>
-  /// <param name="cx">The cx value.</param>
-  /// <param name="cy">The cy value.</param>
-  /// <param name="r">The r value.</param>
-  /// <param name="color">The color value.</param>
+  /// <param name="cx">Horizontal center in pixels.</param>
+  /// <param name="cy">Vertical center in pixels.</param>
+  /// <param name="r">Red channel component.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void DrawCircle(int cx, int cy, int r, Rgba color)
   {
     for (float angle = 0; angle < 2 * MathF.PI; angle += 0.01f)

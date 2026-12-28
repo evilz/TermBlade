@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents input.
+/// Edits a single line of text with a movable cursor.
 /// </summary>
 public sealed class Input : RenderableComponentBase<InputRenderable>
 {

@@ -57,18 +57,18 @@ internal enum FocusResult
 public class ResizeEventArgs : EventArgs
 {
   /// <summary>
-  /// Gets the width.
+  /// New terminal width in columns.
   /// </summary>
   public int Width { get; }
   /// <summary>
-  /// Gets the height.
+  /// New terminal height in rows.
   /// </summary>
   public int Height { get; }
   /// <summary>
-  /// Resize event args.
+  /// Captures the new column and row counts.
   /// </summary>
-  /// <param name="w">The w value.</param>
-  /// <param name="h">The h value.</param>
+  /// <param name="w">Width in terminal columns.</param>
+  /// <param name="h">Height in terminal rows.</param>
   public ResizeEventArgs(int w, int h) { Width = w; Height = h; }
 }
 
@@ -83,11 +83,11 @@ public partial class CliRenderer : IDisposable
   private const int StdinSequenceTimeoutMilliseconds = 100;
 
   /// <summary>
-  /// Gets or sets the terminal width.
+  /// Current terminal width in columns.
   /// </summary>
   public int TerminalWidth { get; private set; }
   /// <summary>
-  /// Gets or sets the terminal height.
+  /// Current terminal height in rows.
   /// </summary>
   public int TerminalHeight { get; private set; }
   /// <summary>
@@ -270,7 +270,7 @@ public partial class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Gets or sets the current focus.
+  /// Control receiving keyboard input, or null if none has focus.
   /// </summary>
   public Renderable? CurrentFocus { get; private set; }
 
@@ -317,9 +317,9 @@ public partial class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Set background color.
+  /// Sets the background used to clear subsequent frames.
   /// </summary>
-  /// <param name="color">The color value.</param>
+  /// <param name="color">Color to apply to the output.</param>
   public void SetBackgroundColor(string color)
   {
     _backgroundColor = Rgba.FromCss(color);
@@ -1001,59 +1001,26 @@ public partial class CliRenderer : IDisposable
   [StructLayout(LayoutKind.Sequential)]
   private struct Coord
   {
-    /// <summary>
-    /// Gets the x.
-    /// </summary>
     public short X;
-    /// <summary>
-    /// Gets the y.
-    /// </summary>
     public short Y;
   }
 
   [StructLayout(LayoutKind.Sequential)]
   private struct SmallRect
   {
-    /// <summary>
-    /// Gets the left.
-    /// </summary>
     public short Left;
-    /// <summary>
-    /// Gets the top.
-    /// </summary>
     public short Top;
-    /// <summary>
-    /// Gets the right.
-    /// </summary>
     public short Right;
-    /// <summary>
-    /// Gets the bottom.
-    /// </summary>
     public short Bottom;
   }
 
   [StructLayout(LayoutKind.Sequential)]
   private struct ConsoleScreenBufferInfo
   {
-    /// <summary>
-    /// Gets the size.
-    /// </summary>
     public Coord Size;
-    /// <summary>
-    /// Gets the cursor position.
-    /// </summary>
     public Coord CursorPosition;
-    /// <summary>
-    /// Gets the attributes.
-    /// </summary>
     public short Attributes;
-    /// <summary>
-    /// Gets the window.
-    /// </summary>
     public SmallRect Window;
-    /// <summary>
-    /// Gets the maximum window size.
-    /// </summary>
     public Coord MaximumWindowSize;
   }
 
@@ -1079,21 +1046,9 @@ public partial class CliRenderer : IDisposable
   [StructLayout(LayoutKind.Sequential)]
   private struct MouseEventRecord
   {
-    /// <summary>
-    /// Gets the mouse position.
-    /// </summary>
     public Coord MousePosition;
-    /// <summary>
-    /// Gets the button state.
-    /// </summary>
     public uint ButtonState;
-    /// <summary>
-    /// Gets the control key state.
-    /// </summary>
     public uint ControlKeyState;
-    /// <summary>
-    /// Gets the event flags.
-    /// </summary>
     public uint EventFlags;
   }
 

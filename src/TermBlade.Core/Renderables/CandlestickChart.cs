@@ -49,7 +49,7 @@ public class CandlestickChartRenderable : Renderable
   private ChartAnimation _animation = new();
 
   /// <summary>
-  /// Candlestick chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public CandlestickChartRenderable(CliRenderer? renderer) : base(renderer) { }
@@ -186,6 +186,11 @@ public class CandlestickChartRenderable : Renderable
 /// <summary>
 /// Represents a single candlestick (OHLC) data point.
 /// </summary>
+/// <param name="Open">Opening price.</param>
+/// <param name="High">Highest price for this interval.</param>
+/// <param name="Low">Lowest price for this interval.</param>
+/// <param name="Close">Closing price.</param>
+/// <param name="Label">Horizontal axis label, or null to use the sample number.</param>
 public readonly record struct CandlestickPoint(
     double Open,
     double High,

@@ -55,7 +55,7 @@ public class HeatMapRenderable : Renderable
   private ChartAnimation _animation = new();
 
   /// <summary>
-  /// Heat map renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public HeatMapRenderable(CliRenderer? renderer) : base(renderer) { }

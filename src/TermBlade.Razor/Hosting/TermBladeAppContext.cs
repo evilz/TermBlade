@@ -5,12 +5,12 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Hosting;
 
 /// <summary>
-/// Represents term blade razor options.
+/// Configures terminal startup, keyboard shutdown and headless rendering.
 /// </summary>
 public sealed class TermBladeRazorOptions
 {
   /// <summary>
-  /// Gets or sets the exit on ctrl c.
+  /// Stop the host when the user presses Ctrl+C.
   /// </summary>
   public bool ExitOnCtrlC { get; set; } = true;
   /// <summary>
@@ -18,41 +18,41 @@ public sealed class TermBladeRazorOptions
   /// </summary>
   public int TargetFps { get; set; } = 30;
   /// <summary>
-  /// Gets or sets the testing.
+  /// Run without opening a native terminal or starting input threads.
   /// </summary>
   public bool Testing { get; set; }
   /// <summary>
-  /// Gets or sets the testing terminal width.
+  /// Number of simulated terminal columns in testing mode.
   /// </summary>
   public int? TestingWidth { get; set; }
   /// <summary>
-  /// Gets or sets the testing terminal height.
+  /// Number of simulated terminal rows in testing mode.
   /// </summary>
   public int? TestingHeight { get; set; }
   /// <summary>
-  /// Gets or sets the background color.
+  /// Fill color behind the component content.
   /// </summary>
   public string? BackgroundColor { get; set; }
 }
 
 /// <summary>
-/// Represents term blade app context.
+/// Exposes the current terminal renderer and its input events to Razor components.
 /// </summary>
 public sealed class TermBladeAppContext : IDisposable
 {
   /// <summary>
-  /// Gets the renderer.
+  /// Terminal renderer associated with this host.
   /// </summary>
   public CliRenderer Renderer { get; }
   /// <summary>
-  /// Gets the key events.
+  /// Input dispatcher for the current terminal session.
   /// </summary>
   public EventEmitter KeyEvents => Renderer.KeyInput;
 
   /// <summary>
-  /// Term blade app context.
+  /// Associates the renderer and its input events with the Razor host.
   /// </summary>
-  /// <param name="options">The options value.</param>
+  /// <param name="options">Initial configuration for this instance.</param>
   public TermBladeAppContext(IOptions<TermBladeRazorOptions> options)
   {
     var settings = options.Value;
@@ -68,12 +68,12 @@ public sealed class TermBladeAppContext : IDisposable
   }
 
   /// <summary>
-  /// Gets the request render.
+  /// Schedules a frame on the owning renderer if the element is still attached.
   /// </summary>
   public void RequestRender() => Renderer.RequestRender();
 
   /// <summary>
-  /// Gets the dispose.
+  /// Releases this instance's resources. Repeated calls are safe.
   /// </summary>
   public void Dispose() => Renderer.Destroy();
 }

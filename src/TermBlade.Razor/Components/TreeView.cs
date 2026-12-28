@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents tree view.
+/// Displays expandable nodes and tracks the selected item.
 /// </summary>
 public sealed class TreeView : RenderableComponentBase<TreeViewRenderable>
 {

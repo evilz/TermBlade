@@ -1,32 +1,32 @@
 namespace TermBlade.Core.Input;
 
 /// <summary>
-/// Represents key event.
+/// Describes a decoded key press and whether the focused control should handle it.
 /// </summary>
 public class KeyEvent
 {
   /// <summary>
-  /// Gets or sets the name.
+  /// Key name used for dispatch, including modifiers for keyboard shortcuts.
   /// </summary>
   public string Name { get; init; } = "";
   /// <summary>
-  /// Gets or sets the key.
+  /// Decoded key identifier or printable text for this event.
   /// </summary>
   public string Key { get; init; } = "";
   /// <summary>
-  /// Gets or sets the ctrl.
+  /// True when the Control modifier was pressed.
   /// </summary>
   public bool Ctrl { get; init; }
   /// <summary>
-  /// Gets or sets the alt.
+  /// True when the Alt modifier was pressed.
   /// </summary>
   public bool Alt { get; init; }
   /// <summary>
-  /// Gets or sets the shift.
+  /// True when the Shift modifier was pressed.
   /// </summary>
   public bool Shift { get; init; }
   /// <summary>
-  /// Gets or sets the meta.
+  /// Packed metadata recovered from the high bytes of the four channels.
   /// </summary>
   public bool Meta { get; init; }
   /// <summary>
@@ -45,12 +45,12 @@ public class KeyEvent
     }
   }
   /// <summary>
-  /// Gets or sets the default prevented.
+  /// True after a handler has consumed this event.
   /// </summary>
   public bool DefaultPrevented { get; private set; }
 
   /// <summary>
-  /// Prevent default.
+  /// Marks the event as handled so the renderer skips its default action.
   /// </summary>
   public void PreventDefault()
   {

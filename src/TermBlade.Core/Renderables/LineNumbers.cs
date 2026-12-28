@@ -4,29 +4,29 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents line numbers renderable.
+/// Draws a numbered gutter beside a text viewport.
 /// </summary>
 public class LineNumbersRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the line count.
+  /// Total number of lines to display.
   /// </summary>
   public int LineCount { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the start line.
+  /// Starting line number.
   /// </summary>
   public int StartLine { get; set; } = 1;
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground color for line numbers.
   /// </summary>
   public string? Fg { get; set; } = "#666666";
   /// <summary>
-  /// Gets or sets the bg.
+  /// Background color.
   /// </summary>
   public string? Bg { get; set; }
 
   /// <summary>
-  /// Line numbers renderable.
+  /// Draws a numbered gutter beside a text viewport.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public LineNumbersRenderable(CliRenderer? renderer) : base(renderer) { }

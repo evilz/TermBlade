@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents scroll box.
+/// Clips child content to a scrollable viewport.
 /// </summary>
 public sealed class ScrollBox : ContainerRenderableComponentBase<ScrollBoxRenderable>
 {
@@ -22,7 +22,7 @@ public sealed class ScrollBox : ContainerRenderableComponentBase<ScrollBoxRender
   [Parameter] public bool Border { get; set; } = true;
   /// <summary>Border line color.</summary>
   [Parameter] public string BorderColor { get; set; } = "#7aa2f7";
-  /// <summary>Background color.</summary>
+  /// <summary>Fill color behind the component content.</summary>
   [Parameter] public string BackgroundColor { get; set; } = "#1a1b26";
   /// <summary>Scrollbar track color.</summary>
   [Parameter] public string TrackColor { get; set; } = "#414868";

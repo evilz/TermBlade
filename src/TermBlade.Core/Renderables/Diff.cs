@@ -5,20 +5,20 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents diff renderable.
+/// Compares two text versions and displays added and removed lines.
 /// </summary>
 public class DiffRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the old text.
+  /// The original text for comparison.
   /// </summary>
   public string OldText { get; set; } = "";
   /// <summary>
-  /// Gets or sets the new text.
+  /// The modified text for comparison.
   /// </summary>
   public string NewText { get; set; } = "";
   /// <summary>
-  /// Gets or sets the show line numbers.
+  /// Whether to display line numbers.
   /// </summary>
   public bool ShowLineNumbers { get; set; } = true;
 
@@ -31,7 +31,7 @@ public class DiffRenderable : Renderable
   private static readonly Rgba LineNumFg = Rgba.FromInts(100, 100, 100);
 
   /// <summary>
-  /// Diff renderable.
+  /// Compares two text versions and displays added and removed lines.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public DiffRenderable(CliRenderer? renderer) : base(renderer) { }

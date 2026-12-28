@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents markdown.
+/// Formats Markdown content for a terminal viewport.
 /// </summary>
 public sealed class Markdown : RenderableComponentBase<MarkdownRenderable>
 {

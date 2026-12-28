@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents frame buffer.
+/// Packs vertically adjacent pixels into terminal half blocks.
 /// </summary>
 public sealed class FrameBuffer : RenderableComponentBase<FrameBufferRenderable>
 {

@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents tab select.
+/// Arranges selectable tab labels along a single row.
 /// </summary>
 public sealed class TabSelect : RenderableComponentBase<TabSelectRenderable>
 {

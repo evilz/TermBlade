@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents confirm.
+/// Presents two labeled choices and highlights the current answer.
 /// </summary>
 public sealed class Confirm : RenderableComponentBase<ConfirmRenderable>
 {
@@ -23,7 +23,7 @@ public sealed class Confirm : RenderableComponentBase<ConfirmRenderable>
   [Parameter] public string NoLabel { get; set; } = "No";
   /// <summary>Foreground color.</summary>
   [Parameter] public string? Fg { get; set; }
-  /// <summary>Background color.</summary>
+  /// <summary>Fill color behind the component content.</summary>
   [Parameter] public string? Bg { get; set; }
   /// <summary>Background color of the active button.</summary>
   [Parameter] public string? ActiveBg { get; set; } = "#0055aa";

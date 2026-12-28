@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents textarea.
+/// Edits multiple lines and tracks the cursor as the viewport scrolls.
 /// </summary>
 public sealed class Textarea : RenderableComponentBase<TextareaRenderable>
 {

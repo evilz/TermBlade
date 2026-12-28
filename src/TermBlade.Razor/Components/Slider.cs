@@ -5,15 +5,15 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents slider.
+/// Adjusts a number between two limits in discrete steps.
 /// </summary>
 public sealed class Slider : RenderableComponentBase<SliderRenderable>
 {
-  /// <summary>Minimum value.</summary>
+  /// <summary>Lower limit for keyboard and mouse changes. Defaults to 0.</summary>
   [Parameter] public float Min { get; set; } = 0;
-  /// <summary>Maximum value.</summary>
+  /// <summary>Upper limit for keyboard and mouse changes. Defaults to 100.</summary>
   [Parameter] public float Max { get; set; } = 100;
-  /// <summary>Current value.</summary>
+  /// <summary>Position of the thumb in the range from Min to Max. Defaults to 50.</summary>
   [Parameter] public float Value { get; set; } = 50;
   /// <summary>Callback when value changes (two-way binding).</summary>
   [Parameter] public EventCallback<float> ValueChanged { get; set; }

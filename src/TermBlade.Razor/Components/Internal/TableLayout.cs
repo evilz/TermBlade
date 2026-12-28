@@ -3,7 +3,7 @@ namespace TermBlade.Razor.Components;
 internal static class TableLayout
 {
   /// <summary>
-  /// Create.
+  /// Measures headers and data rows to determine the visible table geometry.
   /// </summary>
   public static TableLayoutResult Create(
       IReadOnlyList<string> headers,

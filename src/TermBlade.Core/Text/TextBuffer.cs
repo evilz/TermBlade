@@ -15,15 +15,15 @@ namespace TermBlade.Core.Text
     private bool _disposed;
 
     /// <summary>
-    /// Gets or sets the default fg.
+    /// Foreground color used when a run omits its own color.
     /// </summary>
     public Rgba? DefaultFg { get; set; }
     /// <summary>
-    /// Gets or sets the default bg.
+    /// Background color used when a run omits its own color.
     /// </summary>
     public Rgba? DefaultBg { get; set; }
     /// <summary>
-    /// Gets or sets the default attributes.
+    /// Style flags used for unstyled text.
     /// </summary>
     public TextAttributes? DefaultAttributes { get; set; }
 
@@ -32,19 +32,19 @@ namespace TermBlade.Core.Text
     /// <summary>Number of non-newline characters.</summary>
     public int Length => PlainText.Replace("\n", "").Length;
     /// <summary>
-    /// Gets the byte size.
+    /// Size of the encoded text in bytes.
     /// </summary>
     public int ByteSize => System.Text.Encoding.UTF8.GetByteCount(PlainText);
 
     /// <summary>
-    /// Gets the create.
+    /// Allocates a text buffer with independent styles and content.
     /// </summary>
     public static TextBuffer Create() => new TextBuffer();
 
     /// <summary>
-    /// Set text.
+    /// Replaces the entire contents with plain text.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public void SetText(string text)
     {
       Guard();
@@ -54,9 +54,9 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Set styled text.
+    /// Replaces the contents while preserving the supplied text styles.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public void SetStyledText(StyledText text)
     {
       Guard();
@@ -65,25 +65,25 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get plain text.
+    /// Returns all text without style information.
     /// </summary>
     public string GetPlainText() { Guard(); return PlainText; }
 
     /// <summary>
-    /// Get chunks.
+    /// Returns the ordered runs that make up the buffer.
     /// </summary>
     public List<StyledChunk> GetChunks() { Guard(); return new List<StyledChunk>(_chunks); }
 
     /// <summary>
-    /// Set default fg.
+    /// Changes the fallback foreground used for unstyled runs.
     /// </summary>
     public void SetDefaultFg(Rgba? fg) { Guard(); DefaultFg = fg; }
     /// <summary>
-    /// Set default bg.
+    /// Changes the fallback background used for unstyled runs.
     /// </summary>
     public void SetDefaultBg(Rgba? bg) { Guard(); DefaultBg = bg; }
     /// <summary>
-    /// Set default attributes.
+    /// Changes the fallback flags used for unstyled runs.
     /// </summary>
     public void SetDefaultAttributes(TextAttributes? a) { Guard(); DefaultAttributes = a; }
 
@@ -93,7 +93,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Dispose.
+    /// Releases this instance's resources. Repeated calls are safe.
     /// </summary>
     public void Dispose() { _disposed = true; }
   }

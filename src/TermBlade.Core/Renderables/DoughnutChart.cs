@@ -23,7 +23,7 @@ public class DoughnutChartRenderable : PieChartRenderable
   public string CenterLabelColor { get; set; } = "#c9d1d9";
 
   /// <summary>
-  /// Doughnut chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public DoughnutChartRenderable(CliRenderer? renderer) : base(renderer) { }

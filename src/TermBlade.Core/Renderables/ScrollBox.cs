@@ -5,57 +5,57 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents scroll box renderable.
+/// Clips child content to a scrollable viewport.
 /// </summary>
 public class ScrollBoxRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the scroll x.
+  /// Horizontal scroll offset.
   /// </summary>
   public int ScrollX { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the scroll y.
+  /// Vertical scroll offset.
   /// </summary>
   public int ScrollY { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the sticky scroll.
+  /// Reserved for sticky scrolling. Set ScrollY explicitly to follow new content.
   /// </summary>
   public bool StickyScroll { get; set; } = false;
   /// <summary>
-  /// Gets or sets the show vertical scrollbar.
+  /// Whether to show the vertical scrollbar.
   /// </summary>
   public bool ShowVerticalScrollbar { get; set; } = true;
   /// <summary>
-  /// Gets or sets the show horizontal scrollbar.
+  /// Whether to show the horizontal scrollbar.
   /// </summary>
   public bool ShowHorizontalScrollbar { get; set; } = false;
   /// <summary>
-  /// Gets or sets the border.
+  /// Whether to draw a border.
   /// </summary>
   public bool Border { get; set; } = true;
   /// <summary>
-  /// Gets or sets the border color.
+  /// Border line color.
   /// </summary>
   public string BorderColor { get; set; } = "#7aa2f7";
   /// <summary>
-  /// Gets or sets the background color.
+  /// Fill color behind the component content.
   /// </summary>
   public string BackgroundColor { get; set; } = "#1a1b26";
   /// <summary>
-  /// Gets or sets the track color.
+  /// Scrollbar track color.
   /// </summary>
   public string TrackColor { get; set; } = "#414868";
   /// <summary>
-  /// Gets or sets the thumb color.
+  /// Scrollbar thumb color.
   /// </summary>
   public string ThumbColor { get; set; } = "#7aa2f7";
 
   /// <summary>
-  /// Gets or sets the content width.
+  /// Total width of scrollable content.
   /// </summary>
   public int ContentWidth { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the content height.
+  /// Total height of scrollable content.
   /// </summary>
   public int ContentHeight { get; set; } = 0;
 
@@ -65,7 +65,7 @@ public class ScrollBoxRenderable : Renderable
   internal bool IsDraggingScrollbar => _draggingVertical || _draggingHorizontal;
 
   /// <summary>
-  /// Scroll box renderable.
+  /// Clips child content to a scrollable viewport.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ScrollBoxRenderable(CliRenderer? renderer) : base(renderer)
@@ -74,9 +74,9 @@ public class ScrollBoxRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     int viewH = GetViewportHeight();
@@ -123,9 +123,9 @@ public class ScrollBoxRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle mouse.
+  /// Processes pointer activity for this control in terminal coordinates.
   /// </summary>
-  /// <param name="mouse">The mouse value.</param>
+  /// <param name="mouse">Decoded pointer activity.</param>
   public override void HandleMouse(MouseEvent mouse)
   {
     int viewH = GetViewportHeight();

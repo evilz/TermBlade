@@ -7,8 +7,12 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents struct.
+/// One text run with optional foreground, background and style overrides.
 /// </summary>
+/// <param name="Text">Text of the run.</param>
+/// <param name="Fg">Foreground color override.</param>
+/// <param name="Bg">Background color override.</param>
+/// <param name="Attributes">Text style flags for this run.</param>
 public readonly record struct SegmentedTextSegment(
     string Text,
     string? Fg = null,
@@ -16,21 +20,21 @@ public readonly record struct SegmentedTextSegment(
     TextAttributes Attributes = TextAttributes.None);
 
 /// <summary>
-/// Represents segmented text renderable.
+/// Draws adjacent text runs with individual colors.
 /// </summary>
 public sealed class SegmentedTextRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the segments.
+  /// Ordered text segments with independent foreground, background, and attributes.
   /// </summary>
   public IReadOnlyList<SegmentedTextSegment> Segments { get; set; } = [];
   /// <summary>
-  /// Gets or sets the background color.
+  /// Optional background fill color for the whole component.
   /// </summary>
   public string BackgroundColor { get; set; } = "transparent";
 
   /// <summary>
-  /// Segmented text renderable.
+  /// Draws adjacent text runs with individual colors.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SegmentedTextRenderable(CliRenderer? renderer) : base(renderer)

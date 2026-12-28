@@ -54,7 +54,7 @@ public class CalendarRenderable : Renderable
   public bool ShowOtherMonthDays { get; set; } = true;
 
   /// <summary>
-  /// Calendar renderable.
+  /// Starts on the current month with today highlighted.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public CalendarRenderable(CliRenderer? renderer) : base(renderer) { }

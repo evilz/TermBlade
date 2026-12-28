@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents ascii font.
+/// Draws a banner with a built-in bitmap font and supports selecting part of its text.
 /// </summary>
 public sealed class AsciiFont : RenderableComponentBase<ASCIIFontRenderable>
 {

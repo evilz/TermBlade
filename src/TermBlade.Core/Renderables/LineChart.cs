@@ -44,7 +44,7 @@ public class LineChartRenderable : Renderable
   private readonly LinePlot _plot = new();
 
   /// <summary>
-  /// Line chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public LineChartRenderable(CliRenderer? renderer) : base(renderer) { }

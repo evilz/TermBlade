@@ -11,6 +11,7 @@
 
     <!-- Default: not packable. Src projects opt in. -->
     <IsPackable>false</IsPackable>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1572;CS1573</WarningsAsErrors>
   </PropertyGroup>
 
 </Project>

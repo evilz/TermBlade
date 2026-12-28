@@ -47,7 +47,7 @@ public class TimeSeriesLineChartRenderable : Renderable
   private readonly LinePlot _plot = new();
 
   /// <summary>
-  /// Time series line chart renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TimeSeriesLineChartRenderable(CliRenderer? renderer) : base(renderer) { }
@@ -64,4 +64,6 @@ public class TimeSeriesLineChartRenderable : Renderable
 /// <summary>
 /// Represents a single data point in a time series.
 /// </summary>
+/// <param name="Time">Timestamp used to space successive samples.</param>
+/// <param name="Value">Vertical coordinate. Nonfinite values interrupt the line.</param>
 public readonly record struct TimeSeriesPoint(DateTimeOffset Time, double Value);

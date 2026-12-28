@@ -31,9 +31,11 @@ public enum PieceColor
 }
 
 /// <summary>Immutable value representing a single chess piece (or empty square).</summary>
+/// <param name="Type">Kind of piece, or None for an empty square.</param>
+/// <param name="Color">Side owning this piece.</param>
 public readonly record struct ChessPiece(PieceType Type, PieceColor Color)
 {
-  /// <summary>Represents an empty square.</summary>
+  /// <summary>Blank value used for an unoccupied position.</summary>
   public static readonly ChessPiece Empty = new(PieceType.None, PieceColor.None);
 
   /// <summary>True when this square is empty.</summary>
@@ -83,32 +85,32 @@ public sealed class ChessGame
   private readonly List<ChessPiece> _blackCaptured = [];
 
   /// <summary>
-  /// Gets or sets the current turn.
+  /// Side that must make the next move.
   /// </summary>
   public PieceColor CurrentTurn { get; private set; } = PieceColor.White;
   /// <summary>
-  /// Gets or sets the is game over.
+  /// True after the game reaches a terminal position.
   /// </summary>
   public bool IsGameOver { get; private set; }
   /// <summary>
-  /// Gets or sets the status message.
+  /// Human-readable description of the current game state.
   /// </summary>
   public string StatusMessage { get; private set; } = string.Empty;
   /// <summary>
-  /// Gets the history.
+  /// Moves recorded in play order.
   /// </summary>
   public IReadOnlyList<string> History => _history;
   /// <summary>
-  /// Gets the white captured.
+  /// Captures recorded for the white side.
   /// </summary>
   public IReadOnlyList<ChessPiece> WhiteCaptured => _whiteCaptured;
   /// <summary>
-  /// Gets the black captured.
+  /// Captures recorded for the black side.
   /// </summary>
   public IReadOnlyList<ChessPiece> BlackCaptured => _blackCaptured;
 
   /// <summary>
-  /// Chess game.
+  /// Sets up the initial chess position with White to move.
   /// </summary>
   public ChessGame() => Reset();
 

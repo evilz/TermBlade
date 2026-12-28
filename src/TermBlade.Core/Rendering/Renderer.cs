@@ -8,7 +8,7 @@ using SysConsole = System.Console;
 namespace TermBlade.Core.Rendering
 {
   /// <summary>
-  /// Defines cursor style values.
+  /// Terminal cursor shape and blink mode requested during rendering.
   /// </summary>
   public enum CursorStyle
   {

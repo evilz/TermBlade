@@ -22,9 +22,9 @@ namespace TermBlade.Core.Text
   {
     private readonly string _v;
     /// <summary>
-    /// Rope leaf.
+    /// Wraps one segment of the source string.
     /// </summary>
-    /// <param name="value">The value value.</param>
+    /// <param name="value">Text stored in this leaf.</param>
     public RopeLeaf(string value)
     {
       _v = value;
@@ -32,7 +32,7 @@ namespace TermBlade.Core.Text
     }
     public int Newlines { get; }
     /// <summary>
-    /// Gets the length.
+    /// Number of UTF-16 code units in the text.
     /// </summary>
     public int Length => _v.Length;
     public int Height => 1;
@@ -42,10 +42,10 @@ namespace TermBlade.Core.Text
     public string GetText() => _v;
     public void AppendTo(StringBuilder builder) => builder.Append(_v);
     /// <summary>
-    /// Gets the slice.
+    /// Extracts the requested section of the rope.
     /// </summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="end">The end value.</param>
+    /// <param name="start">Inclusive starting position.</param>
+    /// <param name="end">End position of the range.</param>
     public string Slice(int start, int end) => _v[Math.Max(0, start)..Math.Min(_v.Length, end)];
     public (RopeNode, RopeNode) Split(int index)
     {
@@ -62,10 +62,10 @@ namespace TermBlade.Core.Text
     public RopeNode Left => _left;
     public RopeNode Right => _right;
     /// <summary>
-    /// Rope branch.
+    /// Combines left and right segments in document order.
     /// </summary>
-    /// <param name="left">The left value.</param>
-    /// <param name="right">The right value.</param>
+    /// <param name="left">First segment in document order.</param>
+    /// <param name="right">Second segment in document order.</param>
     public RopeBranch(RopeNode left, RopeNode right)
     {
       _left = left;
@@ -75,7 +75,7 @@ namespace TermBlade.Core.Text
       _height = 1 + Math.Max(left.Height, right.Height);
     }
     /// <summary>
-    /// Gets the length.
+    /// Number of UTF-16 code units in the text.
     /// </summary>
     public int Length => _len;
     public int Height => _height;
@@ -95,10 +95,10 @@ namespace TermBlade.Core.Text
       _right.AppendTo(builder);
     }
     /// <summary>
-    /// Slice.
+    /// Extracts the requested section of the rope.
     /// </summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="end">The end value.</param>
+    /// <param name="start">Inclusive starting position.</param>
+    /// <param name="end">End position of the range.</param>
     public string Slice(int start, int end)
     {
       int ll = _left.Length;
@@ -216,7 +216,7 @@ namespace TermBlade.Core.Text
     private readonly RopeNode _root;
 
     /// <summary>
-    /// Gets the length.
+    /// Number of UTF-16 code units in the text.
     /// </summary>
     public int Length => _root.Length;
     internal int Height => _root.Height;
@@ -283,9 +283,9 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Rope.
+    /// Creates a persistent text sequence from the supplied string.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public Rope(string text = "")
     {
       ArgumentNullException.ThrowIfNull(text);
@@ -299,19 +299,19 @@ namespace TermBlade.Core.Text
     public string GetText() => _root.GetText();
 
     /// <summary>
-    /// Get range.
+    /// Reads a range of text without modifying the rope.
     /// </summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="end">The end value.</param>
+    /// <param name="start">Inclusive starting position.</param>
+    /// <param name="end">End position of the range.</param>
     public string GetRange(int start, int end)
         => _root.Slice(Math.Clamp(start, 0, _root.Length),
                        Math.Clamp(end, 0, _root.Length));
 
     /// <summary>
-    /// Insert.
+    /// Returns a rope with text inserted at the given offset.
     /// </summary>
-    /// <param name="index">The index value.</param>
-    /// <param name="text">The text value.</param>
+    /// <param name="index">Zero-based position in the sequence.</param>
+    /// <param name="text">Source text for the operation.</param>
     public Rope Insert(int index, string text)
     {
       ArgumentNullException.ThrowIfNull(text);
@@ -330,10 +330,10 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Delete.
+    /// Returns a rope with the requested range removed.
     /// </summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="end">The end value.</param>
+    /// <param name="start">Inclusive starting position.</param>
+    /// <param name="end">End position of the range.</param>
     public Rope Delete(int start, int end)
     {
       start = Math.Clamp(start, 0, _root.Length);
@@ -346,7 +346,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Gets the replace.
+    /// Returns a rope with the specified range replaced.
     /// </summary>
     public Rope Replace(string text) => new Rope(text);
   }

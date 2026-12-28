@@ -3,15 +3,15 @@ using TermBlade.Core.Events;
 namespace TermBlade.Core.Input;
 
 /// <summary>
-/// Represents key handler.
+/// Routes decoded keyboard and pointer events to registered listeners.
 /// </summary>
 public class KeyHandler : EventEmitter
 {
   /// <summary>
-  /// On.
+  /// Registers a typed listener for the named input event.
   /// </summary>
-  /// <param name="eventName">The eventName value.</param>
-  /// <param name="handler">The handler value.</param>
+  /// <param name="eventName">Input channel such as keypress or mouse.</param>
+  /// <param name="handler">Listener called for matching events.</param>
   public void On(string eventName, Action<KeyEvent> handler)
   {
     On(eventName, (object? data) =>
@@ -21,10 +21,10 @@ public class KeyHandler : EventEmitter
   }
 
   /// <summary>
-  /// On.
+  /// Registers a typed listener for the named input event.
   /// </summary>
-  /// <param name="eventName">The eventName value.</param>
-  /// <param name="handler">The handler value.</param>
+  /// <param name="eventName">Input channel such as keypress or mouse.</param>
+  /// <param name="handler">Listener called for matching events.</param>
   public void On(string eventName, Action<MouseEvent> handler)
   {
     On(eventName, (object? data) =>
@@ -34,13 +34,13 @@ public class KeyHandler : EventEmitter
   }
 
   /// <summary>
-  /// Gets the emit key.
+  /// Dispatches a decoded key to keypress listeners.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public void EmitKey(KeyEvent key) => Emit("keypress", key);
   /// <summary>
-  /// Gets the emit mouse.
+  /// Dispatches a pointer event to mouse listeners.
   /// </summary>
-  /// <param name="mouse">The mouse value.</param>
+  /// <param name="mouse">Decoded pointer activity.</param>
   public void EmitMouse(MouseEvent mouse) => Emit("mouse", mouse);
 }

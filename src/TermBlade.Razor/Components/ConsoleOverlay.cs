@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents console overlay.
+/// Displays recent log messages over the terminal content.
 /// </summary>
 public sealed class ConsoleOverlay : RenderableComponentBase<TermBlade.Core.Console.ConsoleOverlay>
 {

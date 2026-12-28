@@ -3,9 +3,9 @@ namespace TermBlade.CsvViewer;
 internal sealed record CsvViewerOptions(string? FilePath, char? Delimiter, bool HasHeader)
 {
   /// <summary>
-  /// Parse.
+  /// Splits the source into headers and records using an explicit or detected delimiter.
   /// </summary>
-  /// <param name="args">The args value.</param>
+  /// <param name="args">Command-line arguments following the executable name.</param>
   public static CsvViewerOptions Parse(string[] args)
   {
     ArgumentNullException.ThrowIfNull(args);

@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents box.
+/// Groups children inside an optional border with top and bottom titles.
 /// </summary>
 public sealed class Box : ContainerRenderableComponentBase<BoxRenderable>
 {
