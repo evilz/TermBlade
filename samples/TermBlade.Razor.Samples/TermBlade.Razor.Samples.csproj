@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TermBlade.Tests" />
+    <ProjectReference Include="..\..\src\TermBlade.Chess\TermBlade.Chess.csproj" />
     <ProjectReference Include="..\..\src\TermBlade.Core\TermBlade.Core.csproj" />
     <ProjectReference Include="..\..\src\TermBlade.Razor\TermBlade.Razor.csproj" />
   </ItemGroup>

@@ -95,6 +95,24 @@ dotnet run --project samples/TermBlade.Razor.Samples -- calendar # Razor-hosted 
 dotnet run --project samples/TermBlade.Gallery                 # Interactive component gallery (includes Calendar demo)
 ```
 
+## Browse an API or a GitHub repository
+
+```sh
+dotnet run --project samples/TermBlade.Razor.Samples -- openapi
+dotnet run --project samples/TermBlade.Razor.Samples -- openapi ./openapi.json
+dotnet run --project samples/TermBlade.Razor.Samples -- github evilz/TermBlade
+```
+
+The OpenAPI viewer starts with a small library API. Pass a local OpenAPI 3 or Swagger 2 JSON file to browse its operations, parameters and response codes. It displays references as written and makes no HTTP requests.
+
+The GitHub viewer uses the authenticated GitHub CLI (`gh auth status`). Omit the repository to use the current checkout. It displays a read-only snapshot of up to 100 open issues and pull requests with their authors, labels and descriptions.
+
+Use Up and Down to select an entry, and Page Up or Page Down to read details. Press `/` to filter by text, Enter to keep the filter or Esc to clear it while typing. Press `q` outside the filter to quit.
+
+## Chess
+
+Run `dotnet run --project samples/TermBlade.Razor.Samples -- chess` for two local players with five-minute clocks. The standalone `dotnet run --project src/TermBlade.Chess` uses the same rules and adds an optional bot for Black. Press `b` in the standalone app to toggle it.
+
 ## TermBlade.CsvViewer
 
 Install the CSV viewer as a global .NET tool:

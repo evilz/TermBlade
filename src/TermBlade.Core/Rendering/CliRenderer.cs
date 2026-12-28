@@ -368,7 +368,9 @@ public partial class CliRenderer : IDisposable
       // Enable mouse
       SysConsole.Write("\x1b[?1000h\x1b[?1002h\x1b[?1006h");
       SysConsole.Out.Flush();
-      RefreshConsoleSize(queryTerminal: true);
+      // Unix already reports its PTY size via WindowWidth and WindowHeight.
+      // Console.ReadKey would take over the native terminal settings.
+      RefreshConsoleSize(queryTerminal: OperatingSystem.IsWindows());
 
       // SIGWINCH
       if (!OperatingSystem.IsWindows())
@@ -603,7 +605,9 @@ public partial class CliRenderer : IDisposable
     }
 
     var parser = new StdinParser();
-    var stream = SysConsole.OpenStandardInput();
+    // Read raw bytes without the managed console's line editor and echo.
+    using var stdin = new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false);
+    using var stream = new FileStream(stdin, FileAccess.Read, bufferSize: 1);
     var buf = new byte[256];
     var timeoutLock = new object();
     Timer? sequenceTimeout = null;

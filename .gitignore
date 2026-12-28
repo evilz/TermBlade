@@ -13,6 +13,7 @@ packed
 !docs/llms.txt
 
 # code coverage
+**/TestResults/
 coverage
 *.lcov
 

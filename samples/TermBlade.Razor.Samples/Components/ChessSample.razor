@@ -1,4 +1,4 @@
-@using TermBlade.Razor.Samples.Components.Chess
+@using TermBlade.Chess.Chess
 @inherits SampleComponentBase
 
 @* ────────────────────────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@
                  Title=" History " BackgroundColor="@BgColor" MarginTop="1">
                 @for (var i = HistoryStart; i < _game.History.Count; i++)
                 {
-                    var entry = _game.History[i];
+                    var entry = _game.History[i].Insert(1, " ");
                     <Box Width="100%" Height="1" BackgroundColor="@BgColor">
                         <Text Content="@entry" Width="100%" Height="1" Fg="#888888" Bg="@BgColor" />
                     </Box>
