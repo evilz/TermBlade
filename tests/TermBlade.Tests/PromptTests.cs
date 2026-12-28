@@ -51,7 +51,7 @@ public class PromptTests
   public async Task OutputIsNeverExpandedAgain()
   {
     var state = Start();
-    state.OpenPrompt(PromptMode.Spf, "open $(echo ~)");
+    state.OpenPrompt(PromptMode.Spf, OperatingSystem.IsWindows() ? "open $(echo ~)" : "open $(echo '~')");
     await state.SubmitPromptAsync();
     Assert.Single(state.Panels);
     Assert.Contains("Directory not found", state.Status);
