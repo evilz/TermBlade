@@ -19,6 +19,7 @@ else:
     import pyte
     import fcntl
     import pty
+    import select
     import struct
     import termios
     master, slave = pty.openpty()
@@ -76,6 +77,12 @@ try:
     wait_for(lambda: not alive())
     assert child.wait() == 0
     if not windows:
+        # Darwin sets PENDIN when restoring ICANON. Exercise the next canonical
+        # read so the kernel processes pending input before comparing every flag.
+        if sys.platform == "darwin" and before[3] & termios.ICANON:
+            send("ok\n")
+            assert select.select([slave], [], [], 5)[0], "canonical input did not resume"
+            assert os.read(slave, 3) == b"ok\n", "unexpected pending input"
         after = termios.tcgetattr(slave)
         changes = {name: (original, current) for name, original, current in zip(
             ("iflag", "oflag", "cflag", "lflag", "ispeed", "ospeed", "cc"), before, after)
