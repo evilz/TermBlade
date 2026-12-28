@@ -6,7 +6,7 @@ using TermBlade.Razor.Hosting;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents renderable component base.
+/// Creates a renderable on mount, applies parameter changes and detaches it on disposal.
 /// </summary>
 public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDisposable where TRenderable : Renderable
 {
@@ -72,7 +72,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
   [Parameter] public bool AutoFocus { get; set; }
 
   /// <summary>
-  /// Gets or sets the renderable.
+  /// Underlying terminal element created when this component mounts.
   /// </summary>
   public TRenderable Renderable { get; private set; } = null!;
 
@@ -193,7 +193,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
   }
 
   /// <summary>
-  /// Dispose.
+  /// Releases this instance's resources. Repeated calls are safe.
   /// </summary>
   public void Dispose()
   {
@@ -227,9 +227,9 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
       bool Focusable)
   {
     /// <summary>
-    /// Capture.
+    /// Saves the initial layout so omitted parameters can revert to their defaults.
     /// </summary>
-    /// <param name="renderable">The renderable value.</param>
+    /// <param name="renderable">Terminal element associated with the Razor component.</param>
     public static CommonParameterState Capture(Renderable renderable)
         => new(
             renderable.Id,
@@ -257,9 +257,9 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
             renderable.Focusable);
 
     /// <summary>
-    /// Apply.
+    /// Restores the saved layout before applying the next parameter set.
     /// </summary>
-    /// <param name="renderable">The renderable value.</param>
+    /// <param name="renderable">Terminal element associated with the Razor component.</param>
     public void Apply(Renderable renderable)
     {
       renderable.FlexDirection = FlexDirection;

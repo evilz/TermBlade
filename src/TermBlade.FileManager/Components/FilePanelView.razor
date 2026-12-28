@@ -12,7 +12,7 @@
 </Box>
 
 @code {
-    [CascadingParameter] public object CascadedState { get; set; } = null!;
+    [CascadingParameter(Name = "FileManager")] public object CascadedState { get; set; } = null!;
     [Parameter] public int PanelIndex { get; set; }
 
     private FileManagerState State => (FileManagerState)CascadedState;

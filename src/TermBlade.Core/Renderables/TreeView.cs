@@ -7,78 +7,78 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Defines check state values.
+/// Partial selection allows a parent to reflect mixed child states.
 /// </summary>
 public enum CheckState
 {
   /// <summary>
-  /// The unchecked value.
+  /// The node has no check mark.
   /// </summary>
   Unchecked,
   /// <summary>
-  /// The checked value.
+  /// The node has a check mark.
   /// </summary>
   Checked,
   /// <summary>
-  /// The indeterminate value.
+  /// Only some descendants are checked.
   /// </summary>
   Indeterminate
 }
 
 /// <summary>
-/// Represents tree node.
+/// Groups a visible label, optional application data and child nodes.
 /// </summary>
 public class TreeNode
 {
   /// <summary>
-  /// Gets or sets the label.
+  /// Text displayed next to the expansion indicator.
   /// </summary>
   public string Label { get; set; } = "";
   /// <summary>
-  /// Gets or sets the children.
+  /// Child nodes in insertion order.
   /// </summary>
   public List<TreeNode> Children { get; set; } = new();
   /// <summary>
-  /// Gets or sets the is expanded.
+  /// When true, include children in the visible row list.
   /// </summary>
   public bool IsExpanded { get; set; } = true;
   /// <summary>
-  /// Gets or sets the check state.
+  /// Selection marker used in checkbox mode.
   /// </summary>
   public CheckState CheckState { get; set; } = CheckState.Unchecked;
   /// <summary>
-  /// Gets or sets the tag.
+  /// Application data associated with the node.
   /// </summary>
   public object? Tag { get; set; }
 }
 
 /// <summary>
-/// Represents tree view renderable.
+/// Displays expandable nodes and tracks the selected item.
 /// </summary>
 public class TreeViewRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the nodes.
+  /// Top-level tree nodes to render.
   /// </summary>
   public List<TreeNode> Nodes { get; set; } = new();
   /// <summary>
-  /// Gets or sets the allow letter based navigation.
+  /// Typed letters jump to next matching node label.
   /// </summary>
   public bool AllowLetterBasedNavigation { get; set; } = true;
   /// <summary>
-  /// Gets or sets the checkbox mode.
+  /// Enables tri-state checkbox rendering and toggling with Space/mouse.
   /// </summary>
   public bool CheckboxMode { get; set; } = false;
   /// <summary>
-  /// Gets or sets the fg.
+  /// Default foreground color for rows.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the selected bg.
+  /// Background color for the selected row.
   /// </summary>
   public string? SelectedBg { get; set; } = "#0055aa";
   /// <summary>
-  /// Gets or sets the filter.
+  /// Case-insensitive filter text; matching descendants and ancestor paths stay visible.
   /// </summary>
   public string? Filter { get; set; }
 
@@ -94,7 +94,7 @@ public class TreeViewRenderable : Renderable
   private static readonly TimeSpan KeystrokeTimeout = TimeSpan.FromMilliseconds(600);
 
   /// <summary>
-  /// Member.
+  /// Zero-based position of the active item.
   /// </summary>
   public int SelectedIndex
   {
@@ -107,7 +107,7 @@ public class TreeViewRenderable : Renderable
   }
 
   /// <summary>
-  /// Selected node.
+  /// Node under the selection cursor, or null when no node is selected.
   /// </summary>
   public TreeNode? SelectedNode =>
       _flatNodes.Count > 0 && _selectedIndex < _flatNodes.Count
@@ -115,7 +115,7 @@ public class TreeViewRenderable : Renderable
           : null;
 
   /// <summary>
-  /// Tree view renderable.
+  /// Displays expandable nodes and tracks the selected item.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TreeViewRenderable(CliRenderer? renderer) : base(renderer)
@@ -124,12 +124,12 @@ public class TreeViewRenderable : Renderable
   }
 
   /// <summary>
-  /// Gets the invalidate.
+  /// Marks the flattened tree for rebuilding after a data change.
   /// </summary>
   public void Invalidate() => _dirty = true;
 
   /// <summary>
-  /// Rebuild flat list.
+  /// Recomputes the visible rows from the tree and its expansion state.
   /// </summary>
   public void RebuildFlatList()
   {
@@ -178,9 +178,9 @@ public class TreeViewRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     if (_dirty) RebuildFlatList();
@@ -293,9 +293,9 @@ public class TreeViewRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle mouse.
+  /// Processes pointer activity for this control in terminal coordinates.
   /// </summary>
-  /// <param name="mouse">The mouse value.</param>
+  /// <param name="mouse">Decoded pointer activity.</param>
   public override void HandleMouse(MouseEvent mouse)
   {
     if (mouse.Button != MouseButton.Left || !mouse.Pressed)

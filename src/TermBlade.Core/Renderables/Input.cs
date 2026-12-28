@@ -7,50 +7,50 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents input options.
+/// Configures the initial text, length limit and colors of a single-line input.
 /// </summary>
 public class InputOptions
 {
   /// <summary>
-  /// Gets or sets the placeholder.
+  /// Placeholder text shown when empty.
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
-  /// Gets or sets the placeholder color.
+  /// Color of placeholder text.
   /// </summary>
   public string? PlaceholderColor { get; set; }
   /// <summary>
-  /// Gets or sets the cursor color.
+  /// Color of the text cursor.
   /// </summary>
   public string? CursorColor { get; set; }
   /// <summary>
-  /// Gets or sets the fg.
+  /// Text foreground color.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Text background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the max length.
+  /// Maximum UTF-16 length. Truncation preserves grapheme boundaries.
   /// </summary>
   public int? MaxLength { get; set; }
   /// <summary>
-  /// Gets or sets the width.
+  /// Requested horizontal extent in cells, a percentage or an automatic size.
   /// </summary>
   public object? Width { get; set; }
   /// <summary>
-  /// Gets or sets the height.
+  /// Requested vertical extent in rows, a percentage or an automatic size.
   /// </summary>
   public object? Height { get; set; }
   /// <summary>
-  /// Gets or sets the value.
+  /// Current text value of the input.
   /// </summary>
   public string? Value { get; set; }
 }
 
 /// <summary>
-/// Represents input renderable.
+/// Edits a single line of text with a movable cursor.
 /// </summary>
 public class InputRenderable : Renderable
 {
@@ -68,37 +68,37 @@ public class InputRenderable : Renderable
     }
   } = "";
   /// <summary>
-  /// Gets or sets the placeholder.
+  /// Placeholder text shown when empty.
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
-  /// Gets or sets the placeholder color.
+  /// Color of placeholder text.
   /// </summary>
   public string? PlaceholderColor { get; set; }
   /// <summary>
-  /// Gets or sets the cursor color.
+  /// Color of the text cursor.
   /// </summary>
   public string? CursorColor { get; set; }
   /// <summary>
-  /// Gets or sets the fg.
+  /// Text foreground color.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Text background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the max length.
+  /// Maximum UTF-16 length. Truncation preserves grapheme boundaries.
   /// </summary>
   public int? MaxLength { get; set; }
 
   private int _cursorPos = 0;
 
   /// <summary>
-  /// Input renderable.
+  /// Edits a single line of text with a movable cursor.
   /// </summary>
-  /// <param name="renderer">The renderer value.</param>
-  /// <param name="options">The options value.</param>
+  /// <param name="renderer">Renderer responsible for scheduling frames.</param>
+  /// <param name="options">Initial configuration for this instance.</param>
   public InputRenderable(CliRenderer? renderer, InputOptions? options = null) : base(renderer)
   {
     var opts = options ?? new InputOptions();
@@ -126,9 +126,9 @@ public class InputRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

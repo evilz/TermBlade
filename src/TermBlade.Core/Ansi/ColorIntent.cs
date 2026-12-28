@@ -7,15 +7,15 @@ namespace TermBlade.Core.Ansi
   public enum ColorIntent : byte
   {
     /// <summary>
-    /// The rgb value.
+    /// Emit the supplied red, green and blue components directly.
     /// </summary>
     Rgb = 0,
     /// <summary>
-    /// The indexed value.
+    /// Refer to a terminal palette slot when emitting ANSI.
     /// </summary>
     Indexed = 1,
     /// <summary>
-    /// The default value.
+    /// Use the terminal's configured default color.
     /// </summary>
     Default = 2,
   }

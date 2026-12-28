@@ -7,37 +7,37 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents tab select renderable.
+/// Arranges selectable tab labels along a single row.
 /// </summary>
 public class TabSelectRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the tabs.
+  /// List of tab labels.
   /// </summary>
   public List<string> Tabs { get; set; } = new();
   /// <summary>
-  /// Gets or sets the selected index.
+  /// Index of the active tab.
   /// </summary>
   public int SelectedIndex { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the active fg.
+  /// Foreground color of the active tab.
   /// </summary>
   public string? ActiveFg { get; set; }
   /// <summary>
-  /// Gets or sets the active bg.
+  /// Background color of the active tab.
   /// </summary>
   public string? ActiveBg { get; set; }
   /// <summary>
-  /// Gets or sets the inactive fg.
+  /// Foreground color of inactive tabs.
   /// </summary>
   public string? InactiveFg { get; set; }
   /// <summary>
-  /// Gets or sets the inactive bg.
+  /// Background color of inactive tabs.
   /// </summary>
   public string? InactiveBg { get; set; }
 
   /// <summary>
-  /// Tab select renderable.
+  /// Arranges selectable tab labels along a single row.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TabSelectRenderable(CliRenderer? renderer) : base(renderer)
@@ -47,9 +47,9 @@ public class TabSelectRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

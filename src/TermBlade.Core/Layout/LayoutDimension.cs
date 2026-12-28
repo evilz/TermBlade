@@ -3,12 +3,12 @@ using System.Globalization;
 namespace TermBlade.Core.Layout;
 
 /// <summary>
-/// Represents layout dimension.
+/// Specifies a fixed cell count, a percentage of the container or automatic sizing.
 /// </summary>
 public readonly struct LayoutDimension
 {
   /// <summary>
-  /// Defines dim type values.
+  /// Unit used to resolve the requested size against its container.
   /// </summary>
   public enum DimType
   {
@@ -21,24 +21,24 @@ public readonly struct LayoutDimension
   }
 
   /// <summary>
-  /// Gets the type.
+  /// Selects fixed cells, percentage sizing or automatic resolution.
   /// </summary>
   public DimType Type { get; }
   /// <summary>
-  /// Gets the value.
+  /// Cell count or percentage before resolving the dimension.
   /// </summary>
   public float Value { get; }
 
   private LayoutDimension(DimType type, float value) { Type = type; Value = value; }
 
   /// <summary>
-  /// Gets the auto.
+  /// Defers the size decision to the layout algorithm.
   /// </summary>
   public static LayoutDimension Auto => new(DimType.Auto, 0);
   /// <summary>
-  /// Gets the fixed.
+  /// Creates a dimension measured in terminal cells.
   /// </summary>
-  /// <param name="v">The v value.</param>
+  /// <param name="v">Finite, nonnegative magnitude of the dimension.</param>
   /// <exception cref="ArgumentOutOfRangeException">The value is negative or not finite.</exception>
   public static LayoutDimension Fixed(float v)
   {
@@ -46,9 +46,9 @@ public readonly struct LayoutDimension
     return new(DimType.Fixed, v);
   }
   /// <summary>
-  /// Gets the percent.
+  /// Creates a relative dimension where 100 means the entire container.
   /// </summary>
-  /// <param name="v">The v value.</param>
+  /// <param name="v">Finite, nonnegative magnitude of the dimension.</param>
   /// <exception cref="ArgumentOutOfRangeException">The value is negative or not finite.</exception>
   public static LayoutDimension Percent(float v)
   {
@@ -59,7 +59,7 @@ public readonly struct LayoutDimension
   /// <summary>
   /// Parses a fixed or percentage dimension using invariant numeric syntax.
   /// </summary>
-  /// <param name="value">The value value.</param>
+  /// <param name="value">Requested size or spacing.</param>
   /// <exception cref="FormatException">A string is not <c>auto</c> or a valid invariant number.</exception>
   /// <exception cref="ArgumentOutOfRangeException">A numeric value is negative or not finite.</exception>
   public static LayoutDimension Parse(object? value)
@@ -103,9 +103,9 @@ public readonly struct LayoutDimension
   }
 
   /// <summary>
-  /// Resolve.
+  /// Returns a cell count relative to the given container. Auto returns the container size.
   /// </summary>
-  /// <param name="containerSize">The containerSize value.</param>
+  /// <param name="containerSize">Available space in terminal cells.</param>
   public float Resolve(float containerSize)
   {
     return Type switch

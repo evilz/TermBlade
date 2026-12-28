@@ -8,16 +8,16 @@ using TermBlade.Core.Text;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents textarea options.
+/// Edits multiple lines and tracks the cursor as the viewport scrolls.
 /// </summary>
 public class TextareaOptions
 {
   /// <summary>
-  /// Gets or sets the initial value.
+  /// Text loaded into the editor before the first keystroke.
   /// </summary>
   public string? InitialValue { get; set; }
   /// <summary>
-  /// Gets or sets the placeholder.
+  /// Placeholder text when empty.
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
@@ -25,25 +25,25 @@ public class TextareaOptions
   /// </summary>
   public string WrapMode { get; set; } = "word";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Text foreground color.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Text background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the width.
+  /// Requested horizontal extent in cells, a percentage or an automatic size.
   /// </summary>
   public object? Width { get; set; }
   /// <summary>
-  /// Gets or sets the height.
+  /// Requested vertical extent in rows, a percentage or an automatic size.
   /// </summary>
   public object? Height { get; set; }
 }
 
 /// <summary>
-/// Represents textarea renderable.
+/// Edits multiple lines and tracks the cursor as the viewport scrolls.
 /// </summary>
 public class TextareaRenderable : Renderable
 {
@@ -68,7 +68,7 @@ public class TextareaRenderable : Renderable
   }
 
   /// <summary>
-  /// Gets or sets the placeholder.
+  /// Placeholder text when empty.
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
@@ -76,39 +76,39 @@ public class TextareaRenderable : Renderable
   /// </summary>
   public string WrapMode { get; set; } = "word";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Text foreground color.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Text background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the show cursor.
+  /// Whether to display the text cursor.
   /// </summary>
   public bool ShowCursor { get; set; }
   /// <summary>
-  /// Gets or sets the cursor color.
+  /// Color of the text cursor.
   /// </summary>
   public string? CursorColor { get; set; }
   /// <summary>
-  /// Gets the scroll y.
+  /// Number of rows skipped above the viewport.
   /// </summary>
   public int ScrollY => _scrollY;
   /// <summary>
-  /// Gets the line count.
+  /// Number of logical lines in the text.
   /// </summary>
   public int LineCount => _editBuffer.GetLineCount();
   /// <summary>
-  /// Gets the logical cursor.
+  /// Current editor position before applying scrolling offsets.
   /// </summary>
   public LogicalCursor LogicalCursor => _editBuffer.GetCursorPosition().Clone();
 
   /// <summary>
-  /// Textarea renderable.
+  /// Edits multiple lines and tracks the cursor as the viewport scrolls.
   /// </summary>
-  /// <param name="renderer">The renderer value.</param>
-  /// <param name="options">The options value.</param>
+  /// <param name="renderer">Renderer responsible for scheduling frames.</param>
+  /// <param name="options">Initial configuration for this instance.</param>
   public TextareaRenderable(CliRenderer? renderer, TextareaOptions? options = null) : base(renderer)
   {
     var opts = options ?? new TextareaOptions();
@@ -127,9 +127,9 @@ public class TextareaRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

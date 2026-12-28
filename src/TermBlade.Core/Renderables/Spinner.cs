@@ -5,42 +5,42 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents spinner renderable.
+/// Cycles through frames while work is pending and replaces them with a completion message.
 /// </summary>
 public class SpinnerRenderable : Renderable
 {
   private static readonly string[] DefaultFrames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
   /// <summary>
-  /// Gets or sets the title.
+  /// Caption drawn one column after the frame and clipped to the available cells.
   /// </summary>
   public string Title { get; set; } = "";
   /// <summary>
-  /// Gets or sets the frames.
+  /// Ordered animation frames. An empty array leaves the spinner area blank.
   /// </summary>
   public string[] Frames { get; set; } = DefaultFrames;
   /// <summary>
-  /// Gets or sets the interval.
+  /// Seconds between frame advances. Defaults to 0.08 seconds.
   /// </summary>
   public double Interval { get; set; } = 0.08;
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground color for the title text.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the spinner color.
+  /// Color of the spinner character.
   /// </summary>
   public string? SpinnerColor { get; set; }
   /// <summary>
-  /// Gets or sets the is spinning.
+  /// True to advance the animation, false to show the completion text.
   /// </summary>
   public bool IsSpinning { get; set; } = true;
   /// <summary>
-  /// Gets or sets the completed text.
+  /// Replacement when spinning stops. When omitted, the title follows a check mark.
   /// </summary>
   public string? CompletedText { get; set; }
 
@@ -48,7 +48,7 @@ public class SpinnerRenderable : Renderable
   private int _frameIndex;
 
   /// <summary>
-  /// Spinner renderable.
+  /// Creates a running spinner with a default interval of 80 milliseconds.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SpinnerRenderable(CliRenderer? renderer) : base(renderer)

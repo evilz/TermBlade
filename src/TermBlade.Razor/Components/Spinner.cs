@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents spinner.
+/// Cycles through frames while work is pending and replaces them with a completion message.
 /// </summary>
 public sealed class Spinner : RenderableComponentBase<SpinnerRenderable>
 {
@@ -17,7 +17,7 @@ public sealed class Spinner : RenderableComponentBase<SpinnerRenderable>
   [Parameter] public double Interval { get; set; } = 0.08;
   /// <summary>Foreground color for the title text.</summary>
   [Parameter] public string? Fg { get; set; }
-  /// <summary>Background color.</summary>
+  /// <summary>Fill color behind the component content.</summary>
   [Parameter] public string? Bg { get; set; }
   /// <summary>Color of the spinner character.</summary>
   [Parameter] public string? SpinnerColor { get; set; }

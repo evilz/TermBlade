@@ -12,6 +12,19 @@ namespace TermBlade.Tests;
 public partial class GalleryDocumentationTests
 {
   [Fact]
+  public void ApiReferenceIncludesDefaultsParametersAndFailureConditions()
+  {
+    var html = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "docs", "api.html"));
+    Assert.Contains("Seconds between frame advances. Defaults to 0.08 seconds.", html);
+    Assert.Contains("<code>containerSize</code> Available space in terminal cells.", html);
+    Assert.Contains("<code>ArgumentOutOfRangeException</code> The value is negative or not finite.", html);
+    Assert.Contains("Maximum number of data rows to display. Defaults to 20.", html);
+    Assert.DoesNotContain("Gets or sets the is spinning.", html);
+    Assert.DoesNotContain("The value value.", html);
+    Assert.DoesNotContain("Represents struct.", html);
+  }
+
+  [Fact]
   public void ComponentsDocumentation_HasSameSamplesAsGalleryCatalog()
   {
     var documented = ReadDocumentedComponents();
@@ -26,19 +39,10 @@ public partial class GalleryDocumentationTests
   [Fact]
   public void GalleryCatalog_IncludesEveryPublicRazorComponent()
   {
-    var root = FindRepositoryRoot();
-    var componentsDirectory = Path.Combine(root, "src", "TermBlade.Razor", "Components");
-    var componentFiles = Directory.EnumerateFiles(componentsDirectory, "*.cs")
-        .Concat(Directory.EnumerateFiles(componentsDirectory, "*.razor"))
-        .Select(Path.GetFileNameWithoutExtension)
-        .Where(name => name is not null
-            and not "_Imports"
-            and not "RenderableComponentBase"
-            and not "ContainerRenderableComponentBase"
-            and not "IRenderableParent"
-            and not "LabelRenderableComponentBase"
-            and not "ContainerAdapterComponentBase"
-            and not "SelectionPromptBase")
+    var componentNames = typeof(TermBlade.Razor.Components.Table).Assembly.GetExportedTypes()
+        .Where(type => type.Namespace == "TermBlade.Razor.Components" && !type.IsAbstract
+            && type.Name != "_Imports" && typeof(Microsoft.AspNetCore.Components.IComponent).IsAssignableFrom(type))
+        .Select(type => type.Name)
         .Order(StringComparer.OrdinalIgnoreCase)
         .ToArray();
     var gallery = GalleryCatalog.Entries
@@ -46,7 +50,7 @@ public partial class GalleryDocumentationTests
         .Order(StringComparer.OrdinalIgnoreCase)
         .ToArray();
 
-    Assert.Equal(componentFiles, gallery);
+    Assert.Equal(componentNames, gallery);
   }
 
   [Fact]

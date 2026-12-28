@@ -6,41 +6,41 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents confirm renderable.
+/// Presents two labeled choices and highlights the current answer.
 /// </summary>
 public class ConfirmRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the message.
+  /// The confirmation message to display.
   /// </summary>
   public string Message { get; set; } = "Are you sure?";
   /// <summary>
-  /// Gets or sets the value.
+  /// Current selection (true = Yes, false = No).
   /// </summary>
   public bool Value { get; set; }
   /// <summary>
-  /// Gets or sets the yes label.
+  /// Label for the affirmative button.
   /// </summary>
   public string YesLabel { get; set; } = "Yes";
   /// <summary>
-  /// Gets or sets the no label.
+  /// Label for the negative button.
   /// </summary>
   public string NoLabel { get; set; } = "No";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground color.
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Background color.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the active bg.
+  /// Background color of the active button.
   /// </summary>
   public string? ActiveBg { get; set; } = "#0055aa";
 
   /// <summary>
-  /// Confirm renderable.
+  /// Presents two labeled choices and highlights the current answer.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ConfirmRenderable(CliRenderer? renderer) : base(renderer)
@@ -49,9 +49,9 @@ public class ConfirmRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

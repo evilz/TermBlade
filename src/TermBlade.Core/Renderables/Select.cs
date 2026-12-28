@@ -6,58 +6,58 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents select option.
+/// Pairs a displayed choice with an optional application value.
 /// </summary>
 public class SelectOption
 {
   /// <summary>
-  /// Gets or sets the name.
+  /// Label shown in the list of choices.
   /// </summary>
   public string Name { get; set; } = "";
   /// <summary>
-  /// Gets or sets the description.
+  /// Additional details shown when descriptions are enabled.
   /// </summary>
   public string? Description { get; set; }
   /// <summary>
-  /// Gets or sets the value.
+  /// Application data returned with this choice.
   /// </summary>
   public object? Value { get; set; }
 }
 
 /// <summary>
-/// Represents select renderable.
+/// Highlights one option in a keyboard-navigable list.
 /// </summary>
 public class SelectRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the options.
+  /// List of selectable options.
   /// </summary>
   public List<SelectOption> Options { get; set; } = new();
   /// <summary>
-  /// Gets or sets the selected index.
+  /// Index of the currently selected option.
   /// </summary>
   public int SelectedIndex { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the show description.
+  /// Whether to show option descriptions.
   /// </summary>
   public bool ShowDescription { get; set; } = true;
   /// <summary>
-  /// Gets or sets the show scroll indicator.
+  /// Whether to show scroll indicators.
   /// </summary>
   public bool ShowScrollIndicator { get; set; } = true;
   /// <summary>
-  /// Gets or sets the selected bg.
+  /// Background color of the selected item.
   /// </summary>
   public string? SelectedBg { get; set; } = "#0055aa";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Text foreground color.
   /// </summary>
   public string? Fg { get; set; }
 
   private int _scrollOffset = 0;
 
   /// <summary>
-  /// Select renderable.
+  /// Highlights one option in a keyboard-navigable list.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SelectRenderable(CliRenderer? renderer) : base(renderer)
@@ -66,9 +66,9 @@ public class SelectRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

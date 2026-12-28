@@ -10,11 +10,11 @@ namespace TermBlade.Core.Rendering;
 public class RenderBuffer
 {
   /// <summary>
-  /// Gets the width.
+  /// Number of drawable columns in the buffer.
   /// </summary>
   public int Width { get; }
   /// <summary>
-  /// Gets the height.
+  /// Number of drawable rows in the buffer.
   /// </summary>
   public int Height { get; }
 
@@ -247,7 +247,7 @@ public class RenderBuffer
   }
 
   /// <summary>
-  /// Draw border with titles.
+  /// Draws a border and fits titles into its horizontal edges.
   /// </summary>
   public void DrawBorderWithTitles(int x, int y, int width, int height, string style,
       Rgba color, Rgba bg, string? title, string titleAlign,
@@ -283,7 +283,7 @@ public class RenderBuffer
   }
 
   /// <summary>
-  /// Get cell.
+  /// Returns the cell at zero-based coordinates, or null outside the buffer.
   /// </summary>
   /// <param name="x">Zero-based column.</param>
   /// <param name="y">Zero-based row.</param>
@@ -294,7 +294,7 @@ public class RenderBuffer
   }
 
   /// <summary>
-  /// Clear.
+  /// Restores the drawing surface to a blank state.
   /// </summary>
   /// <param name="bg">Background color.</param>
   public void Clear(Rgba bg)

@@ -7,34 +7,34 @@ namespace TermBlade.Core.Text
   public sealed class StyledChunk
   {
     /// <summary>
-    /// Gets or sets the text.
+    /// Characters belonging to this text run.
     /// </summary>
     public string Text { get; set; }
     /// <summary>
-    /// Gets or sets the fg.
+    /// Foreground color used to draw the glyphs.
     /// </summary>
     public Rgba? Fg { get; set; }
     /// <summary>
-    /// Gets or sets the bg.
+    /// Background color behind the glyphs.
     /// </summary>
     public Rgba? Bg { get; set; }
     /// <summary>
-    /// Gets or sets the attributes.
+    /// Terminal style flags applied to the text.
     /// </summary>
     public TextAttributes Attributes { get; set; }
     /// <summary>
-    /// Gets or sets the link.
+    /// Hyperlink target associated with this run, if present.
     /// </summary>
     public string? Link { get; set; }
 
     /// <summary>
-    /// Styled chunk.
+    /// Creates a run of text that shares one set of styles.
     /// </summary>
-    /// <param name="text">The text value.</param>
-    /// <param name="fg">The fg value.</param>
-    /// <param name="bg">The bg value.</param>
-    /// <param name="attrs">The attrs value.</param>
-    /// <param name="link">The link value.</param>
+    /// <param name="text">Source text for the operation.</param>
+    /// <param name="fg">Foreground text color.</param>
+    /// <param name="bg">Background fill color.</param>
+    /// <param name="attrs">Style flags to apply to the text.</param>
+    /// <param name="link">Optional hyperlink target for the run.</param>
     public StyledChunk(string text, Rgba? fg = null, Rgba? bg = null,
                        TextAttributes attrs = TextAttributes.None, string? link = null)
     {
@@ -46,19 +46,19 @@ namespace TermBlade.Core.Text
   public sealed class StyledText
   {
     /// <summary>
-    /// Gets the chunks.
+    /// Ordered text runs with their individual styles.
     /// </summary>
     public List<StyledChunk> Chunks { get; } = new();
 
     /// <summary>
-    /// From string.
+    /// Creates styled text from one plain string.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public static StyledText FromString(string text) =>
         new StyledText { Chunks = { new StyledChunk(text) } };
 
     /// <summary>
-    /// To plain text.
+    /// Concatenates the text runs without color or link information.
     /// </summary>
     public string ToPlainText()
     {
@@ -68,7 +68,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Gets the length.
+    /// Number of UTF-16 code units in the text.
     /// </summary>
     public int Length => ToPlainText().Replace("\n", "").Length;
   }

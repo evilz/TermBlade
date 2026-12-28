@@ -20,27 +20,27 @@ public enum OverlayPosition
 }
 
 /// <summary>
-/// Represents console overlay.
+/// Displays recent log messages over the terminal content.
 /// </summary>
 public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
 {
   /// <summary>
-  /// Gets or sets the position.
+  /// Selects the edge where the log overlay appears.
   /// </summary>
   public new OverlayPosition Position { get; set; } = OverlayPosition.BottomRight;
   /// <summary>
-  /// Gets or sets the max lines.
+  /// Maximum number of messages retained for display.
   /// </summary>
   public int MaxLines { get; set; } = 10;
   /// <summary>
-  /// Gets or sets the max width.
+  /// Limits the horizontal extent of the log overlay in cells.
   /// </summary>
   public int MaxWidth { get; set; } = 60;
 
   private readonly List<string> _lines = new();
 
   /// <summary>
-  /// Console overlay.
+  /// Displays recent log messages over the terminal content.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ConsoleOverlay(TermBlade.Core.Rendering.CliRenderer? renderer) : base(renderer)
@@ -49,9 +49,9 @@ public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
   }
 
   /// <summary>
-  /// Add line.
+  /// Appends a line to the overlay's message history.
   /// </summary>
-  /// <param name="line">The line value.</param>
+  /// <param name="line">Line to process.</param>
   public void AddLine(string line)
   {
     _lines.Add(line);
@@ -61,20 +61,20 @@ public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
   }
 
   /// <summary>
-  /// Gets the log.
+  /// Appends an informational message to the overlay.
   /// </summary>
   public void Log(string message) => AddLine($"[LOG] {message}");
   /// <summary>
-  /// Gets the warn.
+  /// Appends a warning to the overlay.
   /// </summary>
   public void Warn(string message) => AddLine($"[WARN] {message}");
   /// <summary>
-  /// Gets the error.
+  /// Appends an error message to the overlay.
   /// </summary>
   public void Error(string message) => AddLine($"[ERR] {message}");
 
   /// <summary>
-  /// Clear.
+  /// Removes all log messages from the overlay.
   /// </summary>
   public void Clear()
   {

@@ -6,34 +6,34 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents asciifont renderable.
+/// Draws a banner with a built-in bitmap font and supports selecting part of its text.
 /// </summary>
 [SuppressMessage("Naming", "S101:Types should be named in PascalCase", Justification = "Public API keeps the established ASCII acronym casing.")]
 [SuppressMessage("Design", "S1192:String literals should not be duplicated", Justification = "Glyph rows are intentionally repeated in this compact font data table.")]
 public class ASCIIFontRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the text.
+  /// The text to render as ASCII art.
   /// </summary>
   public string Text { get; set; } = "";
   /// <summary>
-  /// Gets or sets the font.
+  /// Font style: normal, block, etc.
   /// </summary>
   public string Font { get; set; } = "normal";
   /// <summary>
-  /// Gets or sets the color.
+  /// Text color as hex string.
   /// </summary>
   public string? Color { get; set; }
   /// <summary>
-  /// Gets or sets the background color.
+  /// Background color as hex string.
   /// </summary>
   public string? BackgroundColor { get; set; }
   /// <summary>
-  /// Gets or sets the selection bg.
+  /// Selection background color.
   /// </summary>
   public string SelectionBg { get; set; } = "#4a5568";
   /// <summary>
-  /// Gets or sets the selection fg.
+  /// Selection foreground color.
   /// </summary>
   public string SelectionFg { get; set; } = "#ffffff";
 
@@ -135,23 +135,23 @@ public class ASCIIFontRenderable : Renderable
   private const int GlyphSpacing = 1;
 
   /// <summary>
-  /// Asciifont renderable.
+  /// Draws a banner with a built-in bitmap font and supports selecting part of its text.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ASCIIFontRenderable(CliRenderer? renderer) : base(renderer) { }
 
   /// <summary>
-  /// Contains point.
+  /// Tests whether a terminal position falls inside the banner.
   /// </summary>
-  /// <param name="x">The x value.</param>
-  /// <param name="y">The y value.</param>
+  /// <param name="x">Horizontal coordinate in the target surface.</param>
+  /// <param name="y">Vertical coordinate in the target surface.</param>
   public bool ContainsPoint(int x, int y)
       => x >= ScreenX && x < ScreenX + ComputedWidth && y >= ScreenY && y < ScreenY + ComputedHeight;
 
   /// <summary>
-  /// Column to text index.
+  /// Maps a displayed column to its source character index.
   /// </summary>
-  /// <param name="x">The x value.</param>
+  /// <param name="x">Horizontal coordinate in the target surface.</param>
   public int ColumnToTextIndex(int x)
   {
     int relative = Math.Max(0, x - ScreenX);
@@ -172,10 +172,10 @@ public class ASCIIFontRenderable : Renderable
   }
 
   /// <summary>
-  /// Set selection.
+  /// Highlights the specified portion of the source text.
   /// </summary>
-  /// <param name="start">The start value.</param>
-  /// <param name="end">The end value.</param>
+  /// <param name="start">Inclusive starting position.</param>
+  /// <param name="end">End position of the range.</param>
   public void SetSelection(int start, int end)
   {
     _selectionStart = Math.Clamp(Math.Min(start, end), 0, Text.Length);
@@ -184,7 +184,7 @@ public class ASCIIFontRenderable : Renderable
   }
 
   /// <summary>
-  /// Clear selection.
+  /// Removes the highlight without modifying the source text.
   /// </summary>
   public void ClearSelection()
   {
@@ -194,12 +194,12 @@ public class ASCIIFontRenderable : Renderable
   }
 
   /// <summary>
-  /// Gets the has selection.
+  /// True when part of the text is selected.
   /// </summary>
   public bool HasSelection() => _selectionStart.HasValue && _selectionEnd.HasValue && _selectionEnd > _selectionStart;
 
   /// <summary>
-  /// Get selected text.
+  /// Returns the portion of the text covered by the current selection.
   /// </summary>
   public string GetSelectedText()
   {
@@ -208,7 +208,7 @@ public class ASCIIFontRenderable : Renderable
   }
 
   /// <summary>
-  /// Gets the supported fonts.
+  /// Names accepted by the banner font selector.
   /// </summary>
   public static IReadOnlyList<string> SupportedFonts { get; } = new[] { "tiny", "block", "shade", "slick" };
 

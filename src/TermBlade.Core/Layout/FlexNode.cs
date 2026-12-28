@@ -1,7 +1,7 @@
 namespace TermBlade.Core.Layout;
 
 /// <summary>
-/// Defines flex direction values.
+/// Selects the flow axis and which end receives the first child.
 /// </summary>
 public enum FlexDirection
 {
@@ -15,7 +15,7 @@ public enum FlexDirection
   ColumnReverse,
 }
 /// <summary>
-/// Defines align items values.
+/// Controls placement and stretching across the flow axis.
 /// </summary>
 public enum AlignItems
 {
@@ -31,7 +31,7 @@ public enum AlignItems
   Baseline,
 }
 /// <summary>
-/// Defines justify content values.
+/// Distributes free space along the flow axis.
 /// </summary>
 public enum JustifyContent
 {
@@ -50,154 +50,154 @@ public enum JustifyContent
 }
 
 /// <summary>
-/// Represents flex node.
+/// Stores layout constraints, child order and the computed rectangle in terminal cells.
 /// </summary>
 public class FlexNode
 {
   /// <summary>
-  /// Gets or sets the width.
+  /// Requested horizontal extent in cells, a percentage or an automatic size.
   /// </summary>
   public LayoutDimension Width { get; set; } = LayoutDimension.Auto;
   /// <summary>
-  /// Gets or sets the height.
+  /// Requested vertical extent in rows, a percentage or an automatic size.
   /// </summary>
   public LayoutDimension Height { get; set; } = LayoutDimension.Auto;
   /// <summary>
-  /// Gets or sets the min width.
+  /// Lower bound on the number of columns allocated during layout.
   /// </summary>
   public LayoutDimension MinWidth { get; set; } = LayoutDimension.Fixed(0);
   /// <summary>
-  /// Gets or sets the max width.
+  /// Upper bound on allocated columns when set to a fixed size or percentage.
   /// </summary>
   public LayoutDimension MaxWidth { get; set; } = LayoutDimension.Auto;
   /// <summary>
-  /// Gets or sets the min height.
+  /// Lower bound on the number of rows allocated during layout.
   /// </summary>
   public LayoutDimension MinHeight { get; set; } = LayoutDimension.Fixed(0);
   /// <summary>
-  /// Gets or sets the max height.
+  /// Upper bound on allocated rows when set to a fixed size or percentage.
   /// </summary>
   public LayoutDimension MaxHeight { get; set; } = LayoutDimension.Auto;
   /// <summary>
-  /// Gets or sets the flex direction.
+  /// Selects the main axis and the order in which children are placed.
   /// </summary>
   public FlexDirection FlexDirection { get; set; } = FlexDirection.Row;
   /// <summary>
-  /// Gets or sets the align items.
+  /// Positions children across the axis perpendicular to the flow.
   /// </summary>
   public AlignItems AlignItems { get; set; } = AlignItems.FlexStart;
   /// <summary>
-  /// Gets or sets the justify content.
+  /// Distributes unused space along the main axis.
   /// </summary>
   public JustifyContent JustifyContent { get; set; } = JustifyContent.FlexStart;
   /// <summary>
-  /// Gets or sets the flex grow.
+  /// Relative share of positive free space. Zero disables growth.
   /// </summary>
   public float FlexGrow { get; set; } = 0f;
   /// <summary>
-  /// Gets or sets the flex shrink.
+  /// Relative share of a space deficit. Zero prevents shrinking.
   /// </summary>
   public float FlexShrink { get; set; } = 1f;
   /// <summary>
-  /// Gets or sets the flex basis.
+  /// Starting size along the main axis before growth or shrinkage.
   /// </summary>
   public LayoutDimension FlexBasis { get; set; } = LayoutDimension.Auto;
   /// <summary>
-  /// Gets or sets the position.
+  /// Determines whether this node participates in normal flow or uses absolute offsets.
   /// </summary>
   public string Position { get; set; } = "relative";
   /// <summary>
-  /// Gets or sets the top.
+  /// Offset from the top edge when positioning an absolute child.
   /// </summary>
   public int? Top { get; set; }
   /// <summary>
-  /// Gets or sets the left.
+  /// Offset from the left edge when positioning an absolute child.
   /// </summary>
   public int? Left { get; set; }
   /// <summary>
-  /// Gets or sets the right.
+  /// Offset from the right edge when positioning an absolute child.
   /// </summary>
   public int? Right { get; set; }
   /// <summary>
-  /// Gets or sets the bottom.
+  /// Offset from the bottom edge when positioning an absolute child.
   /// </summary>
   public int? Bottom { get; set; }
   /// <summary>
-  /// Gets or sets the padding top.
+  /// Cells reserved inside the top edge before placing children.
   /// </summary>
   public int PaddingTop { get; set; }
   /// <summary>
-  /// Gets or sets the padding right.
+  /// Cells reserved inside the right edge before placing children.
   /// </summary>
   public int PaddingRight { get; set; }
   /// <summary>
-  /// Gets or sets the padding bottom.
+  /// Cells reserved inside the bottom edge before placing children.
   /// </summary>
   public int PaddingBottom { get; set; }
   /// <summary>
-  /// Gets or sets the padding left.
+  /// Cells reserved inside the left edge before placing children.
   /// </summary>
   public int PaddingLeft { get; set; }
   /// <summary>
-  /// Gets or sets the margin top.
+  /// Space outside the top edge in terminal cells.
   /// </summary>
   public int MarginTop { get; set; }
   /// <summary>
-  /// Gets or sets the margin right.
+  /// Space outside the right edge in terminal cells.
   /// </summary>
   public int MarginRight { get; set; }
   /// <summary>
-  /// Gets or sets the margin bottom.
+  /// Space outside the bottom edge in terminal cells.
   /// </summary>
   public int MarginBottom { get; set; }
   /// <summary>
-  /// Gets or sets the margin left.
+  /// Space outside the left edge in terminal cells.
   /// </summary>
   public int MarginLeft { get; set; }
   /// <summary>
-  /// Gets or sets the overflow.
+  /// Controls how the node handles content beyond its bounds.
   /// </summary>
   public string Overflow { get; set; } = "visible";
 
   /// <summary>
-  /// Gets or sets the computed x.
+  /// Horizontal offset in cells after layout.
   /// </summary>
   public int ComputedX { get; internal set; }
   /// <summary>
-  /// Gets or sets the computed y.
+  /// Vertical offset in rows after layout.
   /// </summary>
   public int ComputedY { get; internal set; }
   /// <summary>
-  /// Gets or sets the computed width.
+  /// Number of columns assigned by the last layout pass.
   /// </summary>
   public int ComputedWidth { get; internal set; }
   /// <summary>
-  /// Gets or sets the computed height.
+  /// Number of rows assigned by the last layout pass.
   /// </summary>
   public int ComputedHeight { get; internal set; }
 
   /// <summary>
-  /// Gets the children.
+  /// Child nodes in insertion order.
   /// </summary>
   public List<FlexNode> Children { get; } = new();
 
   /// <summary>
-  /// Gets the add child.
+  /// Attaches a child to participate in subsequent layouts.
   /// </summary>
   public void AddChild(FlexNode child) { lock (Children) Children.Add(child); }
   /// <summary>
-  /// Gets the remove child.
+  /// Detaches a child from its parent.
   /// </summary>
   public void RemoveChild(FlexNode child) { lock (Children) Children.Remove(child); }
 
   /// <summary>
-  /// Set padding.
+  /// Applies one inset to all four inner edges.
   /// </summary>
-  /// <param name="all">The all value.</param>
+  /// <param name="all">Spacing in cells applied to each edge.</param>
   public void SetPadding(int all) { PaddingTop = PaddingRight = PaddingBottom = PaddingLeft = all; }
   /// <summary>
-  /// Set margin.
+  /// Reserves the same outer spacing on all four sides.
   /// </summary>
-  /// <param name="all">The all value.</param>
+  /// <param name="all">Spacing in cells applied to each edge.</param>
   public void SetMargin(int all) { MarginTop = MarginRight = MarginBottom = MarginLeft = all; }
 }

@@ -68,7 +68,7 @@ foreach (var project in projects)
   var reference = references.Single(r => Path.GetFileName(r.FilePath) == project + ".dll");
   var assembly = (IAssemblySymbol)compilation.GetAssemblyOrModuleSymbol(reference)!;
   var summaries = XDocument.Load(Path.Combine(directory, project + ".xml")).Descendants("member")
-      .ToDictionary(e => e.Attribute("name")!.Value, e => Summary(e.Element("summary")));
+      .ToDictionary(e => e.Attribute("name")!.Value, e => Contract(e));
   string Describe(ISymbol symbol) => summaries.GetValueOrDefault(symbol.GetDocumentationCommentId() ?? "", "");
 
   sidebar.AppendLine($"""<div class="sidebar-group"><h3>{project}</h3>""");
@@ -172,13 +172,24 @@ static bool IsPublicMember(ISymbol member) =>
 
 static string Html(string value) => WebUtility.HtmlEncode(value);
 
-static string Summary(XElement? element)
+static string Contract(XElement member)
 {
-  if (element == null) return "";
-  foreach (var tag in element.Descendants().Where(t => t.Name.LocalName is "see" or "paramref").ToArray())
-    tag.ReplaceWith(tag.Attribute("name")?.Value ?? tag.Attribute("cref")?.Value.Split('.').Last() ?? tag.Value);
-  string text = Regex.Replace(element.Value, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(2)).Trim();
-  if (Regex.IsMatch(text, @"^(Gets (or sets )?the [\w ]+\.$|Represents |Defines .* values\.|Member\.|Public\.)", RegexOptions.None, TimeSpan.FromSeconds(2)) ||
-      text.Count(c => c == ' ') < 3) return "";
-  return Html(text);
+  var notes = new List<string>();
+  foreach (var element in member.Elements())
+  {
+    var label = element.Name.LocalName switch
+    {
+      "summary" or "remarks" => "",
+      "returns" => "<strong>Return value</strong> ",
+      "param" or "typeparam" => $"<code>{Html(element.Attribute("name")?.Value ?? "")}</code> ",
+      "exception" => $"<code>{Html(element.Attribute("cref")?.Value.Split('.').Last() ?? "")}</code> ",
+      _ => null
+    };
+    if (label == null) continue;
+    foreach (var tag in element.Descendants().Where(t => t.Name.LocalName is "see" or "paramref").ToArray())
+      tag.ReplaceWith(tag.Attribute("name")?.Value ?? tag.Attribute("cref")?.Value.Split('.').Last() ?? tag.Value);
+    string text = Regex.Replace(element.Value, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(2)).Trim();
+    if (text.Length != 0) notes.Add(label + Html(text));
+  }
+  return string.Join("<br>", notes);
 }

@@ -11,19 +11,19 @@ namespace TermBlade.Core.Buffer
     /// </summary>
     public string? Grapheme { get; set; }
     /// <summary>
-    /// Gets or sets the codepoint.
+    /// Unicode scalar stored for a simple cell.
     /// </summary>
     public int Codepoint { get; set; }
     /// <summary>
-    /// Gets or sets the fg.
+    /// Foreground color used to draw the glyphs.
     /// </summary>
     public Rgba Fg { get; set; }
     /// <summary>
-    /// Gets or sets the bg.
+    /// Background color behind the glyphs.
     /// </summary>
     public Rgba Bg { get; set; }
     /// <summary>
-    /// Gets or sets the attributes.
+    /// Terminal style flags applied to the text.
     /// </summary>
     public TextAttributes Attributes { get; set; }
 
@@ -41,9 +41,9 @@ namespace TermBlade.Core.Buffer
     }
 
     /// <summary>
-    /// Empty.
+    /// Blank value used for an unoccupied position.
     /// </summary>
-    /// <param name="bg">The bg value.</param>
+    /// <param name="bg">Background fill color.</param>
     public static Cell Empty(Rgba bg) => new Cell
     {
       Codepoint = ' ',

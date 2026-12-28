@@ -6,100 +6,100 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents renderable.
+/// Owns a layout node, participates in focus and paints into a shared cell buffer.
 /// </summary>
 public abstract class Renderable : EventEmitter
 {
   private static int _idSeq;
 
   /// <summary>
-  /// Gets or sets the id.
+  /// Identifier used to distinguish this instance from its peers.
   /// </summary>
   public string Id { get; set; }
   /// <summary>
-  /// Gets the layout node.
+  /// Sizing constraints and computed geometry used when rendering this element.
   /// </summary>
   public FlexNode LayoutNode { get; } = new();
 
   /// <summary>
-  /// Flex direction.
+  /// Selects the main axis and the order in which children are placed.
   /// </summary>
   public virtual FlexDirection FlexDirection { get => LayoutNode.FlexDirection; set => LayoutNode.FlexDirection = value; }
   /// <summary>
-  /// Align items.
+  /// Positions children across the axis perpendicular to the flow.
   /// </summary>
   public virtual AlignItems AlignItems { get => LayoutNode.AlignItems; set => LayoutNode.AlignItems = value; }
   /// <summary>
-  /// Justify content.
+  /// Distributes unused space along the main axis.
   /// </summary>
   public virtual JustifyContent JustifyContent { get => LayoutNode.JustifyContent; set => LayoutNode.JustifyContent = value; }
   /// <summary>
-  /// Flex grow.
+  /// Relative share of positive free space. Zero disables growth.
   /// </summary>
   public virtual float FlexGrow { get => LayoutNode.FlexGrow; set => LayoutNode.FlexGrow = value; }
   /// <summary>
-  /// Flex shrink.
+  /// Relative share of a space deficit. Zero prevents shrinking.
   /// </summary>
   public virtual float FlexShrink { get => LayoutNode.FlexShrink; set => LayoutNode.FlexShrink = value; }
   /// <summary>
-  /// Position.
+  /// Determines whether this node participates in normal flow or uses absolute offsets.
   /// </summary>
   public virtual string Position { get => LayoutNode.Position; set => LayoutNode.Position = value; }
   /// <summary>
-  /// Top.
+  /// Offset from the top edge when positioning an absolute child.
   /// </summary>
   public virtual int? Top { get => LayoutNode.Top; set => LayoutNode.Top = value; }
   /// <summary>
-  /// Left.
+  /// Offset from the left edge when positioning an absolute child.
   /// </summary>
   public virtual int? Left { get => LayoutNode.Left; set => LayoutNode.Left = value; }
   /// <summary>
-  /// Right.
+  /// Offset from the right edge when positioning an absolute child.
   /// </summary>
   public virtual int? Right { get => LayoutNode.Right; set => LayoutNode.Right = value; }
   /// <summary>
-  /// Bottom.
+  /// Offset from the bottom edge when positioning an absolute child.
   /// </summary>
   public virtual int? Bottom { get => LayoutNode.Bottom; set => LayoutNode.Bottom = value; }
   /// <summary>
-  /// Padding top.
+  /// Cells reserved inside the top edge before placing children.
   /// </summary>
   public virtual int PaddingTop { get => LayoutNode.PaddingTop; set => LayoutNode.PaddingTop = value; }
   /// <summary>
-  /// Padding right.
+  /// Cells reserved inside the right edge before placing children.
   /// </summary>
   public virtual int PaddingRight { get => LayoutNode.PaddingRight; set => LayoutNode.PaddingRight = value; }
   /// <summary>
-  /// Padding bottom.
+  /// Cells reserved inside the bottom edge before placing children.
   /// </summary>
   public virtual int PaddingBottom { get => LayoutNode.PaddingBottom; set => LayoutNode.PaddingBottom = value; }
   /// <summary>
-  /// Padding left.
+  /// Cells reserved inside the left edge before placing children.
   /// </summary>
   public virtual int PaddingLeft { get => LayoutNode.PaddingLeft; set => LayoutNode.PaddingLeft = value; }
   /// <summary>
-  /// Margin top.
+  /// Space outside the top edge in terminal cells.
   /// </summary>
   public virtual int MarginTop { get => LayoutNode.MarginTop; set => LayoutNode.MarginTop = value; }
   /// <summary>
-  /// Margin right.
+  /// Space outside the right edge in terminal cells.
   /// </summary>
   public virtual int MarginRight { get => LayoutNode.MarginRight; set => LayoutNode.MarginRight = value; }
   /// <summary>
-  /// Margin bottom.
+  /// Space outside the bottom edge in terminal cells.
   /// </summary>
   public virtual int MarginBottom { get => LayoutNode.MarginBottom; set => LayoutNode.MarginBottom = value; }
   /// <summary>
-  /// Margin left.
+  /// Space outside the left edge in terminal cells.
   /// </summary>
   public virtual int MarginLeft { get => LayoutNode.MarginLeft; set => LayoutNode.MarginLeft = value; }
 
   /// <summary>
-  /// Gets the set width.
+  /// Parses a fixed, automatic or percentage width and updates the layout node.
   /// </summary>
   public virtual void SetWidth(object? value) => LayoutNode.Width = LayoutDimension.Parse(value);
   /// <summary>
-  /// Gets the set height.
+  /// Parses a fixed, automatic or percentage height and updates the layout node.
   /// </summary>
   public virtual void SetHeight(object? value) => LayoutNode.Height = LayoutDimension.Parse(value);
   /// <summary>Parses the initial width before the first layout pass.</summary>
@@ -108,28 +108,28 @@ public abstract class Renderable : EventEmitter
   protected void SetInitialHeight(object? value) => LayoutNode.Height = LayoutDimension.Parse(value);
 
   /// <summary>
-  /// Gets the x.
+  /// Horizontal offset from the parent in cells.
   /// </summary>
   public int X => LayoutNode.ComputedX;
   /// <summary>
-  /// Gets the y.
+  /// Vertical offset from the parent in rows.
   /// </summary>
   public int Y => LayoutNode.ComputedY;
   /// <summary>
-  /// Gets the computed width.
+  /// Number of columns assigned by the last layout pass.
   /// </summary>
   public int ComputedWidth => LayoutNode.ComputedWidth;
   /// <summary>
-  /// Gets the computed height.
+  /// Number of rows assigned by the last layout pass.
   /// </summary>
   public int ComputedHeight => LayoutNode.ComputedHeight;
 
   /// <summary>
-  /// Gets or sets the screen x.
+  /// Absolute column used for drawing and hit testing.
   /// </summary>
   public int ScreenX { get; internal set; }
   /// <summary>
-  /// Gets or sets the screen y.
+  /// Absolute row used for drawing and hit testing.
   /// </summary>
   public int ScreenY { get; internal set; }
 
@@ -148,7 +148,7 @@ public abstract class Renderable : EventEmitter
     }
   }
   /// <summary>
-  /// Gets or sets the visible.
+  /// Set to false to skip painting this subtree.
   /// </summary>
   public bool Visible { get; set; } = true;
   /// <summary>
@@ -166,16 +166,16 @@ public abstract class Renderable : EventEmitter
     }
   } = 1f;
   /// <summary>
-  /// Gets or sets the focusable.
+  /// Indicates whether this control accepts keyboard focus.
   /// </summary>
   public bool Focusable { get; set; } = false;
   /// <summary>
-  /// Gets or sets the focused.
+  /// True while this control holds keyboard focus.
   /// </summary>
   public bool Focused { get; private set; } = false;
 
   /// <summary>
-  /// Gets or sets the parent.
+  /// Containing renderable, or null for a detached node or root.
   /// </summary>
   public Renderable? Parent { get; private set; }
   /// <summary>Host that receives focus and frame requests, or null for standalone rendering.</summary>
@@ -195,7 +195,7 @@ public abstract class Renderable : EventEmitter
   /// <summary>
   /// Adds or reparents a child renderable.
   /// </summary>
-  /// <param name="child">The child value.</param>
+  /// <param name="child">Child element whose parent relationship changes.</param>
   /// <exception cref="ArgumentNullException">The child is null.</exception>
   /// <exception cref="ArgumentException">Adding the child would create a cycle.</exception>
   /// <exception cref="InvalidOperationException">A detach callback reparented the child elsewhere.</exception>
@@ -256,7 +256,7 @@ public abstract class Renderable : EventEmitter
   /// <summary>
   /// Detaches a child renderable without destroying it.
   /// </summary>
-  /// <param name="id">The id value.</param>
+  /// <param name="id">Identifier used to distinguish this instance.</param>
   public void Remove(string id)
   {
     Renderable? child;
@@ -290,7 +290,7 @@ public abstract class Renderable : EventEmitter
     => !_destroyed && Focused && ReferenceEquals(Renderer, renderer);
 
   /// <summary>
-  /// Focus.
+  /// Requests keyboard focus from the owning renderer. Detached or destroyed controls ignore the request.
   /// </summary>
   public void Focus()
   {
@@ -324,7 +324,7 @@ public abstract class Renderable : EventEmitter
   }
 
   /// <summary>
-  /// Blur.
+  /// Releases this control's keyboard focus.
   /// </summary>
   public void Blur()
     => Blur(Renderer);
@@ -338,17 +338,17 @@ public abstract class Renderable : EventEmitter
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public virtual void HandleKey(KeyEvent key) { }
   /// <summary>
-  /// Handle mouse.
+  /// Processes pointer activity for this control in terminal coordinates.
   /// </summary>
-  /// <param name="mouse">The mouse value.</param>
+  /// <param name="mouse">Decoded pointer activity.</param>
   public virtual void HandleMouse(MouseEvent mouse) { }
   /// <summary>
-  /// Gets the request render.
+  /// Schedules a frame on the owning renderer if the element is still attached.
   /// </summary>
   public void RequestRender()
   {
@@ -419,10 +419,10 @@ public abstract class Renderable : EventEmitter
   protected virtual void DisposeResources() { }
 
   /// <summary>
-  /// Render.
+  /// Paints visible content into the supplied buffer using the last computed layout.
   /// </summary>
-  /// <param name="buffer">The buffer value.</param>
-  /// <param name="deltaTime">The deltaTime value.</param>
+  /// <param name="buffer">Destination for the current frame.</param>
+  /// <param name="deltaTime">Seconds elapsed since the previous frame.</param>
   public virtual void Render(RenderBuffer buffer, double deltaTime)
   {
     if (_destroyed || !Visible || Opacity == 0) return;

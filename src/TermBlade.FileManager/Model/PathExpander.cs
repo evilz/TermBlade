@@ -5,9 +5,9 @@ namespace TermBlade.FileManager;
 internal static partial class PathExpander
 {
   /// <summary>
-  /// Expand.
+  /// Expand the home prefix and substitute environment values once.
   /// </summary>
-  /// <param name="path">The path value.</param>
+  /// <param name="path">Literal path typed after open or cd.</param>
   public static string Expand(string path)
   {
     var expanded = path;

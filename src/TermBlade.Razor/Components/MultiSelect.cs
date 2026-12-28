@@ -5,7 +5,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents multi select.
+/// Lets the user move the cursor independently of the checked options.
 /// </summary>
 public sealed class MultiSelect : RenderableComponentBase<MultiSelectRenderable>
 {

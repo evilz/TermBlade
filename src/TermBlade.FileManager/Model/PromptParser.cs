@@ -28,9 +28,9 @@ internal readonly record struct SpfCommand(SpfCommandKind Kind, string? Argument
 internal static class PromptParser
 {
   /// <summary>
-  /// Parse spf.
+  /// Match an SPF verb and preserve spaces inside the path argument.
   /// </summary>
-  /// <param name="input">The input value.</param>
+  /// <param name="input">Prompt text without the leading marker.</param>
   public static SpfCommand ParseSpf(string input)
   {
     var trimmed = input.Trim();

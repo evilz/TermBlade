@@ -27,7 +27,7 @@ public sealed class DoughnutChart : RenderableComponentBase<DoughnutChartRendera
   [Parameter] public double InnerRadius { get; set; } = 0.5;
   /// <summary>Text rendered in the center.</summary>
   [Parameter] public string? CenterLabel { get; set; }
-  /// <summary>Center label color.</summary>
+  /// <summary>Text color used in the center of the doughnut.</summary>
   [Parameter] public string CenterLabelColor { get; set; } = "#c9d1d9";
 
   /// <inheritdoc />

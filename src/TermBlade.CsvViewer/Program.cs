@@ -8,9 +8,9 @@ namespace TermBlade.CsvViewer;
 internal static class Program
 {
   /// <summary>
-  /// Main.
+  /// Starts the terminal application with the supplied command-line arguments.
   /// </summary>
-  /// <param name="args">The args value.</param>
+  /// <param name="args">Command-line arguments following the executable name.</param>
   public static async Task<int> Main(string[] args)
   {
     Console.OutputEncoding = Encoding.UTF8;

@@ -8,6 +8,14 @@ Use `Renderer` when your application controls the loop. Call `Initialize()` to s
 
 Use `CliRenderer` for a tree of renderables. It manages input, resize events, terminal modes and the render loop. The constructor validates and copies the settings. The loop clears a spare buffer, draws the tree and exchanges the buffers after a successful frame. Call `Stop()` to end the loop and dispose the renderer when done. If a renderable throws, `Start()` restores the terminal and rethrows the exception. Check `Exception.Data["TermBlade.Renderable"]` for the failing component's ID.
 
+## Flex layout
+
+Each container lays out one row or column. Children use coordinates relative to the parent. Absolute children are placed separately, with left and top taking precedence over right and bottom. They consume no flex space.
+
+On the main axis the basis takes precedence over an explicit size. Auto starts at zero, so give visible text a height in a column or set a growth factor. Free space is divided by growth or shrink weights, then min/max constraints apply once. Justification distributes any space left over. Sizes and positions stay fractional until the final conversion to integer cells.
+
+Reverse directions change the order of placement. Physical margins keep their sides, including unequal margins on reversed items. An automatic cross size fills the available space after margins and bottoms out at zero.
+
 ## Geometry and color
 
 Buffer dimensions must be positive. The cell count must fit in a .NET array. Layout can give a child zero space, in which case it has nothing to draw. Coordinates start at zero. A clip includes its left and top edges and excludes its right and bottom edges. A nested `ScrollBox` intersects its viewport with the parent's clip and restores the previous clip even if a child throws.
@@ -39,3 +47,9 @@ dotnet test TermBlade.slnx --no-build
 ```
 
 The generator reads the compiled assemblies and XML comments in the test output. It also synchronizes the demo source blocks in [components.html](components.html) with the gallery. Edit the source comments for member descriptions. Keep manual page edits outside the generated section of [api.html](api.html).
+
+## Chart coordinates and clipping
+
+A line chart spaces samples by index. A time series uses elapsed time between the first and last samples. Both feed the same Braille rasterizer, which reuses its pixel grid across frames. A single finite value draws one dot. Missing or nonfinite values break the line.
+
+Line charts, heat maps and candles use finite bounds from the data or explicit limits. Heat maps leave missing cells blank. A pie ignores nonpositive or nonfinite weights, so a single positive slice fills the circle. Each chart intersects its own drawing area with its parent's clip and restores that clip after painting.

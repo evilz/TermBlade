@@ -5,7 +5,7 @@ using TermBlade.Core.Renderables;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents container renderable component base.
+/// Maintains the parent-child relationship between nested Razor renderables.
 /// </summary>
 public abstract class ContainerRenderableComponentBase<TRenderable> : RenderableComponentBase<TRenderable>, IRenderableParent where TRenderable : Renderable
 {
@@ -28,9 +28,9 @@ public abstract class ContainerRenderableComponentBase<TRenderable> : Renderable
   }
 
   /// <summary>
-  /// Add child.
+  /// Attaches a child to participate in subsequent layouts.
   /// </summary>
-  /// <param name="child">The child value.</param>
+  /// <param name="child">Child element whose parent relationship changes.</param>
   public void AddChild(Renderable child)
   {
     if (_childIds.Add(child.Id))
@@ -38,9 +38,9 @@ public abstract class ContainerRenderableComponentBase<TRenderable> : Renderable
   }
 
   /// <summary>
-  /// Remove child.
+  /// Detaches a child from its parent.
   /// </summary>
-  /// <param name="child">The child value.</param>
+  /// <param name="child">Child element whose parent relationship changes.</param>
   public void RemoveChild(Renderable child)
   {
     _childIds.Remove(child.Id);

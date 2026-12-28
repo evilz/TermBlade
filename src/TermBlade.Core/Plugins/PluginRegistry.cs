@@ -14,7 +14,7 @@ namespace TermBlade.Core.Plugins
     /// <summary>
     /// Registers a plugin and makes it visible to its registration callback.
     /// </summary>
-    /// <param name="plugin">The plugin value.</param>
+    /// <param name="plugin">Plugin instance to register.</param>
     /// <remarks>
     /// If the callback throws, this registry removes the plugin entry. It cannot undo
     /// external side effects performed by the callback. The registry owns membership,
@@ -50,7 +50,7 @@ namespace TermBlade.Core.Plugins
     /// <summary>
     /// Unregisters a plugin after its cleanup callback succeeds.
     /// </summary>
-    /// <param name="name">The name value.</param>
+    /// <param name="name">Registered name used for lookup.</param>
     /// <remarks>
     /// The plugin remains registered while its callback runs. If the callback throws,
     /// the entry stays in the registry so cleanup can be retried. This registry does
@@ -104,7 +104,7 @@ namespace TermBlade.Core.Plugins
     }
 
     /// <summary>
-    /// Gets the currently registered plugins.
+    /// Enumerates the plugins registered with the renderer.
     /// </summary>
     public IEnumerable<IPlugin> All => _plugins.Values;
 

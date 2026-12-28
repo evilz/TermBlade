@@ -7,83 +7,83 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents text options.
+/// Draws a string with optional wrapping and alignment.
 /// </summary>
 public class TextOptions
 {
   /// <summary>
-  /// Gets or sets the content.
+  /// The text content to display.
   /// </summary>
   public string Content { get; set; } = "";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground color as hex string (e.g. #ffffff).
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Background color as hex string.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the text align.
+  /// Text alignment: left, center, or right.
   /// </summary>
   public string TextAlign { get; set; } = "left";
   /// <summary>
-  /// Gets or sets the wrap.
+  /// Whether to wrap text at component boundary.
   /// </summary>
   public bool Wrap { get; set; } = true;
   /// <summary>
-  /// Gets or sets the attributes.
+  /// Text formatting: Bold, Dim, Italic, Underline, Blink, Inverse, Strikethrough.
   /// </summary>
   public TextAttributes Attributes { get; set; } = TextAttributes.None;
   /// <summary>
-  /// Gets or sets the width.
+  /// Requested horizontal extent in cells, a percentage or an automatic size.
   /// </summary>
   public object? Width { get; set; }
   /// <summary>
-  /// Gets or sets the height.
+  /// Requested vertical extent in rows, a percentage or an automatic size.
   /// </summary>
   public object? Height { get; set; }
   /// <summary>
-  /// Gets or sets the flex grow.
+  /// Relative share of positive free space. Zero disables growth.
   /// </summary>
   public float FlexGrow { get; set; } = 0;
 }
 
 /// <summary>
-/// Represents text renderable.
+/// Draws a string with optional wrapping and alignment.
 /// </summary>
 public class TextRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the content.
+  /// The text content to display.
   /// </summary>
   public string Content { get; set; }
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground color as hex string (e.g. #ffffff).
   /// </summary>
   public string? Fg { get; set; }
   /// <summary>
-  /// Gets or sets the bg.
+  /// Background color as hex string.
   /// </summary>
   public string? Bg { get; set; }
   /// <summary>
-  /// Gets or sets the text align.
+  /// Text alignment: left, center, or right.
   /// </summary>
   public string TextAlign { get; set; }
   /// <summary>
-  /// Gets or sets the wrap.
+  /// Whether to wrap text at component boundary.
   /// </summary>
   public bool Wrap { get; set; }
   /// <summary>
-  /// Gets or sets the attributes.
+  /// Text formatting: Bold, Dim, Italic, Underline, Blink, Inverse, Strikethrough.
   /// </summary>
   public TextAttributes Attributes { get; set; }
 
   /// <summary>
-  /// Text renderable.
+  /// Draws a string with optional wrapping and alignment.
   /// </summary>
-  /// <param name="renderer">The renderer value.</param>
-  /// <param name="options">The options value.</param>
+  /// <param name="renderer">Renderer responsible for scheduling frames.</param>
+  /// <param name="options">Initial configuration for this instance.</param>
   public TextRenderable(CliRenderer? renderer, TextOptions? options = null) : base(renderer)
   {
     var opts = options ?? new TextOptions();

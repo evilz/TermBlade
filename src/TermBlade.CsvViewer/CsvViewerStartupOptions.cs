@@ -3,17 +3,17 @@ namespace TermBlade.CsvViewer;
 internal sealed class CsvViewerStartupOptions
 {
   /// <summary>
-  /// Gets or sets the file path.
+  /// Location of the delimited file opened on startup.
   /// </summary>
   public string FilePath { get; set; } = string.Empty;
 
   /// <summary>
-  /// Gets or sets the delimiter.
+  /// Character separating fields in a record.
   /// </summary>
   public char? Delimiter { get; set; }
 
   /// <summary>
-  /// Gets or sets the has header.
+  /// Treat the first record as column names.
   /// </summary>
   public bool HasHeader { get; set; } = true;
 }

@@ -4,7 +4,7 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Razor.Components;
 
 /// <summary>
-/// Represents segmented text.
+/// Draws adjacent text runs with individual colors.
 /// </summary>
 public sealed class SegmentedText : RenderableComponentBase<SegmentedTextRenderable>
 {

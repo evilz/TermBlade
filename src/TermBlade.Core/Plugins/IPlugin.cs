@@ -12,7 +12,7 @@ namespace TermBlade.Core.Plugins
   /// </remarks>
   public interface IPlugin
   {
-    /// <summary>Gets the plugin's stable registry name.</summary>
+    /// <summary>Identifier used to look up this entry.</summary>
     string Name { get; }
 
     /// <summary>Initializes this plugin after its registry entry becomes visible.</summary>

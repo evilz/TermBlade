@@ -15,29 +15,29 @@ namespace TermBlade.Core.Ansi;
 public readonly struct Rgba : IEquatable<Rgba>
 {
   /// <summary>
-  /// Gets the r.
+  /// Red component in the low byte, with packed metadata in the high byte.
   /// </summary>
   public readonly ushort R;
   /// <summary>
-  /// Gets the g.
+  /// Green component in the low byte, with packed metadata in the high byte.
   /// </summary>
   public readonly ushort G;
   /// <summary>
-  /// Gets the b.
+  /// Blue component in the low byte, with packed metadata in the high byte.
   /// </summary>
   public readonly ushort B;
   /// <summary>
-  /// Gets the a.
+  /// Alpha component in the low byte, with packed metadata in the high byte.
   /// </summary>
   public readonly ushort A;
 
   /// <summary>
-  /// Rgba.
+  /// Packs four 16-bit channels. Use FromInts for ordinary byte components.
   /// </summary>
-  /// <param name="r">The r value.</param>
-  /// <param name="g">The g value.</param>
-  /// <param name="b">The b value.</param>
-  /// <param name="a">The a value.</param>
+  /// <param name="r">Red channel component.</param>
+  /// <param name="g">Green channel component.</param>
+  /// <param name="b">Blue channel component.</param>
+  /// <param name="a">Alpha channel component.</param>
   public Rgba(ushort r, ushort g, ushort b, ushort a)
   {
     R = r; G = g; B = b; A = a;
@@ -46,43 +46,43 @@ public readonly struct Rgba : IEquatable<Rgba>
   // ── channel accessors ──────────────────────────────────────────────────────
 
   /// <summary>
-  /// Gets the red byte.
+  /// Red component as a byte from 0 to 255.
   /// </summary>
   public byte RedByte => (byte)(R & 0xFF);
   /// <summary>
-  /// Gets the green byte.
+  /// Green component as a byte from 0 to 255.
   /// </summary>
   public byte GreenByte => (byte)(G & 0xFF);
   /// <summary>
-  /// Gets the blue byte.
+  /// Blue component as a byte from 0 to 255.
   /// </summary>
   public byte BlueByte => (byte)(B & 0xFF);
   /// <summary>
-  /// Gets the alpha byte.
+  /// Alpha component as a byte from 0 to 255.
   /// </summary>
   public byte AlphaByte => (byte)(A & 0xFF);
 
   /// <summary>
-  /// Gets the red f.
+  /// Red component normalized to the range 0 to 1.
   /// </summary>
   public float RedF => RedByte / 255f;
   /// <summary>
-  /// Gets the green f.
+  /// Green component normalized to the range 0 to 1.
   /// </summary>
   public float GreenF => GreenByte / 255f;
   /// <summary>
-  /// Gets the blue f.
+  /// Blue component normalized to the range 0 to 1.
   /// </summary>
   public float BlueF => BlueByte / 255f;
   /// <summary>
-  /// Gets the alpha f.
+  /// Alpha component normalized to the range 0 to 1.
   /// </summary>
   public float AlphaF => AlphaByte / 255f;
 
   // ── metadata accessors ────────────────────────────────────────────────────
 
   /// <summary>
-  /// Meta.
+  /// Packed metadata recovered from the high bytes of the four channels.
   /// </summary>
   public uint Meta =>
     (uint)(R >> 8) |
@@ -91,11 +91,11 @@ public readonly struct Rgba : IEquatable<Rgba>
     ((uint)(A >> 8) << 24);
 
   /// <summary>
-  /// Gets the intent.
+  /// Selects how ANSI output represents this color.
   /// </summary>
   public ColorIntent Intent => (ColorIntent)((Meta >> 8) & 0xFF);
   /// <summary>
-  /// Gets the slot.
+  /// Terminal palette index when the color uses indexed output.
   /// </summary>
   public byte Slot => (byte)(Meta & 0xFF);
 
@@ -225,9 +225,9 @@ public readonly struct Rgba : IEquatable<Rgba>
   private static readonly byte[] CubeLevels = { 0, 95, 135, 175, 215, 255 };
 
   /// <summary>
-  /// Ansi256 to rgb.
+  /// Returns the RGB approximation of a 256-color palette entry.
   /// </summary>
-  /// <param name="index">The index value.</param>
+  /// <param name="index">Palette slot from 0 to 255.</param>
   public static Rgba Ansi256ToRgb(int index)
   {
     if (index < 16)
@@ -247,33 +247,33 @@ public readonly struct Rgba : IEquatable<Rgba>
   // ── equality ──────────────────────────────────────────────────────────────
 
   /// <summary>
-  /// Gets the equals.
+  /// Compares all four packed channels, including their color metadata.
   /// </summary>
-  /// <param name="other">The other value.</param>
+  /// <param name="other">Color to compare with this instance.</param>
   public bool Equals(Rgba other) => R == other.R && G == other.G && B == other.B && A == other.A;
   /// <summary>
-  /// Gets the equals.
+  /// Compares all four packed channels, including their color metadata.
   /// </summary>
   public override bool Equals(object? obj) => obj is Rgba other && Equals(other);
   /// <summary>
-  /// Gets the get hash code.
+  /// Combines the four packed channels into a hash code.
   /// </summary>
   public override int GetHashCode() => HashCode.Combine(R, G, B, A);
   /// <summary>
-  /// Gets the equals.
+  /// Compares all four packed channels, including their color metadata.
   /// </summary>
   /// <param name="a">Left color including color intent.</param>
   /// <param name="b">Right color including color intent.</param>
   public static bool operator ==(Rgba a, Rgba b) => a.Equals(b);
   /// <summary>
-  /// Equals.
+  /// Returns true if any channel or color metadata differs.
   /// </summary>
-  /// <param name="a">The a value.</param>
-  /// <param name="b">The b value.</param>
+  /// <param name="a">Left color including color intent.</param>
+  /// <param name="b">Right color including color intent.</param>
   public static bool operator !=(Rgba a, Rgba b) => !a.Equals(b);
 
   /// <summary>
-  /// To string.
+  /// Formats the packed color for diagnostic output.
   /// </summary>
   public override string ToString()
   {

@@ -5,143 +5,143 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents box options.
+/// Supplies initial size, border, padding and alignment for a box.
 /// </summary>
 public class BoxOptions
 {
   /// <summary>
-  /// Gets or sets the width.
+  /// Requested horizontal extent in cells, a percentage or an automatic size.
   /// </summary>
   public object? Width { get; set; }
   /// <summary>
-  /// Gets or sets the height.
+  /// Requested vertical extent in rows, a percentage or an automatic size.
   /// </summary>
   public object? Height { get; set; }
   /// <summary>
-  /// Gets or sets the background color.
+  /// Background color of the box.
   /// </summary>
   public string BackgroundColor { get; set; } = "transparent";
   /// <summary>
-  /// Gets or sets the border.
+  /// Whether to draw a border.
   /// </summary>
   public bool Border { get; set; } = false;
   /// <summary>
-  /// Gets or sets the border style.
+  /// Border style such as single, double, rounded, heavy, dashed or ascii.
   /// </summary>
   public string BorderStyle { get; set; } = "single";
   /// <summary>
-  /// Gets or sets the border color.
+  /// Border line color.
   /// </summary>
   public string BorderColor { get; set; } = "#ffffff";
   /// <summary>
-  /// Gets or sets the focused border color.
+  /// Border color when focused.
   /// </summary>
   public string? FocusedBorderColor { get; set; }
   /// <summary>
-  /// Gets or sets the should fill.
+  /// Whether to fill the box area with background color.
   /// </summary>
   public bool ShouldFill { get; set; } = true;
   /// <summary>
-  /// Gets or sets the title.
+  /// Title text displayed in the top border.
   /// </summary>
   public string? Title { get; set; }
   /// <summary>
-  /// Gets or sets the title alignment.
+  /// Title alignment: left, center, or right.
   /// </summary>
   public string TitleAlignment { get; set; } = "left";
   /// <summary>
-  /// Gets or sets the bottom title.
+  /// Title text displayed in the bottom border.
   /// </summary>
   public string? BottomTitle { get; set; }
   /// <summary>
-  /// Gets or sets the bottom title alignment.
+  /// Bottom title alignment: left, center, or right.
   /// </summary>
   public string BottomTitleAlignment { get; set; } = "left";
   /// <summary>
-  /// Gets or sets the flex direction.
+  /// Selects the main axis and the order in which children are placed.
   /// </summary>
   public FlexDirection FlexDirection { get; set; } = FlexDirection.Column;
   /// <summary>
-  /// Gets or sets the align items.
+  /// Positions children across the axis perpendicular to the flow.
   /// </summary>
   public AlignItems AlignItems { get; set; } = AlignItems.FlexStart;
   /// <summary>
-  /// Gets or sets the justify content.
+  /// Distributes unused space along the main axis.
   /// </summary>
   public JustifyContent JustifyContent { get; set; } = JustifyContent.FlexStart;
   /// <summary>
-  /// Gets or sets the flex grow.
+  /// Relative share of positive free space. Zero disables growth.
   /// </summary>
   public float FlexGrow { get; set; } = 0;
   /// <summary>
-  /// Gets or sets the padding top.
+  /// Cells reserved inside the top edge before placing children.
   /// </summary>
   public int PaddingTop { get; set; }
   /// <summary>
-  /// Gets or sets the padding right.
+  /// Cells reserved inside the right edge before placing children.
   /// </summary>
   public int PaddingRight { get; set; }
   /// <summary>
-  /// Gets or sets the padding bottom.
+  /// Cells reserved inside the bottom edge before placing children.
   /// </summary>
   public int PaddingBottom { get; set; }
   /// <summary>
-  /// Gets or sets the padding left.
+  /// Cells reserved inside the left edge before placing children.
   /// </summary>
   public int PaddingLeft { get; set; }
 }
 
 /// <summary>
-/// Represents box renderable.
+/// Groups children inside an optional border with top and bottom titles.
 /// </summary>
 public class BoxRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the background color.
+  /// Background color of the box.
   /// </summary>
   public string BackgroundColor { get; set; }
   /// <summary>
-  /// Gets or sets the border.
+  /// Whether to draw a border.
   /// </summary>
   public bool Border { get; set; }
   /// <summary>
-  /// Gets or sets the border style.
+  /// Border style such as single, double, rounded, heavy, dashed or ascii.
   /// </summary>
   public string BorderStyle { get; set; }
   /// <summary>
-  /// Gets or sets the border color.
+  /// Border line color.
   /// </summary>
   public string BorderColor { get; set; }
   /// <summary>
-  /// Gets or sets the focused border color.
+  /// Border color when focused.
   /// </summary>
   public string? FocusedBorderColor { get; set; }
   /// <summary>
-  /// Gets or sets the should fill.
+  /// Whether to fill the box area with background color.
   /// </summary>
   public bool ShouldFill { get; set; }
   /// <summary>
-  /// Gets or sets the title.
+  /// Title text displayed in the top border.
   /// </summary>
   public string? Title { get; set; }
   /// <summary>
-  /// Gets or sets the title alignment.
+  /// Title alignment: left, center, or right.
   /// </summary>
   public string TitleAlignment { get; set; }
   /// <summary>
-  /// Gets or sets the bottom title.
+  /// Title text displayed in the bottom border.
   /// </summary>
   public string? BottomTitle { get; set; }
   /// <summary>
-  /// Gets or sets the bottom title alignment.
+  /// Bottom title alignment: left, center, or right.
   /// </summary>
   public string BottomTitleAlignment { get; set; }
 
   /// <summary>
-  /// Box renderable.
+  /// Groups children inside an optional border with top and bottom titles.
   /// </summary>
-  /// <param name="renderer">The renderer value.</param>
-  /// <param name="options">The options value.</param>
+  /// <param name="renderer">Renderer responsible for scheduling frames.</param>
+  /// <param name="options">Initial configuration for this instance.</param>
   public BoxRenderable(CliRenderer? renderer, BoxOptions? options = null) : base(renderer)
   {
     var opts = options ?? new BoxOptions();

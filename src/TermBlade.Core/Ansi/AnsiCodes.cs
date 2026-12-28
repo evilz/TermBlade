@@ -73,60 +73,60 @@ namespace TermBlade.Core.Ansi
 
     // ── color sequences ───────────────────────────────────────────────────────
     /// <summary>
-    /// Gets the fg color.
+    /// Returns the ANSI sequence for a 24-bit foreground color.
     /// </summary>
-    /// <param name="r">The r value.</param>
-    /// <param name="g">The g value.</param>
-    /// <param name="b">The b value.</param>
+    /// <param name="r">Red channel component.</param>
+    /// <param name="g">Green channel component.</param>
+    /// <param name="b">Blue channel component.</param>
     public static string FgColor(byte r, byte g, byte b) => $"\x1b[38;2;{r};{g};{b}m";
     /// <summary>
-    /// Gets the fg indexed.
+    /// Selects a foreground entry from the terminal palette.
     /// </summary>
-    /// <param name="index">The index value.</param>
+    /// <param name="index">Palette slot from 0 to 255.</param>
     public static string FgIndexed(byte index) => $"\x1b[38;5;{index}m";
     /// <summary>Restore the default foreground without changing the background.</summary>
     public const string FgDefault = "\x1b[39m";
     /// <summary>
-    /// Gets the bg color.
+    /// Returns the ANSI sequence for a 24-bit background color.
     /// </summary>
-    /// <param name="r">The r value.</param>
-    /// <param name="g">The g value.</param>
-    /// <param name="b">The b value.</param>
+    /// <param name="r">Red channel component.</param>
+    /// <param name="g">Green channel component.</param>
+    /// <param name="b">Blue channel component.</param>
     public static string BgColor(byte r, byte g, byte b) => $"\x1b[48;2;{r};{g};{b}m";
     /// <summary>
-    /// Gets the bg indexed.
+    /// Selects a background entry from the terminal palette.
     /// </summary>
-    /// <param name="index">The index value.</param>
+    /// <param name="index">Palette slot from 0 to 255.</param>
     public static string BgIndexed(byte index) => $"\x1b[48;5;{index}m";
     /// <summary>Restore the default background without changing the foreground.</summary>
     public const string BgDefault = "\x1b[49m";
     /// <summary>
-    /// Gets the cursor color.
+    /// Returns the OSC sequence for the cursor color.
     /// </summary>
-    /// <param name="r">The r value.</param>
-    /// <param name="g">The g value.</param>
-    /// <param name="b">The b value.</param>
+    /// <param name="r">Red channel component.</param>
+    /// <param name="g">Green channel component.</param>
+    /// <param name="b">Blue channel component.</param>
     public static string CursorColor(byte r, byte g, byte b) => $"\x1b]12;#{r:x2}{g:x2}{b:x2}\x07";
     /// <summary>
-    /// Gets the set terminal bg.
+    /// Returns the OSC sequence that changes the terminal background.
     /// </summary>
-    /// <param name="r">The r value.</param>
-    /// <param name="g">The g value.</param>
-    /// <param name="b">The b value.</param>
+    /// <param name="r">Red channel component.</param>
+    /// <param name="g">Green channel component.</param>
+    /// <param name="b">Blue channel component.</param>
     public static string SetTerminalBg(byte r, byte g, byte b) => $"\x1b]11;rgb:{r:x2}/{g:x2}/{b:x2}\x07";
     /// <summary>
-    /// Gets the set mouse pointer.
+    /// Returns an OSC request for a pointer shape supported by the terminal.
     /// </summary>
-    /// <param name="shape">The shape value.</param>
+    /// <param name="shape">Pointer shape name understood by the terminal.</param>
     public static string SetMousePointer(string shape) => $"\x1b]22;{shape}\x07";
 
     // ── writer helpers ────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Write fg color.
+    /// Writes the foreground sequence for the color's RGB, palette or default intent.
     /// </summary>
-    /// <param name="w">The w value.</param>
-    /// <param name="color">The color value.</param>
+    /// <param name="w">Writer receiving the escape sequence.</param>
+    /// <param name="color">Color to apply to the output.</param>
     public static void WriteFgColor(TextWriter w, Rgba color)
     {
       switch (color.Intent)
@@ -158,10 +158,10 @@ namespace TermBlade.Core.Ansi
     }
 
     /// <summary>
-    /// Write bg color.
+    /// Writes the background sequence for the color's RGB, palette or default intent.
     /// </summary>
-    /// <param name="w">The w value.</param>
-    /// <param name="color">The color value.</param>
+    /// <param name="w">Writer receiving the escape sequence.</param>
+    /// <param name="color">Color to apply to the output.</param>
     public static void WriteBgColor(TextWriter w, Rgba color)
     {
       switch (color.Intent)
@@ -193,10 +193,10 @@ namespace TermBlade.Core.Ansi
     }
 
     /// <summary>
-    /// Write attributes.
+    /// Writes ANSI style sequences for the requested flags.
     /// </summary>
-    /// <param name="w">The w value.</param>
-    /// <param name="attrs">The attrs value.</param>
+    /// <param name="w">Writer receiving the escape sequence.</param>
+    /// <param name="attrs">Style flags to apply to the text.</param>
     public static void WriteAttributes(TextWriter w, TextAttributes attrs)
     {
       if (attrs == TextAttributes.None) return;

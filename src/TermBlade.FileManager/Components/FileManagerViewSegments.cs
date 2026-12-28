@@ -113,6 +113,11 @@ internal static class FileManagerViewSegments
     if (state.Focus == FileManagerFocus.Prompt)
       return [new(state.PromptMode == PromptMode.Shell ? ": " : "> ", FileManagerTheme.Accent), new(state.PromptText, FileManagerTheme.Text)];
 
+    if (state.PendingConfirmation is { } confirmation)
+      return [new("[y/n] ", FileManagerTheme.Accent), new(confirmation.Message, FileManagerTheme.Text)];
+    if (state.Status != "Ready")
+      return Status(state.Status);
+
     return [new(" ↑↓/kj navigate  ↵/l open  h parent  s/p/m focus  : shell  > spf  f preview  ctrl+c/x/v/d ops  q quit", FileManagerTheme.Muted)];
   }
 }

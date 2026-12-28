@@ -1,4 +1,4 @@
-@if (State.Focus == FileManagerFocus.Prompt || State.FooterVisible)
+@if (State.CommandBarVisible)
 {
     <Box Width="100%" Height="1" BackgroundColor="@FileManagerTheme.Background">
         <SegmentedText Width="100%" Height="1" Segments="@FileManagerViewSegments.Command(State)" />
@@ -6,7 +6,7 @@
 }
 
 @code {
-    [CascadingParameter] public object CascadedState { get; set; } = null!;
+    [CascadingParameter(Name = "FileManager")] public object CascadedState { get; set; } = null!;
 
     private FileManagerState State => (FileManagerState)CascadedState;
 }

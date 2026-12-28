@@ -52,23 +52,25 @@ public class HeatMapRenderable : Renderable
   /// <summary>Duration of the intro animation in seconds. 0 disables animation.</summary>
   public double AnimationDuration { get; set; }
 
-  private double _elapsed;
-  private bool _animationComplete;
+  private ChartAnimation _animation = new();
 
   /// <summary>
-  /// Heat map renderable.
+  /// Creates a chart that can draw into a standalone buffer or a live terminal.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public HeatMapRenderable(CliRenderer? renderer) : base(renderer) { }
 
-  // Block characters for intensity: ░ ▒ ▓ █
-  private static readonly char[] IntensityChars = ['░', '▒', '▓', '█'];
-
   /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
+    if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
+    using var clip = new ChartClip(buffer, this);
+    DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
+  }
+
+  private void DrawChart(RenderBuffer buffer, double progress)
+  {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
-    if (w <= 0 || h <= 0 || Data.Count == 0) return;
 
     var labelFg = Rgba.FromCss(LabelColor);
     var bg = BackgroundColor != null ? Rgba.FromCss(BackgroundColor) : Rgba.FromInts(0, 0, 0, 0);
@@ -78,35 +80,79 @@ public class HeatMapRenderable : Renderable
     var highRgba = Rgba.FromCss(HighColor);
     Rgba? midRgba = MidColor != null ? Rgba.FromCss(MidColor) : null;
 
-    // Determine data range
-    double dataMin = MinValue ?? double.MaxValue;
-    double dataMax = MaxValue ?? double.MinValue;
-    if (MinValue == null || MaxValue == null)
-    {
-      foreach (var row in Data)
-        foreach (var v in row)
-        {
-          if (MinValue == null && v < dataMin) dataMin = v;
-          if (MaxValue == null && v > dataMax) dataMax = v;
-        }
-    }
-    if (Math.Abs(dataMax - dataMin) < 0.0001) dataMax = dataMin + 1;
+    if (CellWidth <= 0 || CellHeight <= 0) return;
+    var (bounds, cols) = MeasureData();
+    if (!bounds.HasData) return;
+    bounds = bounds.Resolve(MinValue, MaxValue);
 
-    // Layout: row labels on left
-    int rowLabelWidth = 0;
-    if (RowLabels != null)
-    {
-      rowLabelWidth = RowLabels.Select(label => CellBuffer.GetTextWidth(label.AsSpan())).DefaultIfEmpty(0).Max();
-      rowLabelWidth += 1;
-    }
-
+    int rowLabelWidth = MeasureLabels();
     int colLabelHeight = ColumnLabels != null ? 1 : 0;
     int gridX = x + rowLabelWidth;
     int gridY = y + colLabelHeight;
 
     int rows = Data.Count;
-    int cols = Data.Count > 0 ? Data[0].Count : 0;
+    int visibleColumns = w <= rowLabelWidth ? 0 : 1 + (w - rowLabelWidth - 1) / CellWidth;
+    cols = Math.Min(cols, visibleColumns);
+    rows = Math.Min(rows, h <= colLabelHeight ? 0 : 1 + (h - colLabelHeight - 1) / CellHeight);
 
+    PaintColumnLabels(buffer, gridX, cols, labelFg, bg);
+
+    // Render cells
+    for (int r = 0; r < rows; r++)
+    {
+      int ry = gridY + r * CellHeight;
+
+      // Row label
+      if (RowLabels != null && r < RowLabels.Count)
+      {
+        var labelText = RowLabels[r];
+        int labelTextWidth = CellBuffer.GetTextWidth(labelText.AsSpan());
+        buffer.DrawText(x + rowLabelWidth - 1 - labelTextWidth, ry, labelText, labelFg, bg);
+      }
+
+      for (int c = 0; c < cols && c < Data[r].Count; c++)
+      {
+        int cx = gridX + c * CellWidth;
+
+        if (!double.IsFinite(Data[r][c])) continue;
+        double ratio = bounds.Fraction(Data[r][c]) * progress;
+
+        var cellColor = InterpolateColor(lowRgba, midRgba, highRgba, ratio);
+
+        PaintCell(buffer, cx, ry, Data[r][c], cellColor, bg);
+      }
+    }
+  }
+
+  private (ChartRange Range, int Columns) MeasureData()
+  {
+    var bounds = ChartRange.Empty;
+    int cols = 0;
+    for (int r = 0; r < Data.Count; r++)
+    {
+      cols = Math.Max(cols, Data[r].Count);
+      for (int c = 0; c < Data[r].Count; c++)
+        bounds = bounds.Include(Data[r][c]);
+    }
+    return (bounds, cols);
+  }
+
+  private int MeasureLabels()
+  {
+    // Layout: row labels on left
+    int rowLabelWidth = 0;
+    if (RowLabels != null)
+    {
+      for (int i = 0; i < RowLabels.Count; i++)
+        rowLabelWidth = Math.Max(rowLabelWidth, CellBuffer.GetTextWidth(RowLabels[i].AsSpan()));
+      rowLabelWidth += 1;
+    }
+
+    return rowLabelWidth;
+  }
+
+  private void PaintColumnLabels(RenderBuffer buffer, int gridX, int cols, Rgba labelFg, Rgba bg)
+  {
     // Column labels
     if (ColumnLabels != null)
     {
@@ -114,72 +160,22 @@ public class HeatMapRenderable : Renderable
       {
         int cx = gridX + c * CellWidth;
         var label = CellBuffer.TruncateToCellWidth(ColumnLabels[c], CellWidth);
-        if (cx + CellBuffer.GetTextWidth(label.AsSpan()) <= x + w)
-          buffer.DrawText(cx, y, label, labelFg, bg);
+        if (cx + CellBuffer.GetTextWidth(label.AsSpan()) <= ScreenX + ComputedWidth)
+          buffer.DrawText(cx, ScreenY, label, labelFg, bg);
       }
     }
+  }
 
-    // Animation: fade-in by scaling ratio toward zero
-    double animScale = 1.0;
-    if (AnimationDuration > 0)
-    {
-      _elapsed += deltaTime;
-      if (!_animationComplete)
-      {
-        animScale = Math.Clamp(_elapsed / AnimationDuration, 0, 1);
-        animScale = 1 - (1 - animScale) * (1 - animScale); // ease-out
-        if (animScale >= 1.0)
-          _animationComplete = true;
-        else
-          RequestRender();
-      }
-    }
+  private void PaintCell(RenderBuffer buffer, int x, int y, double value, Rgba color, Rgba background)
+  {
+    int width = Math.Min(CellWidth, ScreenX + ComputedWidth - x);
+    int height = Math.Min(CellHeight, ScreenY + ComputedHeight - y);
+    for (int dy = 0; dy < height; dy++)
+      for (int dx = 0; dx < width; dx++)
+        buffer.SetCell(x + dx, y + dy, '█', color, background);
 
-    // Render cells
-    for (int r = 0; r < rows; r++)
-    {
-      int ry = gridY + r * CellHeight;
-      if (ry >= y + h) break;
-
-      // Row label
-      if (RowLabels != null && r < RowLabels.Count)
-      {
-        var labelText = RowLabels[r];
-        int labelTextWidth = CellBuffer.GetTextWidth(labelText.AsSpan());
-        var label = new string(' ', Math.Max(0, rowLabelWidth - 1 - labelTextWidth)) + labelText;
-        buffer.DrawText(x, ry, label, labelFg, bg);
-      }
-
-      for (int c = 0; c < Data[r].Count; c++)
-      {
-        int cx = gridX + c * CellWidth;
-        if (cx >= x + w) break;
-
-        double ratio = (Data[r][c] - dataMin) / (dataMax - dataMin);
-        ratio = Math.Clamp(ratio * animScale, 0, 1);
-
-        var cellColor = InterpolateColor(lowRgba, midRgba, highRgba, ratio);
-
-        // Fill cell
-        for (int dy = 0; dy < CellHeight && ry + dy < y + h; dy++)
-        {
-          for (int dx = 0; dx < CellWidth && cx + dx < x + w; dx++)
-          {
-            buffer.SetCell(cx + dx, ry + dy, '█', cellColor, bg);
-          }
-        }
-
-        // Show value text
-        if (ShowValues && CellWidth >= 3)
-        {
-          string val = Data[r][c].ToString("F1");
-          val = CellBuffer.TruncateToCellWidth(val, CellWidth);
-          // Use contrasting text color
-          var textFg = GetContrastColor(cellColor);
-          buffer.DrawText(cx, ry, val, textFg, cellColor);
-        }
-      }
-    }
+    if (ShowValues && CellWidth >= 3)
+      buffer.DrawText(x, y, CellBuffer.TruncateToCellWidth(value.ToString("F1"), width), GetContrastColor(color), color);
   }
 
   private static Rgba InterpolateColor(Rgba low, Rgba? mid, Rgba high, double ratio)

@@ -8,20 +8,20 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents code renderable.
+/// Shows a source listing with optional line numbers.
 /// </summary>
 public class CodeRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the content.
+  /// The source code text to display.
   /// </summary>
   public string Content { get; set; } = "";
   /// <summary>
-  /// Gets or sets the language.
+  /// Programming language for syntax highlighting (e.g. csharp, javascript).
   /// </summary>
   public string Language { get; set; } = "";
   /// <summary>
-  /// Gets or sets the show line numbers.
+  /// Whether to show line numbers in the gutter.
   /// </summary>
   public bool ShowLineNumbers { get; set; } = true;
 
@@ -50,7 +50,7 @@ public class CodeRenderable : Renderable
     };
 
   /// <summary>
-  /// Code renderable.
+  /// Shows a source listing with optional line numbers.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public CodeRenderable(CliRenderer? renderer) : base(renderer) { }

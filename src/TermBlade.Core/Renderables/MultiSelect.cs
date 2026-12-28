@@ -6,47 +6,47 @@ using TermBlade.Core.Rendering;
 namespace TermBlade.Core.Renderables;
 
 /// <summary>
-/// Represents multi select renderable.
+/// Lets the user move the cursor independently of the checked options.
 /// </summary>
 public class MultiSelectRenderable : Renderable
 {
   /// <summary>
-  /// Gets or sets the options.
+  /// List of selectable options.
   /// </summary>
   public List<SelectOption> Options { get; set; } = new();
   /// <summary>
-  /// Gets or sets the selected indices.
+  /// Set of currently selected option indices.
   /// </summary>
   public HashSet<int> SelectedIndices { get; set; } = new();
   /// <summary>
-  /// Gets or sets the cursor index.
+  /// Zero-based index of the option under the cursor.
   /// </summary>
   public int CursorIndex { get; set; }
   /// <summary>
-  /// Gets or sets the show description.
+  /// Whether to show option descriptions.
   /// </summary>
   public bool ShowDescription { get; set; } = true;
   /// <summary>
-  /// Gets or sets the show scroll indicator.
+  /// Whether to show the scroll indicator.
   /// </summary>
   public bool ShowScrollIndicator { get; set; } = true;
   /// <summary>
-  /// Gets or sets the cursor bg.
+  /// Background color of the cursor row.
   /// </summary>
   public string? CursorBg { get; set; } = "#333333";
   /// <summary>
-  /// Gets or sets the selected bg.
+  /// Background color of selected rows.
   /// </summary>
   public string? SelectedBg { get; set; } = "#0055aa";
   /// <summary>
-  /// Gets or sets the fg.
+  /// Foreground text color.
   /// </summary>
   public string? Fg { get; set; }
 
   private int _scrollOffset;
 
   /// <summary>
-  /// Multi select renderable.
+  /// Lets the user move the cursor independently of the checked options.
   /// </summary>
   /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public MultiSelectRenderable(CliRenderer? renderer) : base(renderer)
@@ -55,9 +55,9 @@ public class MultiSelectRenderable : Renderable
   }
 
   /// <summary>
-  /// Handle key.
+  /// Processes a decoded keystroke. Handlers can prevent the default action.
   /// </summary>
-  /// <param name="key">The key value.</param>
+  /// <param name="key">Decoded key delivered by the input dispatcher.</param>
   public override void HandleKey(KeyEvent key)
   {
     switch (key.Name)

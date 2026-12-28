@@ -4,7 +4,7 @@ using System.Text;
 namespace TermBlade.Core.Input;
 
 /// <summary>
-/// Represents stdin parser.
+/// Decodes UTF-8 bytes and escape sequences across input reads. Use one instance per stream.
 /// </summary>
 public class StdinParser
 {
@@ -42,7 +42,7 @@ public class StdinParser
   /// <summary>
   /// Feed bytes into the parser while retaining incomplete sequences for the next read.
   /// </summary>
-  /// <param name="data">The data value.</param>
+  /// <param name="data">Incoming terminal data to decode.</param>
   public IEnumerable<object> Feed(ReadOnlySpan<byte> data)
   {
     var events = new List<object>();

@@ -9,14 +9,17 @@
 }
 else
 {
-    <CascadingValue Value="State" IsFixed="false">
+    <CascadingValue Name="FileManager" Value="State" IsFixed="false">
         <Box Width="100%" Height="100%" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Column">
             <Box Width="100%" FlexGrow="1" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Row">
                 <SidebarView />
 
                 <Box FlexGrow="1" Height="100%" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Column">
                     <FilePanelsView />
-                    <InfoPanelsView />
+                    @if (State.FooterVisible)
+                    {
+                        <InfoPanelsView />
+                    }
                 </Box>
             </Box>
 
@@ -28,6 +31,7 @@ else
 @code {
     private readonly List<Action<object?>> _keypressHandlers = [];
 
+    private CancellationTokenSource? _runningCommand;
     private FileManagerState State { get; set; } = null!;
 
     protected override void OnInitialized()
@@ -51,6 +55,14 @@ else
 
     private void HandleKeypress(KeyEvent key)
     {
+        if (_runningCommand is { } command)
+        {
+            key.PreventDefault();
+            if (key.Name is "escape" or "ctrl+c")
+                command.Cancel();
+            return;
+        }
+
         if (State.Focus == FileManagerFocus.Prompt)
         {
             HandlePromptKey(key);
@@ -90,14 +102,26 @@ else
             key.PreventDefault();
             _ = InvokeAsync(async () =>
             {
-                await State.SubmitPromptAsync().ConfigureAwait(false);
+                using var command = new CancellationTokenSource();
+                _runningCommand = command;
+                try
+                {
+                    var submission = State.SubmitPromptAsync(command.Token);
+                    if (!submission.IsCompleted)
+                        StateHasChanged();
+                    await submission;
+                }
+                finally
+                {
+                    _runningCommand = null;
+                }
                 await InvokeAsync(StateHasChanged).ConfigureAwait(false);
             });
             return;
         }
 
-        if (key.Char.HasValue && !key.Ctrl && !key.Alt)
-            Mutate(key, () => State.AppendPromptChar(key.Char.Value));
+        if (key.InputText is { } text)
+            Mutate(key, () => State.AppendPromptText(text));
     }
 
     private void Mutate(KeyEvent key, Action action)
@@ -109,6 +133,7 @@ else
 
     public void Dispose()
     {
+        _runningCommand?.Cancel();
         foreach (var handler in _keypressHandlers)
             App.KeyEvents.Off("keypress", handler);
     }

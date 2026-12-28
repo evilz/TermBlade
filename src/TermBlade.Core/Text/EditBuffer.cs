@@ -8,32 +8,32 @@ namespace TermBlade.Core.Text
   public sealed class LogicalCursor
   {
     /// <summary>
-    /// Gets or sets the row.
+    /// Zero-based line containing the cursor.
     /// </summary>
     public int Row { get; set; }
     /// <summary>
-    /// Gets or sets the col.
+    /// Zero-based column within the current line.
     /// </summary>
     public int Col { get; set; }
     /// <summary>
-    /// Gets or sets the offset.
+    /// Absolute UTF-16 offset from the beginning of the text.
     /// </summary>
     public int Offset { get; set; }
 
     /// <summary>
-    /// Logical cursor.
+    /// Creates an editor position from line, column and offset coordinates.
     /// </summary>
     public LogicalCursor() { }
     /// <summary>
-    /// Logical cursor.
+    /// Creates an editor position from line, column and offset coordinates.
     /// </summary>
-    /// <param name="row">The row value.</param>
-    /// <param name="col">The col value.</param>
-    /// <param name="offset">The offset value.</param>
+    /// <param name="row">Zero-based line index.</param>
+    /// <param name="col">Zero-based column within the line.</param>
+    /// <param name="offset">Absolute UTF-16 offset into the text.</param>
     public LogicalCursor(int row, int col, int offset) { Row = row; Col = col; Offset = offset; }
 
     /// <summary>
-    /// Gets the clone.
+    /// Copies the position so later movements are independent.
     /// </summary>
     public LogicalCursor Clone() => new LogicalCursor(Row, Col, Offset);
   }
@@ -47,7 +47,7 @@ namespace TermBlade.Core.Text
     private static int _idSeq;
 
     /// <summary>
-    /// Gets the id.
+    /// Identifier used to distinguish this instance from its peers.
     /// </summary>
     public int Id { get; } = System.Threading.Interlocked.Increment(ref _idSeq);
 
@@ -60,15 +60,15 @@ namespace TermBlade.Core.Text
     private readonly Stack<(Rope Rope, LogicalCursor Cursor)> _redoStack = new();
 
     /// <summary>
-    /// Gets or sets the default fg.
+    /// Foreground color used when a run omits its own color.
     /// </summary>
     public Rgba? DefaultFg { get; set; }
     /// <summary>
-    /// Gets or sets the default bg.
+    /// Background color used when a run omits its own color.
     /// </summary>
     public Rgba? DefaultBg { get; set; }
     /// <summary>
-    /// Gets or sets the default attributes.
+    /// Style flags used for unstyled text.
     /// </summary>
     public TextAttributes? DefaultAttributes { get; set; }
 
@@ -76,12 +76,12 @@ namespace TermBlade.Core.Text
     public event EventHandler<string>? TextChanged;
 
     /// <summary>
-    /// Edit buffer.
+    /// Creates an editor with an independent undo history.
     /// </summary>
     public EditBuffer() { _rope = new Rope(""); }
 
     /// <summary>
-    /// Gets the create.
+    /// Creates an independent editor with its own cursor and undo history.
     /// </summary>
     public static EditBuffer Create() => new EditBuffer();
 
@@ -101,20 +101,20 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Can undo.
+    /// Returns true when a previous edit can be restored.
     /// </summary>
     public bool CanUndo() { Guard(); return _undoStack.Count > 0; }
     /// <summary>
-    /// Can redo.
+    /// Returns true when an undone edit can be reapplied.
     /// </summary>
     public bool CanRedo() { Guard(); return _redoStack.Count > 0; }
     /// <summary>
-    /// Clear history.
+    /// Discards undo and redo snapshots without changing the text.
     /// </summary>
     public void ClearHistory() { Guard(); _undoStack.Clear(); _redoStack.Clear(); }
 
     /// <summary>
-    /// Undo.
+    /// Restores the previous text and cursor. Returns null when no edit is available.
     /// </summary>
     public string? Undo()
     {
@@ -127,7 +127,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Redo.
+    /// Reapplies the last undone edit. Returns null when no edit is available.
     /// </summary>
     public string? Redo()
     {
@@ -142,9 +142,9 @@ namespace TermBlade.Core.Text
     // ── text access ───────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Set text.
+    /// Replaces all text, moves the cursor to the start and resets both history stacks.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public void SetText(string text)
     {
       Guard();
@@ -156,12 +156,12 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get text.
+    /// Returns the current contents as one string.
     /// </summary>
     public string GetText() { Guard(); return _rope.GetText(); }
 
     /// <summary>
-    /// Get line count.
+    /// Counts logical lines, including a final empty line after a trailing newline.
     /// </summary>
     public int GetLineCount()
     {
@@ -170,10 +170,10 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get text range.
+    /// Returns the text between two absolute UTF-16 offsets, excluding the end.
     /// </summary>
-    /// <param name="startOffset">The startOffset value.</param>
-    /// <param name="endOffset">The endOffset value.</param>
+    /// <param name="startOffset">Inclusive start in UTF-16 code units.</param>
+    /// <param name="endOffset">Exclusive end in UTF-16 code units.</param>
     public string GetTextRange(int startOffset, int endOffset)
     {
       Guard();
@@ -181,12 +181,12 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get text range by coords.
+    /// Reads a range using zero-based line and column coordinates.
     /// </summary>
-    /// <param name="startRow">The startRow value.</param>
-    /// <param name="startCol">The startCol value.</param>
-    /// <param name="endRow">The endRow value.</param>
-    /// <param name="endCol">The endCol value.</param>
+    /// <param name="startRow">First line of the range.</param>
+    /// <param name="startCol">Starting column on the first line.</param>
+    /// <param name="endRow">Line containing the end of the range.</param>
+    /// <param name="endCol">Ending column on the last line.</param>
     public string GetTextRangeByCoords(int startRow, int startCol, int endRow, int endCol)
     {
       Guard();
@@ -200,8 +200,8 @@ namespace TermBlade.Core.Text
     /// <summary>
     /// Converts a zero-based line and UTF-16 column to a document offset. Columns clamp to the line.
     /// </summary>
-    /// <param name="row">The row value.</param>
-    /// <param name="col">The col value.</param>
+    /// <param name="row">Zero-based line index.</param>
+    /// <param name="col">Zero-based column within the line.</param>
     public int PositionToOffset(int row, int col)
     {
       Guard();
@@ -212,9 +212,9 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Offset to position.
+    /// Converts an absolute offset into a logical row and column.
     /// </summary>
-    /// <param name="offset">The offset value.</param>
+    /// <param name="offset">Absolute UTF-16 offset into the text.</param>
     public LogicalCursor? OffsetToPosition(int offset)
     {
       Guard();
@@ -224,9 +224,9 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get line start offset.
+    /// Returns the absolute offset of the first character on the requested line.
     /// </summary>
-    /// <param name="row">The row value.</param>
+    /// <param name="row">Zero-based line index.</param>
     public int GetLineStartOffset(int row)
     {
       Guard();
@@ -262,15 +262,15 @@ namespace TermBlade.Core.Text
     // ── cursor ────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Get cursor position.
+    /// Returns the current logical cursor in the underlying text.
     /// </summary>
     public LogicalCursor GetCursorPosition() { Guard(); return _cursor; }
 
     /// <summary>
-    /// Set cursor.
+    /// Moves the cursor to a zero-based line and column.
     /// </summary>
-    /// <param name="row">The row value.</param>
-    /// <param name="col">The col value.</param>
+    /// <param name="row">Zero-based line index.</param>
+    /// <param name="col">Zero-based column within the line.</param>
     public void SetCursor(int row, int col)
     {
       Guard();
@@ -283,7 +283,7 @@ namespace TermBlade.Core.Text
     /// <summary>
     /// Moves to a UTF-16 offset, snapping left to the start of a grapheme cluster.
     /// </summary>
-    /// <param name="offset">The offset value.</param>
+    /// <param name="offset">Absolute UTF-16 offset into the text.</param>
     public void SetCursorByOffset(int offset)
     {
       Guard();
@@ -292,7 +292,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Move cursor left.
+    /// Moves to the previous text boundary, crossing lines when needed.
     /// </summary>
     public void MoveCursorLeft()
     {
@@ -303,7 +303,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Move cursor right.
+    /// Moves to the next text boundary, crossing lines when needed.
     /// </summary>
     public void MoveCursorRight()
     {
@@ -314,7 +314,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Move cursor up.
+    /// Moves to the preceding line when one exists.
     /// </summary>
     public void MoveCursorUp()
     {
@@ -323,7 +323,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Move cursor down.
+    /// Moves to the following line when one exists.
     /// </summary>
     public void MoveCursorDown()
     {
@@ -332,12 +332,12 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Goto line.
+    /// Moves to the start of the requested zero-based line.
     /// </summary>
     public void GotoLine(int line) { Guard(); SetCursor(line, 0); }
 
     /// <summary>
-    /// Get eol.
+    /// Returns the position at the end of the current line.
     /// </summary>
     public LogicalCursor GetEol()
     {
@@ -347,7 +347,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get next word boundary.
+    /// Finds the next word boundary without moving the cursor.
     /// </summary>
     public LogicalCursor GetNextWordBoundary()
     {
@@ -360,7 +360,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Get prev word boundary.
+    /// Finds the preceding word boundary without moving the cursor.
     /// </summary>
     public LogicalCursor GetPrevWordBoundary()
     {
@@ -376,9 +376,9 @@ namespace TermBlade.Core.Text
     // ── mutations ─────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Insert char.
+    /// Inserts text at the cursor and advances past the inserted text.
     /// </summary>
-    /// <param name="ch">The ch value.</param>
+    /// <param name="ch">Text to insert at the cursor.</param>
     public void InsertChar(string ch)
     {
       Guard();
@@ -390,9 +390,9 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Insert text.
+    /// Inserts a string at the current cursor position.
     /// </summary>
-    /// <param name="text">The text value.</param>
+    /// <param name="text">Source text for the operation.</param>
     public void InsertText(string text)
     {
       Guard();
@@ -404,7 +404,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Delete char.
+    /// Deletes the text element under the cursor if present.
     /// </summary>
     public void DeleteChar()
     {
@@ -416,7 +416,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Delete char backward.
+    /// Removes the preceding text element and moves the cursor back.
     /// </summary>
     public void DeleteCharBackward()
     {
@@ -433,10 +433,10 @@ namespace TermBlade.Core.Text
     /// <summary>
     /// Deletes a half-open range, expanding partial graphemes to their boundaries.
     /// </summary>
-    /// <param name="startLine">The startLine value.</param>
-    /// <param name="startCol">The startCol value.</param>
-    /// <param name="endLine">The endLine value.</param>
-    /// <param name="endCol">The endCol value.</param>
+    /// <param name="startLine">First line of the range.</param>
+    /// <param name="startCol">Starting column on the first line.</param>
+    /// <param name="endLine">Line containing the end of the range.</param>
+    /// <param name="endCol">Ending column on the last line.</param>
     public void DeleteRange(int startLine, int startCol, int endLine, int endCol)
     {
       Guard();
@@ -455,12 +455,12 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Gets the new line.
+    /// Inserts a line feed at the cursor.
     /// </summary>
     public void NewLine() => InsertChar("\n");
 
     /// <summary>
-    /// Delete line.
+    /// Removes the current logical line.
     /// </summary>
     public void DeleteLine()
     {
@@ -474,7 +474,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Clear.
+    /// Deletes all text as an undoable edit and returns the cursor to the start.
     /// </summary>
     public void Clear()
     {
@@ -486,7 +486,7 @@ namespace TermBlade.Core.Text
     }
 
     /// <summary>
-    /// Dispose.
+    /// Releases this instance's resources. Repeated calls are safe.
     /// </summary>
     public void Dispose()
     {
