@@ -95,6 +95,10 @@ dotnet run --project samples/TermBlade.Razor.Samples -- calendar # Razor-hosted 
 dotnet run --project samples/TermBlade.Gallery                 # Interactive component gallery (includes Calendar demo)
 ```
 
+## Chess
+
+Run `dotnet run --project samples/TermBlade.Razor.Samples -- chess` for two local players with five-minute clocks. The standalone `dotnet run --project src/TermBlade.Chess` uses the same rules and adds an optional bot for Black. Press `b` in the standalone app to toggle it.
+
 ## TermBlade.CsvViewer
 
 Install the CSV viewer as a global .NET tool:
