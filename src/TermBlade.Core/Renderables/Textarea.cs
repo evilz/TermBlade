@@ -144,6 +144,13 @@ public class TextareaRenderable : Renderable
         EnsureVisible();
         RequestRender();
         break;
+      case "left" when key.Ctrl:
+      case "right" when key.Ctrl:
+        var boundary = key.Name == "left" ? _editBuffer.GetPrevWordBoundary() : _editBuffer.GetNextWordBoundary();
+        _editBuffer.SetCursorByOffset(boundary.Offset);
+        EnsureVisible();
+        RequestRender();
+        break;
       case "left":
         _editBuffer.MoveCursorLeft();
         EnsureVisible();

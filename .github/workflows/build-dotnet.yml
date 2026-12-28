@@ -43,6 +43,24 @@ jobs:
       - name: Run tests
         run: dotnet test --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check line and branch coverage
+        run: python tests/check-coverage.py
+
+      - name: Install ConPTY adapter
+        if: runner.os == 'Windows'
+        run: python -m pip install pywinpty==3.1.2
+
+      - name: Exercise real terminal input and shutdown
+        run: python tests/check-terminal.py keypress
+
+      - name: Verify modified arrows in the Razor editor
+        if: runner.os != 'Windows'
+        run: python tests/check-terminal.py editor
+
       - name: Verify API reference against compiled assemblies
         if: matrix.os == 'ubuntu-latest'
         run: |

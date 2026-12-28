@@ -44,8 +44,7 @@
             else if (key.Name == "escape") { _filtering = false; _query = ""; }
             else if (key.Name == "backspace" && _query.Length > 0)
                 _query = _query[..System.Globalization.StringInfo.ParseCombiningCharacters(_query)[^1]];
-            else if (!key.Ctrl && !key.Alt && key.Char is char ch) _query += ch;
-            else if (key.Key.Length == 2 && char.IsSurrogatePair(key.Key, 0)) _query += key.Key;
+            else if (key.InputText is { } text) _query += text;
             Filter();
         }
         else if (key.Name is "q" or "escape") { Exit(); return; }

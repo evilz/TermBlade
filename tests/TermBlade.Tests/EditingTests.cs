@@ -61,6 +61,21 @@ public class EditingTests
     Assert.Equal("AB", edit.GetText());
   }
 
+  [Theory]
+  [InlineData("\u001b[1;5C", 3)]
+  [InlineData("\u001b[1;5C\u001b[1;5C", 8)]
+  [InlineData("\u001b[1;5C\u001b[1;5C\u001b[1;5D", 4)]
+  public void StreamingModifiedArrowsMoveByWord(string input, int offset)
+  {
+    var editor = new TextareaRenderable(null, new() { InitialValue = "a😀 beta" });
+    var parser = new StdinParser();
+    foreach (var b in Encoding.UTF8.GetBytes(input))
+      foreach (var key in parser.Feed([b]).Cast<KeyEvent>())
+        editor.HandleKey(key);
+    Assert.Equal(offset, editor.LogicalCursor.Offset);
+    Assert.Equal("a😀 beta", editor.Value);
+  }
+
   [Fact]
   public void WindowsSurrogatePairAndLengthLimitsAreAtomic()
   {
