@@ -53,7 +53,8 @@ try {
   assert(names.includes("Table") && names.includes("Text"));
   for (const name of capture ? names : ["Table", "Text", "BarChart", "Button"]) {
     await page.goto(base + "/?preview=" + encodeURIComponent(name));
-    await waitFor(name === "Table" ? "Package" : name === "Text" ? "Strikethrough" : /\S/);
+    const markers = { Table: "Package", Text: "Strikethrough" };
+    await waitFor(markers[name] ?? /\S/);
     const content = await rows.textContent();
     assert(!content.includes("Unknown preview"), name);
     if (name === "Table") assert(content.includes("TermBlade.Core"));

@@ -56,8 +56,8 @@ public class RenderBuffer
     }
     if (x == null || y == null || width == null || height == null)
       throw new ArgumentException("Supply all four clip coordinates or none.");
-    ArgumentOutOfRangeException.ThrowIfNegative(width.Value, nameof(width));
-    ArgumentOutOfRangeException.ThrowIfNegative(height.Value, nameof(height));
+    if (width.Value < 0) throw new ArgumentOutOfRangeException(nameof(width));
+    if (height.Value < 0) throw new ArgumentOutOfRangeException(nameof(height));
     Clip = (0, 0, Width, Height);
     IntersectClip(x.Value, y.Value, width.Value, height.Value);
   }
@@ -199,7 +199,7 @@ public class RenderBuffer
     var empty = Cell.Empty(bg);
     for (int row = Math.Max(y, Clip.Top); row < bottom; row++)
     {
-      if (Opacity == 1) _cells.AsSpan(row * Width + left, right - left).Fill(empty);
+      if (Opacity >= 1) _cells.AsSpan(row * Width + left, right - left).Fill(empty);
       else
         for (int col = left; col < right; col++)
           WriteCell(row * Width + col, empty);
