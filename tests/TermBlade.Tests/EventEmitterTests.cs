@@ -6,6 +6,23 @@ namespace TermBlade.Tests
   public class EventEmitterTests
   {
     [Fact]
+    public void ParallelSubscriptionsAndEmissionsFireOnceOnlyOnce()
+    {
+      var events = new EventEmitter();
+      int count = 0;
+      events.Once("key", _ => Interlocked.Increment(ref count));
+      Parallel.For(0, 10000, i =>
+      {
+        Action<object?> handler = _ => { };
+        events.On("key", handler);
+        events.Emit("key");
+        events.Off("key", handler);
+        if (i % 7 == 0) events.RemoveAllListeners("other");
+      });
+      Assert.Equal(1, count);
+    }
+
+    [Fact]
     public void On_Emit_HandlerCalled()
     {
       var e = new EventEmitter();
@@ -43,6 +60,39 @@ namespace TermBlade.Tests
       e.Once("x", _ => count++);
       e.Emit("x");
       e.Emit("x");
+      Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Once_ReentrantEmit_InvokesHandlerOnce()
+    {
+      var e = new EventEmitter();
+      int count = 0;
+      e.Once("x", _ =>
+      {
+        count++;
+        e.Emit("x");
+      });
+
+      e.Emit("x");
+
+      Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Once_ThrowingHandler_RemainsUnsubscribed()
+    {
+      var e = new EventEmitter();
+      int count = 0;
+      e.Once("x", _ =>
+      {
+        count++;
+        throw new System.InvalidOperationException();
+      });
+
+      Assert.Throws<System.InvalidOperationException>(() => e.Emit("x"));
+      e.Emit("x");
+
       Assert.Equal(1, count);
     }
 

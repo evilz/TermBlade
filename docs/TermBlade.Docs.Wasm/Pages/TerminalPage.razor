@@ -26,22 +26,31 @@
     {
         if (!firstRender) return;
 
-        _dotnetRef = DotNetObjectReference.Create(this);
-        _xterm = new XtermInterop(JS);
-        await _xterm.InitAsync("xterm-container", DotNetObjectReference.Create<object>(this));
+        try
+        {
+            _dotnetRef = DotNetObjectReference.Create(this);
+            _xterm = new XtermInterop(JS);
+            await _xterm.InitAsync("xterm-container", _dotnetRef);
+            if (_dotnetRef is null) return;
 
-        _shell = new FakeShell();
-        _shell.SetOutput(_xterm);
+            _shell = new FakeShell();
+            _shell.SetOutput(_xterm);
 
-        // Register commands
-        _shell.RegisterCommand(new HelpCommand(_shell));
-        _shell.RegisterCommand(new ClearCommand());
-        _shell.RegisterCommand(new ComponentsCommand());
-        _shell.RegisterCommand(new DemoCommand());
-        _shell.RegisterCommand(new AboutCommand());
+            // Register commands
+            _shell.RegisterCommand(new HelpCommand(_shell));
+            _shell.RegisterCommand(new ClearCommand());
+            _shell.RegisterCommand(new ComponentsCommand());
+            _shell.RegisterCommand(new DemoCommand());
+            _shell.RegisterCommand(new AboutCommand());
 
-        await _shell.StartAsync();
-        await _xterm.FocusAsync();
+            await _shell.StartAsync();
+            if (_xterm is not null) await _xterm.FocusAsync();
+        }
+        catch
+        {
+            await DisposeAsync();
+            throw;
+        }
     }
 
     [JSInvokable]
@@ -55,9 +64,18 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (_xterm is not null)
-            await _xterm.DisposeAsync();
-
-        _dotnetRef?.Dispose();
+        _shell = null;
+        var terminal = _xterm;
+        var reference = _dotnetRef;
+        _xterm = null;
+        _dotnetRef = null;
+        try
+        {
+            if (terminal is not null) await terminal.DisposeAsync();
+        }
+        finally
+        {
+            reference?.Dispose();
+        }
     }
 }

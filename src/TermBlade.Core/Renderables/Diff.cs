@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -32,9 +33,10 @@ public class DiffRenderable : Renderable
   /// <summary>
   /// Diff renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public DiffRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -78,7 +80,7 @@ public class DiffRenderable : Renderable
 
       var prefix = type switch { '+' => "+ ", '-' => "- ", _ => "  " };
       var line = (prefix + text);
-      if (line.Length > contentW) line = line[..contentW];
+      line = CellBuffer.TruncateToCellWidth(line, contentW);
       buffer.DrawText(contentX, y + row, line, fg, bg);
 
       if (type != '+') oldLine++;

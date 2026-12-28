@@ -119,9 +119,9 @@ internal sealed class NoopComponentRenderer(IServiceProvider services, ILoggerFa
   public override Dispatcher Dispatcher => _dispatcher;
 
   /// <summary>
-  /// Dynamically accessed members.
+  /// Mounts the root Razor component on the terminal dispatcher.
   /// </summary>
-  /// <param name="TComponent>(">The TComponent>( value.</param>
+  /// <typeparam name="TComponent">Root Razor component mounted into the terminal.</typeparam>
   public Task MountComponentAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>()
       where TComponent : IComponent
   {

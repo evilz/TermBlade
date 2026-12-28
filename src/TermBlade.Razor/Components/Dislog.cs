@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Dislog : ContainerAdapterComponentBase<DislogRenderable>
 {
+  /// <inheritdoc />
   protected override DislogRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

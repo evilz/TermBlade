@@ -1,6 +1,9 @@
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using TermBlade.Core.Buffer;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using TermBlade.Core.Ansi;
 using TermBlade.Core.Input;
 using TermBlade.Core.Layout;
@@ -11,38 +14,45 @@ using SysEncoding = System.Text.Encoding;
 namespace TermBlade.Core.Rendering;
 
 /// <summary>
-/// Represents cli renderer config.
+/// Settings copied by the renderer before starting its threads.
 /// </summary>
 public class CliRendererConfig
 {
   /// <summary>
-  /// Gets or sets the exit on ctrl c.
+  /// Close the session when the user presses Ctrl+C.
   /// </summary>
   public bool ExitOnCtrlC { get; set; } = true;
   /// <summary>
-  /// Gets or sets the target fps.
+  /// Sets the positive target frame rate. The default is 30. The minimum loop interval is one millisecond.
   /// </summary>
   public int TargetFps { get; set; } = 30;
   /// <summary>
-  /// Gets or sets the testing.
+  /// Skip terminal setup and worker threads when enabled.
   /// </summary>
   public bool Testing { get; set; } = false;
   /// <summary>
-  /// Gets or sets the testing terminal width.
+  /// Test terminal width in columns. Defaults to 80.
   /// </summary>
   public int? TestingWidth { get; set; }
   /// <summary>
-  /// Gets or sets the testing terminal height.
+  /// Test terminal height in rows. Defaults to 24.
   /// </summary>
   public int? TestingHeight { get; set; }
   /// <summary>
-  /// Gets or sets the background color.
+  /// Named color or RGB/RGBA hex digits, optionally prefixed with #. Defaults to black.
   /// </summary>
   public string? BackgroundColor { get; set; }
 }
 
+internal enum FocusResult
+{
+  Rejected,
+  Acquired,
+  AlreadyEstablished
+}
+
 /// <summary>
-/// Represents resize event args.
+/// New terminal size reported by the render loop.
 /// </summary>
 public class ResizeEventArgs : EventArgs
 {
@@ -62,68 +72,15 @@ public class ResizeEventArgs : EventArgs
   public ResizeEventArgs(int w, int h) { Width = w; Height = h; }
 }
 
-internal sealed class TerminalSession : IDisposable
-{
-  internal const string EnterSequence = AnsiCodes.SwitchToAlternate + AnsiCodes.HideCursor +
-      AnsiCodes.ClearAndHome + "\x1b[?7l\x1b[?1000h\x1b[?1002h\x1b[?1006h";
-  internal const string ExitSequence = "\x1b[?1000l\x1b[?1002l\x1b[?1006l\x1b[?7h" +
-      AnsiCodes.ShowCursor + AnsiCodes.SwitchToMain + AnsiCodes.Reset;
-
-  private readonly TextWriter _output;
-  private readonly Action<bool> _setRawMode;
-  private bool _started;
-  private bool _disposed;
-
-  internal TerminalSession(TextWriter output, Action<bool> setRawMode)
-  {
-    _output = output;
-    _setRawMode = setRawMode;
-  }
-
-  internal void Start()
-  {
-    ObjectDisposedException.ThrowIf(_disposed, this);
-    if (_started) return;
-
-    _setRawMode(true);
-    try
-    {
-      _output.Write(EnterSequence);
-      _output.Flush();
-      _started = true;
-    }
-    catch
-    {
-      _setRawMode(false);
-      throw;
-    }
-  }
-
-  public void Dispose()
-  {
-    if (_disposed) return;
-    _disposed = true;
-    if (!_started) return;
-
-    try
-    {
-      _output.Write(ExitSequence);
-      _output.Flush();
-    }
-    finally
-    {
-      _setRawMode(false);
-    }
-  }
-}
-
 /// <summary>
-/// Represents cli renderer.
+/// Runs layout, rendering and input for a terminal session. Dispose after Start returns.
 /// </summary>
-public class CliRenderer : IDisposable
+public partial class CliRenderer : IDisposable
 {
   internal readonly record struct ConsoleSize(int Width, int Height);
-  private static readonly Regex TerminalSizeReportRegex = new(@"\x1b\[8;(?<rows>\d+);(?<cols>\d+)t", RegexOptions.Compiled);
+  [GeneratedRegex(@"\x1b\[8;(?<rows>\d+);(?<cols>\d+)t")]
+  private static partial Regex TerminalSizeReportRegex();
+  private const int StdinSequenceTimeoutMilliseconds = 100;
 
   /// <summary>
   /// Gets or sets the terminal width.
@@ -134,54 +91,74 @@ public class CliRenderer : IDisposable
   /// </summary>
   public int TerminalHeight { get; private set; }
   /// <summary>
-  /// Gets or sets the root.
+  /// Top-level container for the active renderable tree.
   /// </summary>
   public RootRenderable Root { get; private set; }
   /// <summary>
-  /// Gets the key input.
+  /// Dispatches keyboard and mouse events on the input thread.
   /// </summary>
   public KeyHandler KeyInput { get; } = new();
 
   /// <summary>
-  /// Occurs when resize changes.
+  /// Raised when the terminal dimensions change.
   /// </summary>
   public event EventHandler<ResizeEventArgs>? Resize;
 
-  private readonly CliRendererConfig _config;
+  private readonly bool _testing;
+  private readonly bool _exitOnCtrlC;
+  private readonly int _intervalMs;
+  private readonly StringBuilder _output = new();
+  private RenderBuffer? _backBuffer;
+  private ExceptionDispatchInfo? _renderFailure;
   private RenderBuffer? _prevBuffer;
-  private bool _running;
-  private bool _disposed;
-  private volatile bool _renderRequested;
+  private volatile bool _running;
+  private volatile bool _disposed;
   private Rgba _backgroundColor;
   private Thread? _stdinThread;
   private Thread? _renderThread;
-  private readonly AutoResetEvent _renderSignal = new(false);
+  private readonly AutoResetEvent _renderSignal;
   private readonly object _renderLock = new();
+  private readonly object _stdinDispatchLock = new();
   private DateTime _lastFrame = DateTime.UtcNow;
   private IDisposable? _sigwinchReg;
   private TerminalSession? _terminalSession;
 
   /// <summary>
-  /// Cli renderer.
+  /// Captures the renderer settings without changing terminal modes or starting threads.
   /// </summary>
-  /// <param name="config">The config value.</param>
+  /// <param name="config">Options to copy. Null selects the defaults.</param>
+  /// <exception cref="ArgumentOutOfRangeException">FPS or terminal dimensions are invalid.</exception>
+  /// <exception cref="ArgumentException">The background is neither a supported color name nor a hex color.</exception>
   public CliRenderer(CliRendererConfig? config = null)
   {
-    _config = config ?? new CliRendererConfig();
-    _backgroundColor = _config.BackgroundColor != null
-        ? Rgba.FromCss(_config.BackgroundColor)
-        : Rgba.FromInts(0, 0, 0);
+    config ??= new CliRendererConfig();
+    if (config.TargetFps <= 0) throw new ArgumentOutOfRangeException(nameof(config.TargetFps));
+    _intervalMs = Math.Max(1, 1000 / config.TargetFps);
+    _testing = config.Testing;
+    _exitOnCtrlC = config.ExitOnCtrlC;
+    _backgroundColor = ParseBackground(config.BackgroundColor);
 
-    var testingSize = new ConsoleSize(
-        Math.Max(1, _config.TestingWidth ?? 80),
-        Math.Max(1, _config.TestingHeight ?? 24));
-    var initialSize = _config.Testing
+    var testingSize = new ConsoleSize(config.TestingWidth ?? 80, config.TestingHeight ?? 24);
+    CellBuffer.ValidateSize(testingSize.Width, testingSize.Height);
+    var initialSize = _testing
         ? testingSize
         : GetCurrentConsoleSize(new ConsoleSize(80, 24), queryTerminal: false);
     TerminalWidth = initialSize.Width;
     TerminalHeight = initialSize.Height;
 
     Root = new RootRenderable(this);
+    _renderSignal = new AutoResetEvent(false);
+  }
+
+  private static Rgba ParseBackground(string? backgroundColor)
+  {
+    if (backgroundColor is null) return Rgba.FromInts(0, 0, 0);
+    if (Rgba.NamedColor(backgroundColor) is { } named) return named;
+    var hex = backgroundColor.AsSpan();
+    if (hex.StartsWith('#')) hex = hex[1..];
+    if (hex.Length is not (3 or 4 or 6 or 8) || hex.ContainsAnyExcept("0123456789abcdefABCDEF"))
+      throw new ArgumentException("Expected a supported color name or RGB/RGBA hex digits.", nameof(backgroundColor));
+    return Rgba.FromHex(backgroundColor);
   }
 
   private static ConsoleSize GetCurrentConsoleSize(ConsoleSize fallback, bool queryTerminal)
@@ -278,7 +255,7 @@ public class CliRenderer : IDisposable
 
   internal static bool TryParseTerminalSizeReport(string value, out ConsoleSize size)
   {
-    var match = TerminalSizeReportRegex.Match(value);
+    var match = TerminalSizeReportRegex().Match(value);
     if (!match.Success ||
         !int.TryParse(match.Groups["rows"].Value, out var rows) ||
         !int.TryParse(match.Groups["cols"].Value, out var cols) ||
@@ -298,15 +275,40 @@ public class CliRenderer : IDisposable
   /// </summary>
   public Renderable? CurrentFocus { get; private set; }
 
-  internal void OnRenderableFocused(Renderable r)
+  internal FocusResult OnRenderableFocused(Renderable r)
   {
+    if (_disposed || !r.CanBeFocusedBy(this)) return FocusResult.Rejected;
+
     if (CurrentFocus != null && CurrentFocus != r)
     {
       var prev = CurrentFocus;
       CurrentFocus = null; // prevent re-entry before Blur emits
-      prev.Blur();
+      if (!BlurPreviousFocus(prev) || !r.CanBeFocusedBy(this)) return FocusResult.Rejected;
+      if (ReferenceEquals(CurrentFocus, r)) return FocusResult.AlreadyEstablished;
+      if (CurrentFocus != null) return FocusResult.Rejected;
     }
+
     CurrentFocus = r;
+    return FocusResult.Acquired;
+  }
+
+  internal bool IsCurrentFocus(Renderable r)
+    => ReferenceEquals(CurrentFocus, r);
+
+  private bool BlurPreviousFocus(Renderable previous)
+  {
+    previous.Blur();
+    // Blur handlers can synchronously dispose the renderer.
+    return !_disposed;
+  }
+
+  internal void DispatchKey(KeyEvent key)
+  {
+    if (_disposed) return;
+    if (_exitOnCtrlC && key.Name == "ctrl+c")
+      Destroy();
+    if (!key.DefaultPrevented)
+      CurrentFocus?.HandleKey(key);
   }
 
   internal void OnRenderableBlurred(Renderable r)
@@ -325,12 +327,19 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Request render.
+  /// Wake the rendering thread before its next scheduled frame.
   /// </summary>
   public void RequestRender()
   {
-    _renderRequested = true;
-    _renderSignal.Set();
+    if (_disposed) return;
+    try
+    {
+      _renderSignal.Set();
+    }
+    catch (ObjectDisposedException)
+    {
+      // A concurrent disposal can close the signal after the disposed check.
+    }
   }
 
   internal void RegisterRenderable(Renderable r)
@@ -339,19 +348,23 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Start.
+  /// Runs the terminal loop until stopped. If a frame fails, restores the terminal and
+  /// rethrows the original exception on the calling thread. Component failures include
+  /// the renderable ID in <c>Exception.Data["TermBlade.Renderable"]</c>.
   /// </summary>
   public void Start()
   {
     if (_disposed) return;
     _running = true;
 
-    if (!_config.Testing)
+    if (!_testing)
     {
       SysConsole.OutputEncoding = Encoding.UTF8;
       _terminalSession = new TerminalSession(SysConsole.Out, SetRawMode);
       _terminalSession.Start();
-      RefreshConsoleSize(queryTerminal: true);
+      // Unix already reports its PTY size via WindowWidth and WindowHeight.
+      // Console.ReadKey would take over the native terminal settings.
+      RefreshConsoleSize(queryTerminal: OperatingSystem.IsWindows());
 
       // SIGWINCH
       if (!OperatingSystem.IsWindows())
@@ -360,8 +373,7 @@ public class CliRenderer : IDisposable
         {
           _sigwinchReg = PosixSignalRegistration.Create(PosixSignal.SIGWINCH, _ =>
           {
-            RefreshConsoleSize(queryTerminal: false);
-            _renderRequested = true;
+            RequestRender();
           });
         }
         catch { /* not on Unix, ignore */ }
@@ -377,13 +389,8 @@ public class CliRenderer : IDisposable
 
     KeyInput.On("keypress", (object? data) =>
     {
-      if (_config.ExitOnCtrlC && data is KeyEvent k && k.Name == "ctrl+c")
-        Destroy();
       if (data is KeyEvent key)
-      {
-        if (!key.DefaultPrevented)
-          CurrentFocus?.HandleKey(key);
-      }
+        DispatchKey(key);
     });
 
     KeyInput.On("mouse", (object? data) =>
@@ -437,10 +444,16 @@ public class CliRenderer : IDisposable
     // Block until stopped
     while (_running && !_disposed)
       Thread.Sleep(50);
+
+    if (_renderFailure is { } failure)
+    {
+      Dispose();
+      failure.Throw();
+    }
   }
 
   /// <summary>
-  /// Stop.
+  /// Signal the loop to exit. Dispose to release the terminal modes.
   /// </summary>
   public void Stop()
   {
@@ -448,10 +461,11 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Gets the destroy.
+  /// Stop the loop and dispose the terminal session.
   /// </summary>
   public void Destroy() => Dispose(true);
 
+  /// <summary>Releases owned resources when disposing is true. Repeated calls have no effect.</summary>
   protected virtual void Dispose(bool disposing)
   {
     if (_disposed) return;
@@ -464,18 +478,31 @@ public class CliRenderer : IDisposable
     _renderSignal.Set();
     _sigwinchReg?.Dispose();
 
-    _renderThread?.Join(TimeSpan.FromSeconds(1));
-    _stdinThread?.Join(TimeSpan.FromSeconds(1));
-    _renderSignal.Dispose();
+    if (Thread.CurrentThread != _renderThread) _renderThread?.Join(TimeSpan.FromSeconds(1));
+    if (Thread.CurrentThread != _stdinThread) _stdinThread?.Join(TimeSpan.FromSeconds(1));
 
-    if (!_config.Testing)
+    try
     {
+      try
+      {
+        CurrentFocus?.Blur();
+      }
+      finally
+      {
+        Root.Destroy();
+      }
+    }
+    finally
+    {
+      _prevBuffer = _backBuffer = null;
+      _renderSignal.Dispose();
+
       _terminalSession?.Dispose();
     }
   }
 
   /// <summary>
-  /// Dispose.
+  /// Stop the worker threads and restore terminal modes. Repeated calls have no effect.
   /// </summary>
   public void Dispose()
   {
@@ -483,110 +510,72 @@ public class CliRenderer : IDisposable
     GC.SuppressFinalize(this);
   }
 
-  private void DoRender()
+  internal void RenderFrame(TextWriter output)
   {
     lock (_renderLock)
     {
-      try
-      {
-        if (_config.Testing) return;
-        RefreshConsoleSize(queryTerminal: false);
+      var now = DateTime.UtcNow;
+      double deltaTime = (now - _lastFrame).TotalSeconds;
+      _lastFrame = now;
 
-        var now = DateTime.UtcNow;
-        double deltaTime = (now - _lastFrame).TotalSeconds;
-        _lastFrame = now;
-
-        var buffer = new RenderBuffer(TerminalWidth, TerminalHeight);
-        buffer.Clear(_backgroundColor);
-
-        FlexLayout.Calculate(Root.LayoutNode, TerminalWidth, TerminalHeight);
-        Root.Render(buffer, deltaTime);
-
-        EmitDiff(buffer);
-        _prevBuffer = buffer;
-      }
-      catch { /* ignore render errors */ }
+      var buffer = _backBuffer;
+      if (buffer == null || buffer.Width != TerminalWidth || buffer.Height != TerminalHeight)
+        buffer = new RenderBuffer(TerminalWidth, TerminalHeight);
+      buffer.SetClipRegion(null, null, null, null);
+      buffer.Clear(_backgroundColor);
+      FlexLayout.Calculate(Root.LayoutNode, TerminalWidth, TerminalHeight);
+      Root.Render(buffer, deltaTime);
+      EmitDiff(buffer, output);
+      _backBuffer = _prevBuffer;
+      _prevBuffer = buffer;
     }
+  }
+
+  private bool WaitForFrame()
+  {
+    // Disposal signals the event before joining this thread.
+    try
+    {
+      _renderSignal.WaitOne(_intervalMs);
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+      return false;
+    }
+    return _running && !_disposed;
   }
 
   private void RenderLoop()
   {
-    int intervalMs = Math.Max(1, 1000 / _config.TargetFps);
-
-    while (_running && !_disposed)
+    while (WaitForFrame())
     {
-      _renderSignal.WaitOne(intervalMs);
-
-      if (_disposed || !_running)
-        break;
-
-      if (_renderRequested || !_config.Testing)
+      try
       {
-        _renderRequested = false;
-        DoRender();
+        RefreshConsoleSize(queryTerminal: false);
+        RenderFrame(SysConsole.Out);
+      }
+      catch (Exception error)
+      {
+        _renderFailure = ExceptionDispatchInfo.Capture(error);
+        _running = false;
+        return;
       }
     }
   }
 
-  private void EmitDiff(RenderBuffer next)
+  private void EmitDiff(RenderBuffer next, TextWriter output)
   {
-    var sb = new StringBuilder(TerminalWidth * TerminalHeight * 10);
+    var sb = _output.Clear();
 
-    Rgba? lastFg = null;
-    Rgba? lastBg = null;
-    TextAttributes? lastAttrs = null;
-
-    for (int y = 0; y < TerminalHeight; y++)
-    {
-      for (int x = 0; x < TerminalWidth; x++)
-      {
-        var n = next.GetCell(x, y);
-        if (n == null) continue;
-        var nc = n.Value;
-
-        if (_prevBuffer != null)
-        {
-          var p = _prevBuffer.GetCell(x, y);
-          if (p != null)
-          {
-            var pc = p.Value;
-            if (nc.Codepoint == pc.Codepoint && nc.Fg == pc.Fg &&
-                nc.Bg == pc.Bg && nc.Attributes == pc.Attributes)
-              continue;
-          }
-        }
-
-        AnsiCodes.AppendMoveTo(sb, x + 1, y + 1);
-
-        if (lastAttrs == null || nc.Attributes != lastAttrs.Value)
-        {
-          sb.Append(AnsiCodes.Reset);
-          AnsiCodes.AppendAttributes(sb, nc.Attributes);
-          lastFg = null; lastBg = null;
-          lastAttrs = nc.Attributes;
-        }
-
-        if (lastFg == null || nc.Fg != lastFg.Value)
-        {
-          AnsiCodes.AppendFgColor(sb, nc.Fg);
-          lastFg = nc.Fg;
-        }
-
-        if (lastBg == null || nc.Bg != lastBg.Value)
-        {
-          AnsiCodes.AppendBgColor(sb, nc.Bg);
-          lastBg = nc.Bg;
-        }
-
-        if (nc.Codepoint != 0)
-          sb.Append(char.ConvertFromUtf32(nc.Codepoint));
-      }
-    }
+    var diff = new FrameDiff(sb);
+    for (int y = 0; y < next.Height; y++)
+      for (int x = 0; x < next.Width; x++)
+        diff.Append(x, y, next.GetCell(x, y)!.Value, _prevBuffer?.GetCell(x, y));
 
     if (sb.Length > 0)
     {
-      SysConsole.Write(sb.ToString());
-      SysConsole.Out.Flush();
+      output.Write(sb);
+      output.Flush();
     }
   }
 
@@ -599,8 +588,39 @@ public class CliRenderer : IDisposable
     }
 
     var parser = new StdinParser();
-    var stream = SysConsole.OpenStandardInput();
+    // Read raw bytes without the managed console's line editor and echo.
+    using var stdin = new Microsoft.Win32.SafeHandles.SafeFileHandle(IntPtr.Zero, ownsHandle: false);
+    using var stream = new FileStream(stdin, FileAccess.Read, bufferSize: 1);
     var buf = new byte[256];
+    var timeoutLock = new object();
+    Timer? sequenceTimeout = null;
+
+    void ScheduleSequenceTimeout()
+    {
+      var version = parser.PendingInputVersion;
+      var hasPendingInput = parser.HasPendingInput;
+      lock (timeoutLock)
+      {
+        sequenceTimeout?.Dispose();
+        sequenceTimeout = hasPendingInput
+            ? new Timer(FlushPendingInput, version, StdinSequenceTimeoutMilliseconds, Timeout.Infinite)
+            : null;
+      }
+    }
+
+    void FlushPendingInput(object? state)
+    {
+      if (!_running || _disposed || state is not long version) return;
+      try
+      {
+        lock (_stdinDispatchLock)
+          DispatchInputEvents(parser.FlushPending(version));
+      }
+      catch
+      {
+        // Input callbacks must not terminate the renderer's timer thread.
+      }
+    }
 
     while (_running && !_disposed)
     {
@@ -609,16 +629,32 @@ public class CliRenderer : IDisposable
         int n = stream.Read(buf, 0, buf.Length);
         if (n <= 0) { Thread.Sleep(1); continue; }
 
-        var events = parser.Feed(buf[..n]);
-        foreach (var evt in events)
+        lock (_stdinDispatchLock)
         {
-          if (evt is KeyEvent key)
-            KeyInput.EmitKey(key);
-          else if (evt is MouseEvent mouse)
-            KeyInput.EmitMouse(mouse);
+          var events = parser.Feed(buf.AsSpan(0, n));
+          ScheduleSequenceTimeout();
+          DispatchInputEvents(events);
         }
       }
       catch { Thread.Sleep(10); }
+    }
+
+    lock (timeoutLock)
+    {
+      sequenceTimeout?.Dispose();
+      sequenceTimeout = null;
+    }
+  }
+
+  internal void DispatchInputEvents(IEnumerable<object> events)
+  {
+    foreach (var input in events)
+    {
+      if (_disposed) break;
+      if (input is KeyEvent key)
+        KeyInput.EmitKey(key);
+      else if (input is MouseEvent mouse)
+        KeyInput.EmitMouse(mouse);
     }
   }
 
@@ -642,7 +678,7 @@ public class CliRenderer : IDisposable
         }
 
         var keyInfo = SysConsole.ReadKey(intercept: true);
-        var key = ParseWindowsKey(keyInfo);
+        var key = DecodeWindowsKey(keyInfo);
         if (key != null)
           KeyInput.EmitKey(key);
       }
@@ -684,6 +720,30 @@ public class CliRenderer : IDisposable
       }
       catch { Thread.Sleep(10); }
     }
+  }
+
+  private char _pendingHighSurrogate;
+
+  internal KeyEvent? DecodeWindowsKey(ConsoleKeyInfo keyInfo)
+  {
+    char high = _pendingHighSurrogate;
+    _pendingHighSurrogate = default;
+    if (char.IsHighSurrogate(keyInfo.KeyChar))
+    {
+      _pendingHighSurrogate = keyInfo.KeyChar;
+      return null;
+    }
+    if (!char.IsLowSurrogate(keyInfo.KeyChar)) return ParseWindowsKey(keyInfo);
+    if (!char.IsHighSurrogate(high)) return null;
+    string text = new([high, keyInfo.KeyChar]);
+    return new KeyEvent
+    {
+      Name = text,
+      Key = text,
+      Ctrl = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control),
+      Alt = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Alt),
+      Shift = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift)
+    };
   }
 
   internal static KeyEvent? ParseWindowsKey(ConsoleKeyInfo keyInfo)
@@ -740,7 +800,7 @@ public class CliRenderer : IDisposable
     };
   }
 
-  private static KeyEvent? ParseWindowsKeyRecord(KeyEventRecord record)
+  private KeyEvent? ParseWindowsKeyRecord(KeyEventRecord record)
   {
     if (!record.KeyDown)
       return null;
@@ -751,7 +811,7 @@ public class CliRenderer : IDisposable
     bool alt = (record.ControlKeyState & (LeftAltPressed | RightAltPressed)) != 0;
     bool ctrl = (record.ControlKeyState & (LeftCtrlPressed | RightCtrlPressed)) != 0;
 
-    return ParseWindowsKey(new ConsoleKeyInfo(keyChar, key, shift, alt, ctrl));
+    return DecodeWindowsKey(new ConsoleKeyInfo(keyChar, key, shift, alt, ctrl));
   }
 
   private static MouseEvent? ParseWindowsMouseRecord(MouseEventRecord record)
@@ -1079,108 +1139,127 @@ public class CliRenderer : IDisposable
     return mode;
   }
 
-  // Use raw IntPtr so we control the exact native buffer size for both
-  // Linux (struct termios = 60 bytes: c_line + c_cc[32]) and
-  // macOS (struct termios = 44 bytes: c_cc[20], no c_line).
+  // Use raw pointers so the buffer size and platform-specific flag widths match
+  // the native termios ABI.
   [DllImport("libc", EntryPoint = "tcgetattr", SetLastError = true)]
   private static extern int TcGetAttrPtr(int fd, IntPtr termios);
 
   [DllImport("libc", EntryPoint = "tcsetattr", SetLastError = true)]
   private static extern int TcSetAttrPtr(int fd, int action, IntPtr termios);
 
-  // Large enough for Linux (60 B) and macOS (44 B) termios structs.
-  private const int TermiosBufSize = 64;
-
-  // Byte offsets into the native termios struct (same on both platforms).
-  private const int TermiosIflagOffset = 0;
-  private const int TermiosLflagOffset = 12;
-
   // c_lflag bits — ECHO is 0x8 on both; the rest differ between platforms.
-  private const uint ECHO = 0x8;
-  private const uint ICANON_LINUX = 0x2; private const uint ISIG_LINUX = 0x1; private const uint IEXTEN_LINUX = 0x8000;
-  private const uint ICANON_MAC = 0x100; private const uint ISIG_MAC = 0x80; private const uint IEXTEN_MAC = 0x400;
+  private const ulong ECHO = 0x8;
+  private const ulong ICANON_LINUX = 0x2; private const ulong ISIG_LINUX = 0x1; private const ulong IEXTEN_LINUX = 0x8000;
+  private const ulong ICANON_MAC = 0x100; private const ulong ISIG_MAC = 0x80; private const ulong IEXTEN_MAC = 0x400;
 
   // c_iflag bits — ICRNL is 0x100 on both; IXON differs.
-  private const uint ICRNL = 0x100;
-  private const uint IXON_LINUX = 0x400;
-  private const uint IXON_MAC = 0x200;
-
-  // c_cc array: starting byte offset in the native struct, and VMIN/VTIME indices.
-  // macOS: c_cc at offset 16, VMIN=16, VTIME=17
-  // Linux: c_cc at offset 17 (c_line byte sits at offset 16), VMIN=6, VTIME=5
-  private const int CcStartMac = 16; private const int VminIdxMac = 16; private const int VtimeIdxMac = 17;
-  private const int CcStartLinux = 17; private const int VminIdxLinux = 6; private const int VtimeIdxLinux = 5;
+  private const ulong ICRNL = 0x100;
+  private const ulong IXON_LINUX = 0x400;
+  private const ulong IXON_MAC = 0x200;
 
   private static byte[]? _savedTermiosBytes;
   private static bool _termiosSaved;
 
-  private static void SetRawModeUnix(bool enable)
+  internal static void SetRawModeUnix(bool enable, int fd = 0)
+    => SetRawModeUnix(enable, fd, TcGetAttrPtr, TcSetAttrPtr);
+
+  // Native delegates keep the rollback path exercisable with a real PTY while
+  // simulating a tcsetattr error after the kernel has applied the raw settings.
+  internal static void SetRawModeUnix(
+    bool enable,
+    int fd,
+    Func<int, IntPtr, int> tcGetAttr,
+    Func<int, int, IntPtr, int> tcSetAttr)
   {
     try
     {
       bool isMac = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+      var layout = UnixTermiosLayout.ForPlatform(isMac);
 
       if (enable)
       {
-        var buf = Marshal.AllocHGlobal(TermiosBufSize);
+        var buffer = Marshal.AllocHGlobal(layout.Size);
         try
         {
-          // Zero-initialise so any padding bytes are deterministic.
-          for (int i = 0; i < TermiosBufSize; i++)
-            Marshal.WriteByte(buf, i, 0);
+          for (int i = 0; i < layout.Size; i++)
+            Marshal.WriteByte(buffer, i, 0);
 
-          if (TcGetAttrPtr(0, buf) != 0) return;
+          if (tcGetAttr(fd, buffer) != 0)
+            return;
 
-          // Persist original settings for restore on exit.
-          _savedTermiosBytes = new byte[TermiosBufSize];
-          Marshal.Copy(buf, _savedTermiosBytes, 0, TermiosBufSize);
-          _termiosSaved = true;
+          var currentBytes = new byte[layout.Size];
+          Marshal.Copy(buffer, currentBytes, 0, layout.Size);
 
-          // Clear raw-mode flags in c_lflag (offset 12, same on both platforms).
-          uint c_lflag = (uint)Marshal.ReadInt32(buf, TermiosLflagOffset);
-          c_lflag &= isMac
-              ? ~(ECHO | ICANON_MAC | ISIG_MAC | IEXTEN_MAC)
-              : ~(ECHO | ICANON_LINUX | ISIG_LINUX | IEXTEN_LINUX);
-          Marshal.WriteInt32(buf, TermiosLflagOffset, (int)c_lflag);
+          bool alreadySaved = _termiosSaved && _savedTermiosBytes?.Length == layout.Size;
+          if (!alreadySaved)
+          {
+            _savedTermiosBytes = currentBytes;
+            _termiosSaved = true;
+          }
 
-          // Clear flow-control flags in c_iflag (offset 0, same on both platforms).
-          uint c_iflag = (uint)Marshal.ReadInt32(buf, TermiosIflagOffset);
-          c_iflag &= isMac
-              ? ~(IXON_MAC | ICRNL)
-              : ~(IXON_LINUX | ICRNL);
-          Marshal.WriteInt32(buf, TermiosIflagOffset, (int)c_iflag);
+          ulong localFlagsToClear = isMac
+            ? ECHO | ICANON_MAC | ISIG_MAC | IEXTEN_MAC
+            : ECHO | ICANON_LINUX | ISIG_LINUX | IEXTEN_LINUX;
+          ulong localFlags = ReadTermiosFlags(buffer, layout.LocalFlagsOffset, layout.FlagsWidth);
+          WriteTermiosFlags(buffer, layout.LocalFlagsOffset, layout.FlagsWidth, localFlags & ~localFlagsToClear);
 
-          // Set VMIN=1 (block until 1 byte available) and VTIME=0 (no timeout).
-          int ccStart = isMac ? CcStartMac : CcStartLinux;
-          int vminIdx = isMac ? VminIdxMac : VminIdxLinux;
-          int vtimeIdx = isMac ? VtimeIdxMac : VtimeIdxLinux;
-          Marshal.WriteByte(buf, ccStart + vminIdx, 1); // VMIN
-          Marshal.WriteByte(buf, ccStart + vtimeIdx, 0); // VTIME
+          ulong inputFlagsToClear = isMac
+            ? IXON_MAC | ICRNL
+            : IXON_LINUX | ICRNL;
+          ulong inputFlags = ReadTermiosFlags(buffer, layout.InputFlagsOffset, layout.FlagsWidth);
+          WriteTermiosFlags(buffer, layout.InputFlagsOffset, layout.FlagsWidth, inputFlags & ~inputFlagsToClear);
 
-          TcSetAttrPtr(0, 0, buf); // TCSANOW = 0
+          Marshal.WriteByte(buffer, layout.ControlCharactersOffset + layout.VminIndex, 1);
+          Marshal.WriteByte(buffer, layout.ControlCharactersOffset + layout.VtimeIndex, 0);
+
+          if (tcSetAttr(fd, 0, buffer) != 0)
+          {
+            // tcsetattr can fail after a partial change. Restore the snapshot and
+            // retain it only when the rollback also fails so disposal can retry.
+            Marshal.Copy(currentBytes, 0, buffer, layout.Size);
+            if (tcSetAttr(fd, 0, buffer) == 0 && !alreadySaved)
+            {
+              _savedTermiosBytes = null;
+              _termiosSaved = false;
+            }
+          }
         }
         finally
         {
-          Marshal.FreeHGlobal(buf);
+          Marshal.FreeHGlobal(buffer);
         }
       }
-      else
+      else if (_termiosSaved && _savedTermiosBytes is { } savedBytes && savedBytes.Length == layout.Size)
       {
-        if (_termiosSaved && _savedTermiosBytes != null)
+        var buffer = Marshal.AllocHGlobal(layout.Size);
+        try
         {
-          var buf = Marshal.AllocHGlobal(TermiosBufSize);
-          try
+          Marshal.Copy(savedBytes, 0, buffer, layout.Size);
+          if (tcSetAttr(fd, 0, buffer) == 0)
           {
-            Marshal.Copy(_savedTermiosBytes, 0, buf, TermiosBufSize);
-            TcSetAttrPtr(0, 0, buf);
+            _savedTermiosBytes = null;
+            _termiosSaved = false;
           }
-          finally
-          {
-            Marshal.FreeHGlobal(buf);
-          }
+        }
+        finally
+        {
+          Marshal.FreeHGlobal(buffer);
         }
       }
     }
-    catch { /* ignore in non-tty */ }
+    catch { /* ignore in non-tty hosts; retain saved state so restore can be retried */ }
+  }
+
+  private static ulong ReadTermiosFlags(IntPtr buffer, int offset, int width)
+    => width == sizeof(ulong)
+      ? unchecked((ulong)Marshal.ReadInt64(buffer, offset))
+      : unchecked((uint)Marshal.ReadInt32(buffer, offset));
+
+  private static void WriteTermiosFlags(IntPtr buffer, int offset, int width, ulong value)
+  {
+    if (width == sizeof(ulong))
+      Marshal.WriteInt64(buffer, offset, unchecked((long)value));
+    else
+      Marshal.WriteInt32(buffer, offset, unchecked((int)value));
   }
 }

@@ -30,9 +30,20 @@ public class KeyEvent
   /// </summary>
   public bool Meta { get; init; }
   /// <summary>
-  /// Gets or sets the char.
+  /// Single UTF-16 character, or null for special keys and supplementary characters. See <see cref="Key"/>.
   /// </summary>
   public char? Char { get; init; }
+
+  /// <summary>Printable input including supplementary Unicode scalars, or null for shortcuts and navigation.</summary>
+  public string? InputText
+  {
+    get
+    {
+      if (Ctrl || Alt) return null;
+      if (Char is char ch && !char.IsSurrogate(ch)) return ch.ToString();
+      return Key.Length == 2 && char.IsSurrogatePair(Key, 0) ? Key : null;
+    }
+  }
   /// <summary>
   /// Gets or sets the default prevented.
   /// </summary>

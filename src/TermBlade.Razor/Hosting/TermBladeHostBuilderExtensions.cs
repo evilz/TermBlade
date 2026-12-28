@@ -13,9 +13,9 @@ public static class TermBladeHostBuilderExtensions
   extension(IHostBuilder hostBuilder)
   {
     /// <summary>
-    /// Dynamically accessed members.
+    /// Registers the terminal services and starts the root component with this host.
     /// </summary>
-    /// <param name="TComponent>(">The TComponent>( value.</param>
+    /// <typeparam name="TComponent">Root Razor component mounted into the terminal.</typeparam>
     public IHostBuilder UseTermBladeRazor<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>()
         where TComponent : IComponent
     {

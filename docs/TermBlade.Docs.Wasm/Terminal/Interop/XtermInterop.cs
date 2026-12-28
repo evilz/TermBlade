@@ -10,6 +10,7 @@ public sealed class XtermInterop : ITerminalOutput, IAsyncDisposable
 {
   private readonly IJSRuntime _js;
   private IJSObjectReference? _module;
+  private bool _disposed;
 
   public XtermInterop(IJSRuntime js)
   {
@@ -19,10 +20,10 @@ public sealed class XtermInterop : ITerminalOutput, IAsyncDisposable
   /// <summary>
   /// Initialize the xterm.js terminal in the given HTML element.
   /// </summary>
-  public async Task InitAsync(string elementId, DotNetObjectReference<object> dotnetRef)
+  public async Task InitAsync<T>(string elementId, DotNetObjectReference<T> dotnetRef) where T : class
   {
-    _module = await _js.InvokeAsync<IJSObjectReference>("import", "./dist/terminal.js");
-    await _module.InvokeVoidAsync("initTerminal", elementId, dotnetRef);
+    var module = await ImportAsync();
+    if (module is not null) await module.InvokeVoidAsync("initTerminal", elementId, dotnetRef);
   }
 
   /// <summary>
@@ -30,8 +31,8 @@ public sealed class XtermInterop : ITerminalOutput, IAsyncDisposable
   /// </summary>
   public async Task InitReadOnlyAsync(string elementId)
   {
-    _module = await _js.InvokeAsync<IJSObjectReference>("import", "./dist/terminal.js");
-    await _module.InvokeVoidAsync("initReadOnlyTerminal", elementId);
+    var module = await ImportAsync();
+    if (module is not null) await module.InvokeVoidAsync("initReadOnlyTerminal", elementId);
   }
 
   public async Task WriteAsync(string text)
@@ -64,13 +65,32 @@ public sealed class XtermInterop : ITerminalOutput, IAsyncDisposable
       await _module.InvokeVoidAsync("fit");
   }
 
+  private async Task<IJSObjectReference?> ImportAsync()
+  {
+    ObjectDisposedException.ThrowIf(_disposed, this);
+    var module = await _js.InvokeAsync<IJSObjectReference>("import", "./dist/terminal.js");
+    if (_disposed)
+    {
+      await module.DisposeAsync();
+      return null;
+    }
+    _module = module;
+    return module;
+  }
+
   public async ValueTask DisposeAsync()
   {
-    if (_module is not null)
+    _disposed = true;
+    var module = _module;
+    _module = null;
+    if (module is null) return;
+    try
     {
-      await _module.InvokeVoidAsync("dispose");
-      await _module.DisposeAsync();
-      _module = null;
+      await module.InvokeVoidAsync("dispose");
+    }
+    finally
+    {
+      await module.DisposeAsync();
     }
   }
 }

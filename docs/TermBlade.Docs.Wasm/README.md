@@ -1,76 +1,21 @@
-# TermBlade Interactive Documentation
+# Interactive documentation
 
-This folder contains the **Blazor WebAssembly interactive documentation** for TermBlade.
-
-## Architecture
-
-```
-TermBlade.Docs.Wasm/
-├── Terminal/                    # Core fake terminal infrastructure
-│   ├── ITerminalOutput.cs       # Output abstraction (testable)
-│   ├── ITerminalCommand.cs      # Command interface
-│   ├── FakeShell.cs             # Command processor (no OS access)
-│   ├── Commands/                # Command implementations
-│   │   ├── HelpCommand.cs
-│   │   ├── ClearCommand.cs
-│   │   ├── ComponentsCommand.cs
-│   │   ├── DemoCommand.cs
-│   │   └── AboutCommand.cs
-│   └── Interop/
-│       └── XtermInterop.cs      # Blazor ↔ xterm.js bridge
-├── Pages/
-│   ├── Home.razor               # Redirects to /terminal
-│   ├── TerminalPage.razor       # Main terminal page
-│   └── NotFound.razor
-├── wwwroot/
-│   ├── terminal/
-│   │   └── terminal.ts          # xterm.js TypeScript module (source)
-│   └── dist/
-│       ├── terminal.js          # Bundled JS (built by Vite)
-│       └── xterm.css            # xterm.js styles
-├── vite.config.ts               # Vite build configuration
-├── tsconfig.json                # TypeScript configuration
-└── package.json                 # npm dependencies
-```
-
-## Why xterm.js + Blazor WebAssembly?
-
-| Concern | Solution |
-|---------|----------|
-| Terminal rendering | **xterm.js** — battle-tested terminal emulator with full ANSI support |
-| Keyboard input | xterm.js `onData` → forwarded to .NET via JS interop |
-| Command processing | **C# FakeShell** — runs entirely in the browser via WebAssembly |
-| Component demos | ANSI escape sequences generated in C# → rendered by xterm.js |
-| No backend needed | Blazor WASM is a standalone static app |
-| GitHub Pages compatible | Published as static files with `.nojekyll` |
-
-### Why not a real terminal?
-
-TermBlade is a TUI library — but the documentation doesn't need a real terminal.
-Instead, xterm.js provides:
-- A pixel-perfect terminal rendering surface
-- Full ANSI escape sequence support (colors, styles, cursor control)
-- Keyboard input handling
-- Scrollback buffer
-- Web links detection
-- Auto-fit to container
-
-The "shell" is entirely fake — written in C#, it processes commands and generates
-ANSI output to demonstrate TermBlade's components visually.
+The site runs a Blazor WebAssembly app inside the browser. The terminal route accepts a fixed set of commands and has no access to the operating system shell. The preview route mounts the selected gallery demo in an isolated Razor host, captures one 54 × 18 frame and writes ANSI output to xterm.js.
 
 ## Local Development
 
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Node.js 20+](https://nodejs.org/)
+- [Node.js 24](https://nodejs.org/)
 
 ### Build and Run
 
 ```bash
 # 1. Install npm dependencies
 cd docs/TermBlade.Docs.Wasm
-npm install
+npm ci
+npm run typecheck
 
 # 2. Build the JS bundle
 npm run build
@@ -79,7 +24,7 @@ npm run build
 dotnet run
 ```
 
-The app will be available at `http://localhost:5000` (or the port shown in output).
+Open the URL printed by the host. Use Backspace to correct a command and Ctrl+C to cancel it. The shell ignores arrow and navigation keys.
 
 ### Rebuild JS after TypeScript changes
 
@@ -95,7 +40,7 @@ npm run build
 | `help` | Show available commands |
 | `clear` | Clear the terminal screen |
 | `components` | List all TermBlade components |
-| `demo <name>` | Show a visual demo (button, table, tree, box, chart, spinner, calendar, text) |
+| `demo <name>` | Render the first frame of a gallery demo, for example `demo Table` |
 | `about` | Show information about TermBlade |
 
 ## Adding New Commands
@@ -107,7 +52,7 @@ npm run build
 public class MyCommand : ITerminalCommand
 {
     public string Name => "mycommand";
-    public string Description => "Does something cool";
+    public string Description => "Print a greeting";
 
     public async Task ExecuteAsync(string[] args, ITerminalOutput output)
     {
@@ -116,38 +61,22 @@ public class MyCommand : ITerminalCommand
 }
 ```
 
-## GitHub Pages Deployment
+## Add a preview
 
-The documentation is automatically deployed to GitHub Pages when changes are pushed
-to the `main` branch (files in `docs/TermBlade.Docs.Wasm/` or `src/TermBlade.Core/`).
+Add the demo to the gallery and its catalog. Register its closed generic mount call in `Terminal/Previews/ComponentPreviewService.cs`. The explicit reference keeps the Razor component available after trimming. The gallery tests check every demo for visible output.
 
-### Manual Setup
+## Deployment
 
-1. Go to **Settings → Pages** in your GitHub repository.
-2. Under **Source**, select **GitHub Actions**.
-3. The `deploy-docs-wasm.yml` workflow will handle the rest.
+The [Pages workflow](../../.github/workflows/deploy.yml) builds the bundle, publishes the app and copies its static files into `wasm/`. Open `?preview=Table` at the app root to check the table headers and rows after publishing. The static component examples remain available when the WebAssembly application is absent.
 
-### Manual Deployment
+## Verify the published site and refresh screenshots
 
-You can also trigger a deployment manually:
+From this directory, build the bundle as above. Set `CHROME_BIN` to an installed Chrome or Chromium executable. Run the following commands.
 
-1. Go to **Actions** → **Deploy Docs to GitHub Pages**.
-2. Click **Run workflow**.
+```sh
+dotnet publish -c Release -o obj/site
+node verify.mjs
+node verify.mjs --capture
+```
 
-## Design Decisions
-
-- **No `node-pty`**: The terminal is purely visual — no OS process spawning.
-- **No WebSocket**: All communication is via Blazor JS interop (synchronous in-browser).
-- **No backend**: The app is a standalone Blazor WASM app — pure static files.
-- **xterm.js is isolated**: Only used in the docs layer, never in TermBlade.Core.
-- **Commands are testable**: `ITerminalOutput` can be mocked for unit testing.
-- **Vite bundling**: xterm.js and addons are bundled into a single ES module.
-
-## Future Extensions
-
-- [ ] Mouse event support via xterm.js mouse tracking
-- [ ] Live component rendering (instantiate real TermBlade renderables → CellBuffer → ANSI)
-- [ ] Search/filter in component gallery
-- [ ] Multi-tab terminal support
-- [ ] Command history (up/down arrow navigation)
-- [ ] Tab completion
+The first check exercises cancellation, editing, command errors and four representative previews. The capture option visits every showcase and writes its first frame to `docs/assets/components/<Name>.png`. Review the images before committing them. The tests check that each section links to its own PNG.

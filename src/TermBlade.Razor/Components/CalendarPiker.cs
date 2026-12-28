@@ -9,6 +9,8 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class CalendarPiker : RenderableComponentBase<CalendarPikerRenderable>
 {
+  /// <inheritdoc />
   protected override CalendarPikerRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
+  /// <inheritdoc />
   protected override void ApplyParameters(CalendarPikerRenderable renderable) { }
 }

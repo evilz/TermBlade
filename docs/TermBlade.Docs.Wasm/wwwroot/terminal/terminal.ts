@@ -83,8 +83,14 @@ function openTerminal(elementId: string, readOnly: boolean): void {
 export function initTerminal(elementId: string, dotnetRef: DotNetTerminalRef): void {
   openTerminal(elementId, false);
 
-  terminal?.onData((data: string) => {
-    dotnetRef.invokeMethodAsync("OnTerminalData", data);
+  const source = terminal;
+  let input = Promise.resolve();
+  source?.onData((data: string) => {
+    input = input.then(async () => {
+      if (terminal === source) await dotnetRef.invokeMethodAsync("OnTerminalData", data);
+    }).catch(error => {
+      if (terminal === source) console.error("Terminal input failed", error);
+    });
   });
 }
 

@@ -359,7 +359,7 @@ public static class GalleryCatalog
   {
     var assembly = Assembly.GetExecutingAssembly();
     var resourceName = assembly.GetManifestResourceNames()
-        .FirstOrDefault(n => n.EndsWith(fileName, StringComparison.OrdinalIgnoreCase));
+        .FirstOrDefault(n => n.EndsWith("." + fileName, StringComparison.OrdinalIgnoreCase));
 
     if (resourceName is null)
       return $"// Source not found: {fileName}";

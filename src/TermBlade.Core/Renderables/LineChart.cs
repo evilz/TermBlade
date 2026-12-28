@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -48,7 +49,7 @@ public class LineChartRenderable : Renderable
   /// <summary>
   /// Line chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public LineChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
   // Braille patterns: each cell is 2x4 dots (2 cols, 4 rows)
@@ -60,6 +61,7 @@ public class LineChartRenderable : Renderable
   private static readonly int[] BrailleDotBits = [0x01, 0x02, 0x04, 0x40, 0x08, 0x10, 0x20, 0x80];
   private const int BrailleBase = 0x2800;
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -221,7 +223,7 @@ public class LineChartRenderable : Renderable
         int dataIdx = (int)(ratio * (Data.Count - 1));
         string label = FormatValue(dataIdx);
         int lx = chartX + (int)(ratio * (chartW - 1));
-        lx = Math.Min(lx, x + w - label.Length);
+        lx = Math.Min(lx, x + w - CellBuffer.GetTextWidth(label.AsSpan()));
         buffer.DrawText(lx, labelY, label, labelFg, bg);
       }
     }

@@ -1,4 +1,6 @@
+using System.Globalization;
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Input;
 using TermBlade.Core.Rendering;
 using TermBlade.Core.Text;
@@ -19,7 +21,7 @@ public class TextareaOptions
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
-  /// Gets or sets the wrap mode.
+  /// Use "word" to wrap at whitespace and split long tokens, or "none" for horizontal scrolling.
   /// </summary>
   public string WrapMode { get; set; } = "word";
   /// <summary>
@@ -51,7 +53,7 @@ public class TextareaRenderable : Renderable
   private int _scrollY = 0;
 
   /// <summary>
-  /// Member.
+  /// The complete document. Assigning different text resets cursor and undo history.
   /// </summary>
   public string Value
   {
@@ -70,7 +72,7 @@ public class TextareaRenderable : Renderable
   /// </summary>
   public string? Placeholder { get; set; }
   /// <summary>
-  /// Gets or sets the wrap mode.
+  /// Use "word" to wrap at whitespace and split long tokens, or "none" for horizontal scrolling.
   /// </summary>
   public string WrapMode { get; set; } = "word";
   /// <summary>
@@ -96,7 +98,7 @@ public class TextareaRenderable : Renderable
   /// <summary>
   /// Gets the line count.
   /// </summary>
-  public int LineCount => Value.Split('\n').Length;
+  public int LineCount => _editBuffer.GetLineCount();
   /// <summary>
   /// Gets the logical cursor.
   /// </summary>
@@ -139,6 +141,13 @@ public class TextareaRenderable : Renderable
         break;
       case "down":
         _editBuffer.MoveCursorDown();
+        EnsureVisible();
+        RequestRender();
+        break;
+      case "left" when key.Ctrl:
+      case "right" when key.Ctrl:
+        var boundary = key.Name == "left" ? _editBuffer.GetPrevWordBoundary() : _editBuffer.GetNextWordBoundary();
+        _editBuffer.SetCursorByOffset(boundary.Offset);
         EnsureVisible();
         RequestRender();
         break;
@@ -216,9 +225,9 @@ public class TextareaRenderable : Renderable
         RequestRender();
         break;
       default:
-        if (key.Char.HasValue && !key.Ctrl && !key.Alt)
+        if (key.InputText is { } text)
         {
-          _editBuffer.InsertChar(key.Char.Value.ToString());
+          _editBuffer.InsertChar(text);
           EnsureVisible();
           Emit(InputEvent, Value);
           RequestRender();
@@ -236,6 +245,7 @@ public class TextareaRenderable : Renderable
     if (row >= _scrollY + h) _scrollY = row - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -246,35 +256,82 @@ public class TextareaRenderable : Renderable
 
     buffer.FillRect(x, y, w, h, bg);
 
-    var text = Value;
-    var lines = text.Split('\n');
-
-    if (Value.Length == 0 && Placeholder != null)
+    var document = _editBuffer.Document;
+    if (document.Length == 0 && Placeholder != null)
     {
-      buffer.DrawText(x, y, Placeholder, Rgba.FromInts(100, 100, 100), bg);
+      EditableLine.Draw(buffer, x, y, w, Placeholder, -1, Rgba.FromInts(100, 100, 100), bg, default);
       return;
     }
 
-    var cursor = _editBuffer.GetCursorPosition();
-    int cursorRow = cursor.Row;
-    int cursorCol = cursor.Col;
+    int wrapWidth = string.Equals(WrapMode, "word", StringComparison.OrdinalIgnoreCase) ? w : 0;
+    if (document != _cachedDocument || wrapWidth != _cachedWidth)
+      Reflow(document, wrapWidth);
 
-    for (int row = 0; row < h; row++)
+    int offset = Math.Clamp(_editBuffer.GetCursorPosition().Offset, 0, _text.Length);
+    int cursorRow = _rows.BinarySearch(offset);
+    if (cursorRow < 0) cursorRow = ~cursorRow - 1;
+    _scrollY = Math.Clamp(_scrollY, Math.Max(0, cursorRow - h + 1), cursorRow);
+    var cursorBg = CursorColor != null ? Rgba.FromCss(CursorColor) : Rgba.FromInts(255, 255, 255);
+
+    for (int row = 0; row < h && row + _scrollY < _rows.Count; row++)
     {
-      int lineIdx = row + _scrollY;
-      if (lineIdx >= lines.Length) break;
-
-      var line = lines[lineIdx];
-      var visible = line.Length > w ? line[..w] : line;
-      buffer.DrawText(x, y + row, visible, fg, bg);
-
-      if (ShowCursor && Focused && lineIdx == cursorRow)
-      {
-        int cx = Math.Min(cursorCol, w - 1);
-        char cc = cursorCol < line.Length ? line[cursorCol] : ' ';
-        var cursorBg = CursorColor != null ? Rgba.FromCss(CursorColor) : Rgba.FromInts(255, 255, 255);
-        buffer.SetCell(x + cx, y + row, cc, bg, cursorBg);
-      }
+      int index = row + _scrollY;
+      int start = _rows[index];
+      int end = index + 1 < _rows.Count ? _rows[index + 1] : _text.Length;
+      if (end > start && _text[end - 1] == '\n') end--;
+      int cursor = ShowCursor && Focused && index == cursorRow ? offset - start : -1;
+      EditableLine.Draw(buffer, x, y + row, w, _text.AsSpan(start, end - start), cursor, fg, bg, cursorBg);
     }
+  }
+
+  private readonly List<int> _rows = [];
+  private Rope? _cachedDocument;
+  private int _cachedWidth;
+  private string _text = "";
+
+  private void Reflow(Rope document, int width)
+  {
+    _text = document.GetText();
+    _rows.Clear();
+    _rows.Add(0);
+    int column = 0, wordStart = 0;
+    for (int i = 0; i < _text.Length;)
+    {
+      if (_text[i] == '\n')
+      {
+        _rows.Add(++i);
+        wordStart = i;
+        column = 0;
+        continue;
+      }
+
+      if (width > 0 && column >= width && _text[i] == ' ')
+      {
+        wordStart = ++i;
+        continue;
+      }
+      int length = _text[i] == '\r' ? 1 : StringInfo.GetNextTextElementLength(_text.AsSpan(i));
+      int cells = CellBuffer.GraphemeWidth(_text.AsSpan(i, length));
+      if (width > 0 && column + cells > width && i > _rows[^1])
+      {
+        int next = wordStart > _rows[^1] && !char.IsWhiteSpace(_text[i]) ? wordStart : i;
+        _rows.Add(next);
+        i = wordStart = next;
+        column = 0;
+        continue;
+      }
+      if (char.IsWhiteSpace(_text[i])) wordStart = i + length;
+      column += cells;
+      i += length;
+    }
+    _cachedWidth = width;
+    _cachedDocument = document;
+  }
+
+  /// <inheritdoc />
+  protected override void DisposeResources()
+  {
+    _editBuffer.Dispose();
+    base.DisposeResources();
   }
 }

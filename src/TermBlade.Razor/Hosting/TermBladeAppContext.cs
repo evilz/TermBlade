@@ -14,7 +14,7 @@ public sealed class TermBladeRazorOptions
   /// </summary>
   public bool ExitOnCtrlC { get; set; } = true;
   /// <summary>
-  /// Gets or sets the target fps.
+  /// Positive frame rate captured when the host creates the renderer. Defaults to 30.
   /// </summary>
   public int TargetFps { get; set; } = 30;
   /// <summary>

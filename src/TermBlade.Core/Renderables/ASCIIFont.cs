@@ -1,14 +1,15 @@
+using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using TermBlade.Core.Ansi;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
 
-[SuppressMessage("Naming", "S101:Types should be named in PascalCase", Justification = "Public API keeps the established ASCII acronym casing.")]
-[SuppressMessage("Design", "S1192:String literals should not be duplicated", Justification = "Glyph rows are intentionally repeated in this compact font data table.")]
 /// <summary>
 /// Represents asciifont renderable.
 /// </summary>
+[SuppressMessage("Naming", "S101:Types should be named in PascalCase", Justification = "Public API keeps the established ASCII acronym casing.")]
+[SuppressMessage("Design", "S1192:String literals should not be duplicated", Justification = "Glyph rows are intentionally repeated in this compact font data table.")]
 public class ASCIIFontRenderable : Renderable
 {
   /// <summary>
@@ -40,7 +41,7 @@ public class ASCIIFontRenderable : Renderable
   private int? _selectionEnd;
 
   // 5x3 character patterns: each char is 3 rows of 5 chars
-  private static readonly Dictionary<char, string[]> Font5x3 = new()
+  private static readonly FrozenDictionary<char, string[]> Font5x3 = new Dictionary<char, string[]>()
   {
     ['A'] = new[] { " ▄▄▄ ", "█▀▀▀█", "█   █" },
     ['B'] = new[] { "█▀▀▄ ", "█▀▀▄ ", "█▄▄▀ " },
@@ -86,9 +87,9 @@ public class ASCIIFontRenderable : Renderable
     [':'] = new[] { " ▄", "  ", " ▄" },
     ['-'] = new[] { "   ", "▄▄▄", "   " },
     ['/'] = new[] { "  ▄▀", " ▄▀ ", "▄▀  " },
-  };
+  }.ToFrozenDictionary();
 
-  private static readonly Dictionary<char, string[]> TinyFont = new()
+  private static readonly FrozenDictionary<char, string[]> TinyFont = new Dictionary<char, string[]>()
   {
     ['A'] = new[] { "A", "A", "A" },
     ['B'] = new[] { "B", "B", "B" },
@@ -127,16 +128,16 @@ public class ASCIIFontRenderable : Renderable
     ['7'] = new[] { "7", "7", "7" },
     ['8'] = new[] { "8", "8", "8" },
     ['9'] = new[] { "9", "9", "9" }
-  };
+  }.ToFrozenDictionary();
 
-  private static readonly Dictionary<char, string[]> ShadeFont = BuildTransformedFont('░');
-  private static readonly Dictionary<char, string[]> SlickFont = BuildTransformedFont('╱');
+  private static readonly FrozenDictionary<char, string[]> ShadeFont = BuildTransformedFont('░');
+  private static readonly FrozenDictionary<char, string[]> SlickFont = BuildTransformedFont('╱');
   private const int GlyphSpacing = 1;
 
   /// <summary>
   /// Asciifont renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ASCIIFontRenderable(CliRenderer? renderer) : base(renderer) { }
 
   /// <summary>
@@ -211,6 +212,7 @@ public class ASCIIFontRenderable : Renderable
   /// </summary>
   public static IReadOnlyList<string> SupportedFonts { get; } = new[] { "tiny", "block", "shade", "slick" };
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -247,7 +249,7 @@ public class ASCIIFontRenderable : Renderable
     }
   }
 
-  private Dictionary<char, string[]> GetFont()
+  private FrozenDictionary<char, string[]> GetFont()
   {
     return Font.ToLowerInvariant() switch
     {
@@ -258,13 +260,13 @@ public class ASCIIFontRenderable : Renderable
     };
   }
 
-  private static Dictionary<char, string[]> BuildTransformedFont(char fill)
+  private static FrozenDictionary<char, string[]> BuildTransformedFont(char fill)
   {
     var result = new Dictionary<char, string[]>(Font5x3.Count);
     foreach (var (ch, rows) in Font5x3)
     {
       result[ch] = rows.Select(row => new string(row.Select(c => c == ' ' ? ' ' : fill).ToArray())).ToArray();
     }
-    return result;
+    return result.ToFrozenDictionary();
   }
 }

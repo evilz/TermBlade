@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -12,6 +13,7 @@ public class DoughnutChartRenderable : PieChartRenderable
   /// <summary>Inner radius as a fraction of the outer radius (0–1). Defaults to 0.5.</summary>
   public double InnerRadius { get; set; } = 0.5;
 
+  /// <inheritdoc />
   protected override double InnerRadiusRatio => Math.Clamp(InnerRadius, 0, 0.95);
 
   /// <summary>Optional center label displayed in the doughnut hole.</summary>
@@ -23,9 +25,10 @@ public class DoughnutChartRenderable : PieChartRenderable
   /// <summary>
   /// Doughnut chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public DoughnutChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     base.RenderSelf(buffer, deltaTime);
@@ -45,16 +48,14 @@ public class DoughnutChartRenderable : PieChartRenderable
 
     int centerX = x + chartW / 2;
     int centerY = y + h / 2;
-    int labelStart = centerX - CenterLabel.Length / 2;
+    int labelWidth = CellBuffer.GetTextWidth(CenterLabel.AsSpan());
+    int labelStart = centerX - labelWidth / 2;
     labelStart = Math.Max(x, labelStart);
 
     var fg = Rgba.FromCss(CenterLabelColor);
     var bg = BackgroundColor != null ? Rgba.FromCss(BackgroundColor) : Rgba.FromInts(0, 0, 0, 0);
 
-    string text = CenterLabel;
-    if (labelStart + text.Length > x + chartW)
-      text = text[..Math.Max(0, x + chartW - labelStart)];
-
+    string text = CellBuffer.TruncateToCellWidth(CenterLabel, x + chartW - labelStart);
     if (text.Length > 0)
       buffer.DrawText(labelStart, centerY, text, fg, bg);
   }

@@ -6,11 +6,12 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TermBlade.Tests" />
+    <InternalsVisibleTo Include="TermBlade.Docs.Wasm" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Components" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <PropertyGroup>

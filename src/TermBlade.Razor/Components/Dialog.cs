@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Dialog : ContainerAdapterComponentBase<DialogRenderable>
 {
+  /// <inheritdoc />
   protected override DialogRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

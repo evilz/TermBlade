@@ -10,8 +10,10 @@ packed
 *.tgz
 *.log
 *.txt
+!docs/llms.txt
 
 # code coverage
+**/TestResults/
 coverage
 *.lcov
 

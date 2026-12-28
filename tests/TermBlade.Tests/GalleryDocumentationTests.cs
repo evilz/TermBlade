@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Xml.Linq;
 using TermBlade.Docs.Wasm.Terminal.Previews;
 using TermBlade.Gallery.Components;
 
@@ -49,14 +50,39 @@ public partial class GalleryDocumentationTests
   }
 
   [Fact]
-  public void ComponentPreviewService_RendersEveryGallerySample()
+  public async Task ComponentPreviewService_RendersEveryGallerySample()
   {
     foreach (var entry in GalleryCatalog.Entries)
     {
-      var ansi = ComponentPreviewService.RenderPreview(entry.Name);
+      var ansi = await ComponentPreviewService.RenderPreviewAsync(entry.Name);
 
       Assert.DoesNotContain("Unknown preview", ansi);
-      Assert.Contains(entry.Name, ansi);
+      var text = Regex.Replace(ansi, @"\x1b\[[\d;]*[a-zA-Z]", "");
+      Assert.True(!string.IsNullOrWhiteSpace(text), $"Empty preview for {entry.Name}");
+      if (entry.Name == "Table")
+      {
+        Assert.Contains("Package", text);
+        Assert.Contains("TermBlade.Core", text);
+      }
+      if (entry.Name == "Text") Assert.Contains("Strikethrough", text);
+    }
+  }
+
+  [Fact]
+  public void EachShowcaseLinksItsOwnScreenshot()
+  {
+    var docs = Path.Combine(FindRepositoryRoot(), "docs");
+    var html = File.ReadAllText(Path.Combine(docs, "components.html"));
+    foreach (Match match in ComponentSectionRegex().Matches(html))
+    {
+      var component = match.Groups["name"].Value;
+      var path = $"assets/components/{component}.png";
+      var end = html.IndexOf("</section>", match.Index, StringComparison.Ordinal);
+      Assert.Contains($"href=\"{path}\"", html[match.Index..end]);
+      using var file = File.OpenRead(Path.Combine(docs, path));
+      byte[] header = new byte[8];
+      file.ReadExactly(header);
+      Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, header);
     }
   }
 
@@ -70,7 +96,12 @@ public partial class GalleryDocumentationTests
     {
       var fileName = Path.GetFileName(entry.SourceFile);
 
-      Assert.Contains($"Demo Source <small>({fileName})</small>", componentsHtml);
+      var marker = $"Demo Source <small>({fileName})</small>";
+      Assert.Contains(marker, componentsHtml);
+      var start = componentsHtml.IndexOf("<code>", componentsHtml.IndexOf(marker, StringComparison.Ordinal), StringComparison.Ordinal);
+      var end = componentsHtml.IndexOf("</code>", start, StringComparison.Ordinal);
+      var source = System.Net.WebUtility.HtmlDecode(Regex.Replace(componentsHtml[(start + 6)..end], "<[^>]*>", ""));
+      Assert.Equal(entry.RazorCode.TrimEnd().ReplaceLineEndings("\n"), source.ReplaceLineEndings("\n"));
     }
   }
 
@@ -102,9 +133,9 @@ public partial class GalleryDocumentationTests
   }
 
   [Fact]
-  public void ComponentPreviewService_RendersTallPreviewFrames()
+  public async Task ComponentPreviewService_RendersTallPreviewFrames()
   {
-    var ansi = ComponentPreviewService.RenderPreview("Button");
+    var ansi = await ComponentPreviewService.RenderPreviewAsync("Button");
     var lineCount = ansi.Split("\r\n", StringSplitOptions.None).Length;
 
     Assert.True(lineCount >= 18, $"Expected a taller preview frame, got {lineCount} rows.");
@@ -131,7 +162,17 @@ public partial class GalleryDocumentationTests
   {
     var root = FindRepositoryRoot();
     var apiHtml = File.ReadAllText(Path.Combine(root, "docs", "api.html"));
-    var publicTypes = PublicPackageTypes().ToArray();
+    var assemblies = PublicPackageAssemblies();
+    var publicTypes = PublicPackageTypes(assemblies).ToArray();
+    var ids = Regex.Matches(apiHtml, " id=\"([^\"]+)\"").Select(match => match.Groups[1].Value).ToArray();
+    Assert.Equal(ids.Length, ids.Distinct().Count());
+    Assert.DoesNotContain("Executes this public operation", apiHtml);
+    Assert.DoesNotContain("Gets or sets the value used by this API", apiHtml);
+    Assert.Contains("GraphemeWidth", apiHtml);
+    Assert.Contains("AppendMoveTo", apiHtml);
+
+    foreach (var assembly in assemblies)
+      Assert.Contains($"<h2>{assembly.GetName().Name}</h2>", apiHtml);
 
     foreach (var type in publicTypes)
     {
@@ -140,6 +181,7 @@ public partial class GalleryDocumentationTests
     }
 
     Assert.Contains($"<strong>{publicTypes.Length}</strong> public types", apiHtml);
+    Assert.Contains($"<strong>{assemblies.Length}</strong> assemblies", apiHtml);
     Assert.DoesNotContain(">_Imports</h3>", apiHtml);
   }
 
@@ -237,15 +279,45 @@ public partial class GalleryDocumentationTests
     throw new InvalidOperationException("Could not find repository root.");
   }
 
-  private static IEnumerable<Type> PublicPackageTypes()
+  private static Assembly[] PublicPackageAssemblies()
   {
-    var assemblies = new[]
-    {
-      typeof(TermBlade.Core.Ansi.Rgba).Assembly,
-      typeof(TermBlade.Razor.Components.Text).Assembly,
-      typeof(TermBlade.FileManager.FileManagerApp).Assembly,
-    };
+    var sourceDirectory = Path.Combine(FindRepositoryRoot(), "src");
+    var packageProjects = Directory.EnumerateFiles(sourceDirectory, "*.csproj", SearchOption.AllDirectories)
+        .Where(IsPublicPackageProject)
+        .ToArray();
 
+    return packageProjects
+      .Select(projectPath =>
+      {
+        var project = XDocument.Load(projectPath);
+        var assemblyName = project.Descendants()
+            .FirstOrDefault(element => element.Name.LocalName == "AssemblyName")
+            ?.Value;
+        assemblyName = string.IsNullOrWhiteSpace(assemblyName)
+            ? Path.GetFileNameWithoutExtension(projectPath)
+            : assemblyName.Trim();
+
+        return Assembly.Load(new AssemblyName(assemblyName));
+      })
+      .OrderBy(assembly => assembly.GetName().Name, StringComparer.Ordinal)
+      .ToArray();
+  }
+
+  private static bool IsPublicPackageProject(string projectPath)
+  {
+    var project = XDocument.Load(projectPath);
+    var isPackable = project.Descendants()
+        .Any(element => element.Name.LocalName == "IsPackable"
+            && string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase));
+    var generatesDocumentation = project.Descendants()
+        .Any(element => element.Name.LocalName == "GenerateDocumentationFile"
+            && string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase));
+
+    return isPackable && generatesDocumentation;
+  }
+
+  private static IEnumerable<Type> PublicPackageTypes(IEnumerable<Assembly> assemblies)
+  {
     return assemblies
       .SelectMany(assembly => assembly.GetExportedTypes())
       .Where(type => type.Name is not "_Imports")

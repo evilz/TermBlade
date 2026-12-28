@@ -67,7 +67,7 @@ public class ScrollBoxRenderable : Renderable
   /// <summary>
   /// Scroll box renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ScrollBoxRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -167,44 +167,30 @@ public class ScrollBoxRenderable : Renderable
     }
   }
 
-  /// <summary>
-  /// Render.
-  /// </summary>
-  /// <param name="buffer">The buffer value.</param>
-  /// <param name="deltaTime">The deltaTime value.</param>
-  public override void Render(RenderBuffer buffer, double deltaTime)
+  internal override void RenderContents(RenderBuffer buffer, double deltaTime)
   {
-    if (!Visible) return;
-
-    ScreenX = (Parent?.ScreenX ?? 0) + X;
-    ScreenY = (Parent?.ScreenY ?? 0) + Y;
-
-    RenderSelf(buffer, deltaTime);
-
     int inset = Border ? 1 : 0;
     int clipX = ScreenX + inset;
     int clipY = ScreenY + inset;
     int clipW = GetViewportWidth();
     int clipH = GetViewportHeight();
 
-    buffer.SetClipRegion(clipX, clipY, clipW, clipH);
-
-    // Temporarily offset our own screen coords so children inherit the scroll offset:
-    //   child.ScreenX = this.ScreenX + child.X  →  (this.ScreenX - ScrollX) + child.X
+    var previousClip = buffer.Clip;
     int savedScreenX = ScreenX;
     int savedScreenY = ScreenY;
-    ScreenX += inset - ScrollX;
-    ScreenY += inset - ScrollY;
-
-    var sorted = GetChildren().Where(c => c.Visible).OrderBy(c => c.ZIndex).ToList();
-    foreach (var child in sorted)
-      child.Render(buffer, deltaTime);
-
-    // Restore before drawing the scrollbar (it uses the true ScreenX/Y)
-    ScreenX = savedScreenX;
-    ScreenY = savedScreenY;
-
-    buffer.SetClipRegion(null, null, null, null);
+    try
+    {
+      buffer.IntersectClip(clipX, clipY, clipW, clipH);
+      ScreenX += inset - ScrollX;
+      ScreenY += inset - ScrollY;
+      base.RenderContents(buffer, deltaTime);
+    }
+    finally
+    {
+      ScreenX = savedScreenX;
+      ScreenY = savedScreenY;
+      buffer.Clip = previousClip;
+    }
 
     if (ShowVerticalScrollbar)
       RenderVerticalScrollbar(buffer);
@@ -310,6 +296,7 @@ public class ScrollBoxRenderable : Renderable
     }
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;

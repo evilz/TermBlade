@@ -9,6 +9,8 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Image : RenderableComponentBase<ImageRenderable>
 {
+  /// <inheritdoc />
   protected override ImageRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
+  /// <inheritdoc />
   protected override void ApplyParameters(ImageRenderable renderable) { }
 }

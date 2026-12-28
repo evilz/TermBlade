@@ -9,6 +9,7 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public abstract class ContainerAdapterComponentBase<TRenderable> : ContainerRenderableComponentBase<TRenderable> where TRenderable : Renderable
 {
+  /// <inheritdoc />
   protected override void ApplyParameters(TRenderable renderable)
   {
   }

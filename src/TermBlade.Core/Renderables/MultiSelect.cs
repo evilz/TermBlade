@@ -48,7 +48,7 @@ public class MultiSelectRenderable : Renderable
   /// <summary>
   /// Multi select renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public MultiSelectRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -102,6 +102,7 @@ public class MultiSelectRenderable : Renderable
     if (CursorIndex >= _scrollOffset + h) _scrollOffset = CursorIndex - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -130,7 +131,7 @@ public class MultiSelectRenderable : Renderable
       var text = check + opt.Name;
       if (ShowDescription && !string.IsNullOrEmpty(opt.Description))
         text += $" - {opt.Description}";
-      text = TruncateToCellWidth(text, w);
+      text = CellBuffer.TruncateToCellWidth(text, w);
       buffer.DrawText(x, y + row, text, fg, rowBg);
     }
 
@@ -164,20 +165,5 @@ public class MultiSelectRenderable : Renderable
     SelectedIndices.RemoveWhere(i => i < 0 || i >= Options.Count);
   }
 
-  private static string TruncateToCellWidth(string text, int maxWidth)
-  {
-    if (maxWidth <= 0 || string.IsNullOrEmpty(text)) return string.Empty;
 
-    int width = 0;
-    int length = 0;
-    foreach (var rune in text.EnumerateRunes())
-    {
-      int runeWidth = CellBuffer.RuneWidth(rune);
-      if (width + runeWidth > maxWidth) break;
-      width += runeWidth;
-      length += rune.Utf16SequenceLength;
-    }
-
-    return text.Length == length ? text : text[..length];
-  }
 }

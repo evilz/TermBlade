@@ -1,12 +1,23 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Console;
 
 /// <summary>
-/// Defines overlay position values.
+/// Selects the corner where the log overlay appears.
 /// </summary>
-public enum OverlayPosition { TopLeft, TopRight, BottomLeft, BottomRight }
+public enum OverlayPosition
+{
+  /// <summary>Anchor to the upper left corner.</summary>
+  TopLeft,
+  /// <summary>Anchor to the upper right corner.</summary>
+  TopRight,
+  /// <summary>Anchor to the lower left corner.</summary>
+  BottomLeft,
+  /// <summary>Anchor to the lower right corner.</summary>
+  BottomRight
+}
 
 /// <summary>
 /// Represents console overlay.
@@ -31,7 +42,7 @@ public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
   /// <summary>
   /// Console overlay.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ConsoleOverlay(TermBlade.Core.Rendering.CliRenderer? renderer) : base(renderer)
   {
     LayoutNode.Position = "absolute";
@@ -71,12 +82,13 @@ public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
     RequestRender();
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (_lines.Count == 0) return;
 
     int h = _lines.Count;
-    int w = Math.Min(MaxWidth, _lines.Max(l => l.Length) + 2);
+    int w = Math.Min(MaxWidth, _lines.Select(l => CellBuffer.GetTextWidth(l.AsSpan())).DefaultIfEmpty(0).Max() + 2);
     int termW = buffer.Width;
     int termH = buffer.Height;
 
@@ -98,7 +110,7 @@ public class ConsoleOverlay : TermBlade.Core.Renderables.Renderable
     for (int i = 0; i < h; i++)
     {
       var line = _lines[i];
-      if (line.Length > w - 1) line = line[..(w - 1)];
+      line = CellBuffer.TruncateToCellWidth(line, w - 1);
       buffer.DrawText(bx + 1, by + i, line, fg, bg);
     }
   }

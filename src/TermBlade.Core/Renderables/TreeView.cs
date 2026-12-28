@@ -1,5 +1,6 @@
 using System.Text;
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Input;
 using TermBlade.Core.Rendering;
 
@@ -116,7 +117,7 @@ public class TreeViewRenderable : Renderable
   /// <summary>
   /// Tree view renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TreeViewRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -423,6 +424,7 @@ public class TreeViewRenderable : Renderable
       _scrollOffset = _selectedIndex - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (_dirty) RebuildFlatList();
@@ -475,11 +477,7 @@ public class TreeViewRenderable : Renderable
       sb.Append(' ');
       sb.Append(node.Label);
 
-      var text = sb.ToString();
-      // Truncate to avoid overflowing the component width
-      if (text.Length > w)
-        text = text[..w];
-
+      var text = CellBuffer.TruncateToCellWidth(sb.ToString(), w);
       buffer.DrawText(x, y + row, text, fg, rowBg);
     }
 

@@ -22,7 +22,19 @@ public static class FlexLayout
 
   private static void LayoutNode(FlexNode node)
   {
-    if (node.Children.Count == 0) return;
+    List<FlexNode> flexItems;
+    List<FlexNode> absoluteItems;
+    lock (node.Children)
+    {
+      if (node.Children.Count == 0) return;
+      flexItems = new(node.Children.Count);
+      absoluteItems = new();
+      foreach (var child in node.Children)
+      {
+        if (child.Position == "absolute") absoluteItems.Add(child);
+        else flexItems.Add(child);
+      }
+    }
 
     bool isRow = node.FlexDirection == FlexDirection.Row || node.FlexDirection == FlexDirection.RowReverse;
     bool isReverse = node.FlexDirection == FlexDirection.RowReverse || node.FlexDirection == FlexDirection.ColumnReverse;
@@ -31,17 +43,6 @@ public static class FlexLayout
     int innerY = node.PaddingTop;
     int innerWidth = Math.Max(0, node.ComputedWidth - node.PaddingLeft - node.PaddingRight);
     int innerHeight = Math.Max(0, node.ComputedHeight - node.PaddingTop - node.PaddingBottom);
-
-    var flexItems = new List<FlexNode>();
-    var absoluteItems = new List<FlexNode>();
-
-    foreach (var child in node.Children)
-    {
-      if (child.Position == "absolute")
-        absoluteItems.Add(child);
-      else
-        flexItems.Add(child);
-    }
 
     // Position absolute children
     foreach (var child in absoluteItems)

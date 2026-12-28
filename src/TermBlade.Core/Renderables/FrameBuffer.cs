@@ -17,19 +17,20 @@ public class FrameBufferRenderable : Renderable
   /// </summary>
   public int BufferHeight { get; }
 
-  private readonly Rgba[] _pixels;
+  private Rgba[]? _pixels;
 
   /// <summary>
   /// Frame buffer renderable.
   /// </summary>
   /// <param name="renderer">The renderer value.</param>
   /// <param name="pixelWidth">The pixelWidth value.</param>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="pixelHeight">Number of pixel rows.</param>
+  /// <exception cref="ArgumentOutOfRangeException">The dimensions are nonpositive or exceed array limits.</exception>
   public FrameBufferRenderable(CliRenderer? renderer, int pixelWidth, int pixelHeight) : base(renderer)
   {
     BufferWidth = pixelWidth;
     BufferHeight = pixelHeight;
-    _pixels = new Rgba[pixelWidth * pixelHeight];
+    _pixels = new Rgba[Buffer.CellBuffer.ValidateSize(pixelWidth, pixelHeight)];
     Clear(Rgba.FromInts(0, 0, 0));
   }
 
@@ -41,8 +42,9 @@ public class FrameBufferRenderable : Renderable
   /// <param name="color">The color value.</param>
   public void SetPixel(int x, int y, Rgba color)
   {
+    var pixels = _pixels ?? throw new ObjectDisposedException(nameof(FrameBufferRenderable));
     if (x < 0 || x >= BufferWidth || y < 0 || y >= BufferHeight) return;
-    _pixels[y * BufferWidth + x] = color;
+    pixels[y * BufferWidth + x] = color;
   }
 
   /// <summary>
@@ -51,7 +53,8 @@ public class FrameBufferRenderable : Renderable
   /// <param name="color">The color value.</param>
   public void Clear(Rgba color)
   {
-    for (int i = 0; i < _pixels.Length; i++) _pixels[i] = color;
+    var pixels = _pixels ?? throw new ObjectDisposedException(nameof(FrameBufferRenderable));
+    for (int i = 0; i < pixels.Length; i++) pixels[i] = color;
   }
 
   /// <summary>
@@ -111,10 +114,12 @@ public class FrameBufferRenderable : Renderable
     }
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int sx = ScreenX, sy = ScreenY, w = ComputedWidth, h = ComputedHeight;
-    if (w <= 0 || h <= 0 || BufferWidth <= 0 || BufferHeight <= 0) return;
+    var pixels = _pixels;
+    if (pixels == null || w <= 0 || h <= 0 || BufferWidth <= 0 || BufferHeight <= 0) return;
 
     // Each cell is 2 pixel rows (top=fg with ▀, bottom=bg)
     for (int cy = 0; cy < h; cy++)
@@ -125,11 +130,18 @@ public class FrameBufferRenderable : Renderable
         int py1 = Math.Clamp((cy * 2) * BufferHeight / Math.Max(1, h * 2), 0, BufferHeight - 1);
         int py2 = Math.Clamp((cy * 2 + 1) * BufferHeight / Math.Max(1, h * 2), 0, BufferHeight - 1);
 
-        var topColor = _pixels[py1 * BufferWidth + px];
-        var botColor = _pixels[py2 * BufferWidth + px];
+        var topColor = pixels[py1 * BufferWidth + px];
+        var botColor = pixels[py2 * BufferWidth + px];
 
         buffer.SetCell(sx + cx, sy + cy, '▀', topColor, botColor);
       }
     }
+  }
+
+  /// <inheritdoc />
+  protected override void DisposeResources()
+  {
+    _pixels = null;
+    base.DisposeResources();
   }
 }

@@ -13,34 +13,62 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
   private bool _initialized;
   private CommonParameterState _initialState;
 
+  /// <summary>Application context injected by the terminal host.</summary>
   [Inject] protected TermBladeAppContext App { get; set; } = null!;
+  /// <summary>Nearest enclosing Razor container, or null at the root.</summary>
   [CascadingParameter] protected IRenderableParent? Parent { get; set; }
 
+  /// <summary>Unique identifier.</summary>
   [Parameter] public string? Id { get; set; }
+  /// <summary>Width in terminal columns or a percentage of the parent width.</summary>
   [Parameter] public string? Width { get; set; }
+  /// <summary>Height in rows or a percentage of the parent height.</summary>
   [Parameter] public string? Height { get; set; }
+  /// <summary>Flex layout direction.</summary>
   [Parameter] public FlexDirection? FlexDirection { get; set; }
+  /// <summary>Cross-axis alignment.</summary>
   [Parameter] public AlignItems? AlignItems { get; set; }
+  /// <summary>Main-axis alignment.</summary>
   [Parameter] public JustifyContent? JustifyContent { get; set; }
+  /// <summary>Relative share of extra space on the main axis.</summary>
   [Parameter] public float? FlexGrow { get; set; }
+  /// <summary>Relative share of the space deficit on the main axis.</summary>
   [Parameter] public float? FlexShrink { get; set; }
+  /// <summary>Use absolute to position the component outside the flex flow.</summary>
   [Parameter] public string? LayoutPosition { get; set; }
+  /// <summary>Offset from the top edge for absolute positioning.</summary>
   [Parameter] public int? Top { get; set; }
+  /// <summary>Offset from the left edge for absolute positioning.</summary>
   [Parameter] public int? Left { get; set; }
+  /// <summary>Offset from the right edge for absolute positioning.</summary>
   [Parameter] public int? Right { get; set; }
+  /// <summary>Offset from the bottom edge for absolute positioning.</summary>
   [Parameter] public int? Bottom { get; set; }
+  /// <summary>Inner spacing at the top edge in rows.</summary>
   [Parameter] public int? PaddingTop { get; set; }
+  /// <summary>Inner spacing at the right edge in columns.</summary>
   [Parameter] public int? PaddingRight { get; set; }
+  /// <summary>Inner spacing at the bottom edge in rows.</summary>
   [Parameter] public int? PaddingBottom { get; set; }
+  /// <summary>Inner spacing at the left edge in columns.</summary>
   [Parameter] public int? PaddingLeft { get; set; }
+  /// <summary>Outer spacing at the top edge in rows.</summary>
   [Parameter] public int? MarginTop { get; set; }
+  /// <summary>Outer spacing at the right edge in columns.</summary>
   [Parameter] public int? MarginRight { get; set; }
+  /// <summary>Outer spacing at the bottom edge in rows.</summary>
   [Parameter] public int? MarginBottom { get; set; }
+  /// <summary>Outer spacing at the left edge in columns.</summary>
   [Parameter] public int? MarginLeft { get; set; }
+  /// <summary>Higher values draw later. Equal values preserve sibling order.</summary>
   [Parameter] public int? ZIndex { get; set; }
+  /// <summary>False skips drawing this subtree without removing its layout node.</summary>
   [Parameter] public bool? Visible { get; set; }
+  /// <summary>Multiplier for draws in the component subtree, from zero (invisible) to one (unchanged).</summary>
   [Parameter] public float? Opacity { get; set; }
+  /// <summary>Whether the component can receive focus.</summary>
   [Parameter] public bool? Focusable { get; set; }
+  /// <summary>Whether to auto-focus on mount.</summary>
   [Parameter] public bool AutoFocus { get; set; }
 
   /// <summary>
@@ -48,6 +76,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
   /// </summary>
   public TRenderable Renderable { get; private set; } = null!;
 
+  /// <inheritdoc />
   protected override void OnInitialized()
   {
     Renderable = CreateRenderable(App.Renderer);
@@ -65,6 +94,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
     App.RequestRender();
   }
 
+  /// <inheritdoc />
   protected override void OnParametersSet()
   {
     if (!_initialized)
@@ -75,6 +105,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
     App.RequestRender();
   }
 
+  /// <inheritdoc />
   protected override void OnAfterRender(bool firstRender)
   {
     if (firstRender && AutoFocus)
@@ -84,16 +115,21 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
     }
   }
 
+  /// <summary>Connects event handlers once before attaching the new renderable.</summary>
   protected virtual void OnRenderableCreated(TRenderable renderable)
   {
   }
 
+  /// <summary>Creates the backing renderable for the current host.</summary>
   protected abstract TRenderable CreateRenderable(TermBlade.Core.Rendering.CliRenderer renderer);
 
+  /// <summary>Copies component-specific parameters to the mounted renderable.</summary>
   protected abstract void ApplyParameters(TRenderable renderable);
 
+  /// <summary>Signals the terminal loop to draw another frame.</summary>
   protected void InvokeRender() => App.RequestRender();
 
+  /// <summary>Runs the callback on the Razor dispatcher and routes failures through Blazor.</summary>
   protected void DispatchEvent(Func<Task> callback)
   {
     _ = InvokeAsync(async () =>
@@ -140,6 +176,7 @@ public abstract class RenderableComponentBase<TRenderable> : ComponentBase, IDis
     renderable.Focusable = Focusable ?? _initialState.Focusable;
   }
 
+  /// <summary>Releases owned resources when disposing is true. Repeated calls have no effect.</summary>
   protected virtual void Dispose(bool disposing)
   {
     if (!disposing || !_initialized)

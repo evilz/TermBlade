@@ -45,7 +45,7 @@ public class SliderRenderable : Renderable
   /// <summary>
   /// Slider renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SliderRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -108,6 +108,7 @@ public class SliderRenderable : Renderable
     RequestRender();
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;

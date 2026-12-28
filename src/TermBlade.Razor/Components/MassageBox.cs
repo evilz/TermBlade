@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class MassageBox : ContainerAdapterComponentBase<MassageBoxRenderable>
 {
+  /// <inheritdoc />
   protected override MassageBoxRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }
