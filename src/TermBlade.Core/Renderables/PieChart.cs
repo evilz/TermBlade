@@ -44,8 +44,7 @@ public class PieChartRenderable : Renderable
   /// <summary>Inner radius ratio (0 = full pie, &gt;0 = doughnut). Subclasses override.</summary>
   protected virtual double InnerRadiusRatio => 0;
 
-  private double _elapsed;
-  private bool _animationComplete;
+  private ChartAnimation _animation;
 
   /// <summary>
   /// Pie chart renderable.
@@ -56,32 +55,29 @@ public class PieChartRenderable : Renderable
   /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
+    if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
+    var clip = buffer.Clip;
+    try
+    {
+      buffer.IntersectClip(ScreenX, ScreenY, ComputedWidth, ComputedHeight);
+      DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
+    }
+    finally
+    {
+      buffer.Clip = clip;
+    }
+  }
+
+  private void DrawChart(RenderBuffer buffer, double progress)
+  {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
-    if (w <= 0 || h <= 0 || Data.Count == 0) return;
 
     var bg = BackgroundColor != null ? Rgba.FromCss(BackgroundColor) : Rgba.FromInts(0, 0, 0, 0);
     var labelFg = Rgba.FromCss(LabelColor);
 
     double total = 0;
-    foreach (var s in Data) total += Math.Max(0, s.Value);
+    for (int i = 0; i < Data.Count; i++) total += Weight(i);
     if (total <= 0) return;
-
-    // Animation progress
-    double progress = 1.0;
-    if (AnimationDuration > 0)
-    {
-      _elapsed += deltaTime;
-      if (!_animationComplete)
-      {
-        progress = Math.Clamp(_elapsed / AnimationDuration, 0, 1);
-        // Ease-out quad
-        progress = 1 - (1 - progress) * (1 - progress);
-        if (progress >= 1.0)
-          _animationComplete = true;
-        else
-          RequestRender();
-      }
-    }
 
     // Reserve space for legends on the right
     int legendWidth = 0;
@@ -104,61 +100,23 @@ public class PieChartRenderable : Renderable
     double cyLocal = subH / 2.0;
 
     // Build slice angles
-    var angles = new double[Data.Count + 1];
+    if (_angles.Length <= Data.Count) _angles = new double[Data.Count + 1];
+    var angles = _angles;
     angles[0] = -Math.PI / 2; // start at top
     for (int i = 0; i < Data.Count; i++)
     {
-      double fraction = Math.Max(0, Data[i].Value) / total;
+      double fraction = Weight(i) / total;
       angles[i + 1] = angles[i] + fraction * 2 * Math.PI * progress;
     }
 
     // Resolve colors
-    var colors = new Rgba[Data.Count];
+    if (_colors.Length < Data.Count) _colors = new Rgba[Data.Count];
+    var colors = _colors;
     var palette = Palette.Count > 0 ? Palette : DefaultPalette;
     for (int i = 0; i < Data.Count; i++)
     {
       var css = Data[i].Color ?? palette[i % palette.Count];
       colors[i] = Rgba.FromCss(css);
-    }
-
-    // Build sub-pixel grid: -1 = background, >=0 = slice index
-    var grid = new int[chartW * subH];
-    Array.Fill(grid, -1);
-
-    for (int sy = 0; sy < subH; sy++)
-    {
-      for (int sx = 0; sx < chartW; sx++)
-      {
-        double nx = (sx - cxLocal) / radius;
-        double ny = (sy - cyLocal) / radius;
-        double dist = Math.Sqrt(nx * nx + ny * ny);
-
-        if (dist > 1.0 || dist < InnerRadiusRatio)
-          continue;
-
-        double angle = Math.Atan2(ny, nx);
-
-        for (int i = 0; i < Data.Count; i++)
-        {
-          double a = NormalizeAngle(angle);
-          double a0 = NormalizeAngle(angles[i]);
-          double a1 = NormalizeAngle(angles[i + 1]);
-
-          bool inSlice;
-          if (a0 < a1)
-            inSlice = a >= a0 && a < a1;
-          else if (a0 > a1)
-            inSlice = a >= a0 || a < a1; // wraps around
-          else
-            continue; // zero-width slice
-
-          if (inSlice)
-          {
-            grid[sy * chartW + sx] = i;
-            break;
-          }
-        }
-      }
     }
 
     // Render cells using half-block characters for smooth edges
@@ -169,8 +127,8 @@ public class PieChartRenderable : Renderable
 
       for (int col = 0; col < chartW; col++)
       {
-        int topSlice = grid[topSy * chartW + col];
-        int botSlice = botSy < subH ? grid[botSy * chartW + col] : -1;
+        int topSlice = SliceAt(col - cxLocal, topSy - cyLocal, radius);
+        int botSlice = SliceAt(col - cxLocal, botSy - cyLocal, radius);
 
         if (topSlice < 0 && botSlice < 0)
           continue;
@@ -201,7 +159,7 @@ public class PieChartRenderable : Renderable
       int legendY = y + Math.Max(0, (h - Data.Count) / 2);
       for (int i = 0; i < Data.Count && legendY + i < y + h; i++)
       {
-        double pct = Math.Max(0, Data[i].Value) / total * 100;
+        double pct = Weight(i) / total * 100;
         string label = GetLegendLabel(i);
         string line = ShowPercentages ? $"■ {label} {pct:F1}%" : $"■ {label}";
 
@@ -219,11 +177,20 @@ public class PieChartRenderable : Renderable
     }
   }
 
-  private static double NormalizeAngle(double a)
+  private double[] _angles = [];
+  private Rgba[] _colors = [];
+
+  private double Weight(int index) => double.IsFinite(Data[index].Value) ? Math.Max(0, Data[index].Value) : 0;
+
+  private int SliceAt(double x, double y, double radius)
   {
-    a %= 2 * Math.PI;
-    if (a < 0) a += 2 * Math.PI;
-    return a;
+    double distance = Math.Sqrt(x * x + y * y) / radius;
+    if (distance > 1 || distance < InnerRadiusRatio) return -1;
+    double angle = Math.Atan2(y, x);
+    if (angle < _angles[0]) angle += 2 * Math.PI;
+    for (int i = 0; i < Data.Count; i++)
+      if (angle < _angles[i + 1]) return i;
+    return -1;
   }
 
   /// <summary>Measures the columns reserved for legend entries.</summary>

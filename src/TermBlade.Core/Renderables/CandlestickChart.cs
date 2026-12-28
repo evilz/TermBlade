@@ -46,8 +46,7 @@ public class CandlestickChartRenderable : Renderable
   /// <summary>Duration of the intro animation in seconds. 0 disables animation.</summary>
   public double AnimationDuration { get; set; }
 
-  private double _elapsed;
-  private bool _animationComplete;
+  private ChartAnimation _animation;
 
   /// <summary>
   /// Candlestick chart renderable.
@@ -58,37 +57,31 @@ public class CandlestickChartRenderable : Renderable
   /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
+    if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
+    var clip = buffer.Clip;
+    try
+    {
+      buffer.IntersectClip(ScreenX, ScreenY, ComputedWidth, ComputedHeight);
+      DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
+    }
+    finally
+    {
+      buffer.Clip = clip;
+    }
+  }
+
+  private void DrawChart(RenderBuffer buffer, double progress)
+  {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
-    if (w <= 0 || h <= 0 || Data.Count == 0) return;
 
     var bullFg = Rgba.FromCss(BullColor);
     var bearFg = Rgba.FromCss(BearColor);
     var labelFg = Rgba.FromCss(LabelColor);
     var bg = BackgroundColor != null ? Rgba.FromCss(BackgroundColor) : Rgba.FromInts(0, 0, 0, 0);
 
-    // Determine price range
-    double priceMin = MinValue ?? double.MaxValue;
-    double priceMax = MaxValue ?? double.MinValue;
-    if (MinValue == null || MaxValue == null)
-    {
-      foreach (var c in Data)
-      {
-        if (MinValue == null)
-        {
-          if (c.Low < priceMin) priceMin = c.Low;
-        }
-        if (MaxValue == null)
-        {
-          if (c.High > priceMax) priceMax = c.High;
-        }
-      }
-    }
-    // Add 5% padding
-    double range = priceMax - priceMin;
-    if (range < 0.0001) range = 1;
-    priceMin -= range * 0.02;
-    priceMax += range * 0.02;
-    range = priceMax - priceMin;
+    if (CandleWidth <= 0 || CandleGap < 0 || CandleWidth > w || CandleGap > w) return;
+    var bounds = Prices();
+    if (!bounds.HasData) return;
 
     // Layout
     int yAxisWidth = ShowYAxis ? 8 : 0;
@@ -103,77 +96,16 @@ public class CandlestickChartRenderable : Renderable
     int totalCandleWidth = CandleWidth + CandleGap;
     int maxVisibleCandles = Math.Min(Data.Count, chartW / Math.Max(1, totalCandleWidth));
 
-    // Animation: progressive reveal of candles
-    int visibleCandles = maxVisibleCandles;
-    if (AnimationDuration > 0)
-    {
-      _elapsed += deltaTime;
-      if (!_animationComplete)
-      {
-        double progress = Math.Clamp(_elapsed / AnimationDuration, 0, 1);
-        progress = 1 - (1 - progress) * (1 - progress); // ease-out
-        visibleCandles = Math.Max(1, (int)(maxVisibleCandles * progress));
-        if (progress >= 1.0)
-          _animationComplete = true;
-        else
-          RequestRender();
-      }
-    }
-
+    if (maxVisibleCandles == 0) return;
+    int visibleCandles = Math.Max(1, (int)(maxVisibleCandles * progress));
     int startIdx = Math.Max(0, Data.Count - visibleCandles);
 
     for (int i = 0; i < visibleCandles; i++)
     {
       var candle = Data[startIdx + i];
-      bool isBull = candle.Close >= candle.Open;
-      var candleFg = isBull ? bullFg : bearFg;
-
-      int cx = chartX + i * totalCandleWidth;
-      int wickX = cx + CandleWidth / 2;
-
-      // Map prices to Y coordinates
-      int highY = chartY + (int)((1.0 - (candle.High - priceMin) / range) * (chartH - 1));
-      int lowY = chartY + (int)((1.0 - (candle.Low - priceMin) / range) * (chartH - 1));
-      int openY = chartY + (int)((1.0 - (candle.Open - priceMin) / range) * (chartH - 1));
-      int closeY = chartY + (int)((1.0 - (candle.Close - priceMin) / range) * (chartH - 1));
-
-      highY = Math.Clamp(highY, chartY, chartY + chartH - 1);
-      lowY = Math.Clamp(lowY, chartY, chartY + chartH - 1);
-      openY = Math.Clamp(openY, chartY, chartY + chartH - 1);
-      closeY = Math.Clamp(closeY, chartY, chartY + chartH - 1);
-
-      int bodyTop = Math.Min(openY, closeY);
-      int bodyBottom = Math.Max(openY, closeY);
-
-      // Draw upper wick
-      for (int wy = highY; wy < bodyTop; wy++)
-      {
-        if (wickX < x + w)
-          buffer.SetCell(wickX, wy, '│', candleFg, bg);
-      }
-
-      // Draw body
-      if (bodyTop == bodyBottom)
-      {
-        // Doji - single line
-        for (int bx = 0; bx < CandleWidth && cx + bx < x + w; bx++)
-          buffer.SetCell(cx + bx, bodyTop, '─', candleFg, bg);
-      }
-      else
-      {
-        for (int by = bodyTop; by <= bodyBottom; by++)
-        {
-          for (int bx = 0; bx < CandleWidth && cx + bx < x + w; bx++)
-            buffer.SetCell(cx + bx, by, '█', candleFg, bg);
-        }
-      }
-
-      // Draw lower wick
-      for (int wy = bodyBottom + 1; wy <= lowY; wy++)
-      {
-        if (wickX < x + w)
-          buffer.SetCell(wickX, wy, '│', candleFg, bg);
-      }
+      if (!Valid(candle)) continue;
+      var color = candle.Close >= candle.Open ? bullFg : bearFg;
+      PaintCandle(buffer, candle, chartX + i * totalCandleWidth, chartH, bounds, color, bg);
     }
 
     // Y-axis labels
@@ -183,7 +115,7 @@ public class CandlestickChartRenderable : Renderable
       for (int i = 0; i < labelCount; i++)
       {
         double ratio = labelCount == 1 ? 0 : (double)i / (labelCount - 1);
-        double val = priceMax - ratio * range;
+        double val = bounds.Label(ratio);
         string label = FormatPrice(val).PadLeft(yAxisWidth - 1);
         int ly = chartY + (int)(ratio * (chartH - 1));
         buffer.DrawText(x, ly, label, labelFg, bg);
@@ -208,6 +140,39 @@ public class CandlestickChartRenderable : Renderable
         buffer.DrawText(lx, labelY, label, labelFg, bg);
       }
     }
+  }
+
+  private static bool Valid(CandlestickPoint candle) =>
+      double.IsFinite(candle.High) && double.IsFinite(candle.Low) &&
+      double.IsFinite(candle.Open) && double.IsFinite(candle.Close);
+
+  private ChartRange Prices()
+  {
+    var bounds = ChartRange.Empty;
+    for (int i = 0; i < Data.Count; i++)
+      if (Valid(Data[i])) bounds = bounds.Include(Data[i].Low).Include(Data[i].High);
+    if (!bounds.HasData) return bounds;
+    double low = MinValue is double min && double.IsFinite(min) ? min : bounds.Low;
+    double high = MaxValue is double max && double.IsFinite(max) ? max : bounds.High;
+    if (high < low) (low, high) = (high, low);
+    double padding = high - low < 0.0001 ? 0.02 : high * 0.02 - low * 0.02;
+    return new(Math.Max(double.MinValue, low - padding), Math.Min(double.MaxValue, high + padding));
+  }
+
+  private void PaintCandle(RenderBuffer buffer, CandlestickPoint candle, int x, int height,
+      ChartRange bounds, Rgba color, Rgba background)
+  {
+    int wick = x + CandleWidth / 2;
+    int open = bounds.Row(candle.Open, height);
+    int close = bounds.Row(candle.Close, height);
+    int top = Math.Min(open, close), bottom = Math.Max(open, close);
+    for (int row = bounds.Row(candle.High, height); row < top; row++)
+      buffer.SetCell(wick, ScreenY + row, '│', color, background);
+    for (int row = top; row <= bottom; row++)
+      for (int col = 0; col < CandleWidth; col++)
+        buffer.SetCell(x + col, ScreenY + row, top == bottom ? '─' : '█', color, background);
+    for (int row = bottom + 1; row <= bounds.Row(candle.Low, height); row++)
+      buffer.SetCell(wick, ScreenY + row, '│', color, background);
   }
 
   private static string FormatPrice(double value)

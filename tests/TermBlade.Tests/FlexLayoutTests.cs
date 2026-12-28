@@ -73,8 +73,13 @@ public class FlexLayoutTests
   public void GrowthShrinkAndClampsUseFractionalSizesUntilPlacement(int width, int first, int second)
   {
     var root = new FlexNode();
-    var a = new FlexNode { Width = LayoutDimension.Fixed(6), FlexGrow = 1,
-      MinWidth = LayoutDimension.Fixed(4), MaxWidth = LayoutDimension.Fixed(7) };
+    var a = new FlexNode
+    {
+      Width = LayoutDimension.Fixed(6),
+      FlexGrow = 1,
+      MinWidth = LayoutDimension.Fixed(4),
+      MaxWidth = LayoutDimension.Fixed(7)
+    };
     var b = new FlexNode { Width = LayoutDimension.Fixed(6), FlexGrow = 1 };
     root.AddChild(a);
     root.AddChild(b);
@@ -94,8 +99,14 @@ public class FlexLayoutTests
     var root = new FlexNode { JustifyContent = justify, AlignItems = AlignItems.Center };
     var a = new FlexNode { Width = LayoutDimension.Fixed(2), Height = LayoutDimension.Fixed(1) };
     var b = new FlexNode { Width = LayoutDimension.Fixed(2) };
-    var absolute = new FlexNode { Position = "absolute", Right = 1, Bottom = 2,
-      Width = LayoutDimension.Percent(50), Height = LayoutDimension.Fixed(1) };
+    var absolute = new FlexNode
+    {
+      Position = "absolute",
+      Right = 1,
+      Bottom = 2,
+      Width = LayoutDimension.Percent(50),
+      Height = LayoutDimension.Fixed(1)
+    };
     root.AddChild(a);
     root.AddChild(absolute);
     root.AddChild(b);

@@ -47,3 +47,9 @@ dotnet test TermBlade.slnx --no-build
 ```
 
 The generator reads the compiled assemblies and XML comments in the test output. It also synchronizes the demo source blocks in [components.html](components.html) with the gallery. Edit the source comments for member descriptions. Keep manual page edits outside the generated section of [api.html](api.html).
+
+## Chart coordinates and clipping
+
+A line chart spaces samples by index. A time series uses elapsed time between the first and last samples. Both feed the same Braille rasterizer, which reuses its pixel grid across frames. A single finite value draws one dot. Missing or nonfinite values break the line.
+
+Line charts, heat maps and candles use finite bounds from the data or explicit limits. Heat maps leave missing cells blank. A pie ignores nonpositive or nonfinite weights, so a single positive slice fills the circle. Each chart intersects its own drawing area with its parent's clip and restores that clip after painting.
