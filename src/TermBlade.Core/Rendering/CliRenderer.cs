@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using TermBlade.Core.Buffer;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using TermBlade.Core.Ansi;
 using TermBlade.Core.Input;
 using TermBlade.Core.Layout;
@@ -79,6 +80,7 @@ public partial class CliRenderer : IDisposable
   internal readonly record struct ConsoleSize(int Width, int Height);
   [GeneratedRegex(@"\x1b\[8;(?<rows>\d+);(?<cols>\d+)t")]
   private static partial Regex TerminalSizeReportRegex();
+  private const int StdinSequenceTimeoutMilliseconds = 100;
 
   /// <summary>
   /// Gets or sets the terminal width.
@@ -116,6 +118,7 @@ public partial class CliRenderer : IDisposable
   private Thread? _renderThread;
   private readonly AutoResetEvent _renderSignal;
   private readonly object _renderLock = new();
+  private readonly object _stdinDispatchLock = new();
   private DateTime _lastFrame = DateTime.UtcNow;
   private IDisposable? _sigwinchReg;
 
@@ -543,12 +546,17 @@ public partial class CliRenderer : IDisposable
     }
   }
 
+  private bool WaitForFrame()
+  {
+    if (_disposed || !_running) return false;
+    _renderSignal.WaitOne(_intervalMs);
+    return _running && !_disposed;
+  }
+
   private void RenderLoop()
   {
-    while (_running && !_disposed)
+    while (WaitForFrame())
     {
-      _renderSignal.WaitOne(_intervalMs);
-      if (_disposed || !_running) break;
 
       try
       {
@@ -568,55 +576,10 @@ public partial class CliRenderer : IDisposable
   {
     var sb = _output.Clear();
 
-    Rgba? lastFg = null;
-    Rgba? lastBg = null;
-    TextAttributes? lastAttrs = null;
-
-    for (int y = 0; y < TerminalHeight; y++)
-    {
-      for (int x = 0; x < TerminalWidth; x++)
-      {
-        var n = next.GetCell(x, y);
-        if (n == null) continue;
-        var nc = n.Value;
-
-        if (_prevBuffer != null)
-        {
-          var p = _prevBuffer.GetCell(x, y);
-          if (p != null)
-          {
-            var pc = p.Value;
-            if (nc.Codepoint == pc.Codepoint && nc.Grapheme == pc.Grapheme && nc.Fg == pc.Fg &&
-                nc.Bg == pc.Bg && nc.Attributes == pc.Attributes)
-              continue;
-          }
-        }
-
-        AnsiCodes.AppendMoveTo(sb, x + 1, y + 1);
-
-        if (lastAttrs == null || nc.Attributes != lastAttrs.Value)
-        {
-          sb.Append(AnsiCodes.Reset);
-          AnsiCodes.AppendAttributes(sb, nc.Attributes);
-          lastFg = null; lastBg = null;
-          lastAttrs = nc.Attributes;
-        }
-
-        if (lastFg == null || nc.Fg != lastFg.Value)
-        {
-          AnsiCodes.AppendFgColor(sb, nc.Fg);
-          lastFg = nc.Fg;
-        }
-
-        if (lastBg == null || nc.Bg != lastBg.Value)
-        {
-          AnsiCodes.AppendBgColor(sb, nc.Bg);
-          lastBg = nc.Bg;
-        }
-
-        nc.AppendTo(sb);
-      }
-    }
+    var diff = new FrameDiff(sb);
+    for (int y = 0; y < next.Height; y++)
+      for (int x = 0; x < next.Width; x++)
+        diff.Append(x, y, next.GetCell(x, y)!.Value, _prevBuffer?.GetCell(x, y));
 
     if (sb.Length > 0)
     {
@@ -636,6 +599,35 @@ public partial class CliRenderer : IDisposable
     var parser = new StdinParser();
     var stream = SysConsole.OpenStandardInput();
     var buf = new byte[256];
+    var timeoutLock = new object();
+    Timer? sequenceTimeout = null;
+
+    void ScheduleSequenceTimeout()
+    {
+      var version = parser.PendingInputVersion;
+      var hasPendingInput = parser.HasPendingInput;
+      lock (timeoutLock)
+      {
+        sequenceTimeout?.Dispose();
+        sequenceTimeout = hasPendingInput
+            ? new Timer(FlushPendingInput, version, StdinSequenceTimeoutMilliseconds, Timeout.Infinite)
+            : null;
+      }
+    }
+
+    void FlushPendingInput(object? state)
+    {
+      if (!_running || _disposed || state is not long version) return;
+      try
+      {
+        lock (_stdinDispatchLock)
+          DispatchInputEvents(parser.FlushPending(version));
+      }
+      catch
+      {
+        // Input callbacks must not terminate the renderer's timer thread.
+      }
+    }
 
     while (_running && !_disposed)
     {
@@ -644,16 +636,32 @@ public partial class CliRenderer : IDisposable
         int n = stream.Read(buf, 0, buf.Length);
         if (n <= 0) { Thread.Sleep(1); continue; }
 
-        var events = parser.Feed(buf[..n]);
-        foreach (var evt in events)
+        lock (_stdinDispatchLock)
         {
-          if (evt is KeyEvent key)
-            KeyInput.EmitKey(key);
-          else if (evt is MouseEvent mouse)
-            KeyInput.EmitMouse(mouse);
+          var events = parser.Feed(buf.AsSpan(0, n));
+          ScheduleSequenceTimeout();
+          DispatchInputEvents(events);
         }
       }
       catch { Thread.Sleep(10); }
+    }
+
+    lock (timeoutLock)
+    {
+      sequenceTimeout?.Dispose();
+      sequenceTimeout = null;
+    }
+  }
+
+  internal void DispatchInputEvents(IEnumerable<object> events)
+  {
+    foreach (var input in events)
+    {
+      if (_disposed) break;
+      if (input is KeyEvent key)
+        KeyInput.EmitKey(key);
+      else if (input is MouseEvent mouse)
+        KeyInput.EmitMouse(mouse);
     }
   }
 

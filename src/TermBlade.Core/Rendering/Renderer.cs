@@ -149,49 +149,10 @@ namespace TermBlade.Core.Rendering
       var sb = _output.Clear();
       bool? cursorVisibleAfterRender = _terminalCursorVisible;
 
-      Rgba? lastFg = null;
-      Rgba? lastBg = null;
-      TextAttributes? lastAttrs = null; // null forces emit on first dirty cell
-
+      var diff = new FrameDiff(sb);
       for (int y = 0; y < Height; y++)
-      {
         for (int x = 0; x < Width; x++)
-        {
-          var next = _next.GetCell(x, y) ?? Cell.Empty(BackgroundColor);
-          var curr = _current.GetCell(x, y) ?? Cell.Empty(BackgroundColor);
-
-          if (next.Codepoint == curr.Codepoint &&
-              next.Grapheme == curr.Grapheme &&
-              next.Fg == curr.Fg &&
-              next.Bg == curr.Bg &&
-              next.Attributes == curr.Attributes)
-            continue;
-
-          AnsiCodes.AppendMoveTo(sb, x + 1, y + 1);
-
-          if (lastAttrs == null || next.Attributes != lastAttrs.Value)
-          {
-            sb.Append(AnsiCodes.Reset);
-            AnsiCodes.AppendAttributes(sb, next.Attributes);
-            lastFg = null; lastBg = null;
-            lastAttrs = next.Attributes;
-          }
-
-          if (lastFg == null || next.Fg != lastFg.Value)
-          {
-            AnsiCodes.AppendFgColor(sb, next.Fg);
-            lastFg = next.Fg;
-          }
-
-          if (lastBg == null || next.Bg != lastBg.Value)
-          {
-            AnsiCodes.AppendBgColor(sb, next.Bg);
-            lastBg = next.Bg;
-          }
-
-          next.AppendTo(sb);
-        }
-      }
+          diff.Append(x, y, _next.GetCell(x, y)!.Value, _current.GetCell(x, y));
 
       // Position the cursor
       if (_cursor.Visible && Width > 0 && Height > 0)

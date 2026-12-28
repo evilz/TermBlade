@@ -38,7 +38,7 @@
       <h1 class="hero-title">API <span class="accent">Reference</span></h1>
       <p class="hero-description">Public types and declared members from the .NET libraries and command-line tools. Follow a component link to see its Razor demo and parameters.</p>
       <div class="api-stats" aria-label="API inventory summary">
-        <!-- inventory --><span><strong>239</strong> public types</span> <span><strong>1386</strong> declared public members</span> <span><strong>5</strong> assemblies</span>
+        <!-- inventory --><span><strong>239</strong> public types</span> <span><strong>1389</strong> declared public members</span> <span><strong>5</strong> assemblies</span>
       </div>
     </div>
   </header>
@@ -421,6 +421,7 @@
 <tr><td><code>Char</code></td><td>Property</td><td><code>public char? Char { get; init; }</code><p>Single UTF-16 character, or null for special keys and supplementary characters. See Key.</p></td></tr>
 <tr><td><code>Ctrl</code></td><td>Property</td><td><code>public bool Ctrl { get; init; }</code></td></tr>
 <tr><td><code>DefaultPrevented</code></td><td>Property</td><td><code>public bool DefaultPrevented { get; }</code></td></tr>
+<tr><td><code>InputText</code></td><td>Property</td><td><code>public string? InputText { get; }</code><p>Printable input including supplementary Unicode scalars, or null for shortcuts and navigation.</p></td></tr>
 <tr><td><code>Key</code></td><td>Property</td><td><code>public string Key { get; init; }</code></td></tr>
 <tr><td><code>Meta</code></td><td>Property</td><td><code>public bool Meta { get; init; }</code></td></tr>
 <tr><td><code>Name</code></td><td>Property</td><td><code>public string Name { get; init; }</code></td></tr>
@@ -466,7 +467,9 @@
 <pre class="code-block api-signature"><code>TermBlade.Core.Input.StdinParser</code></pre>
 <div class="table-wrapper"><table class="components-table api-members-table"><thead><tr><th>Member</th><th>Kind</th><th>Signature and notes</th></tr></thead><tbody>
 <tr><td><code>StdinParser</code></td><td>Constructor</td><td><code>public StdinParser()</code></td></tr>
-<tr><td><code>Feed</code></td><td>Method</td><td><code>public IEnumerable&lt;object&gt; Feed(ReadOnlySpan&lt;byte&gt; data)</code></td></tr>
+<tr><td><code>Feed</code></td><td>Method</td><td><code>public IEnumerable&lt;object&gt; Feed(ReadOnlySpan&lt;byte&gt; data)</code><p>Feed bytes into the parser while retaining incomplete sequences for the next read.</p></td></tr>
+<tr><td><code>FlushPending</code></td><td>Method</td><td><code>public IEnumerable&lt;object&gt; FlushPending()</code><p>Flush incomplete input after the caller&#39;s escape-sequence timeout expires.</p></td></tr>
+<tr><td><code>HasPendingInput</code></td><td>Property</td><td><code>public bool HasPendingInput { get; }</code><p>Gets whether the parser is retaining an incomplete input sequence.</p></td></tr>
 </tbody></table></div>
 </article>
 </section>

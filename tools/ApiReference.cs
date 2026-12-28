@@ -37,7 +37,7 @@ catalog = Regex.Replace(catalog,
     {
       var file = Path.Combine("samples", "TermBlade.Gallery", "Components", "Demos", match.Groups["file"].Value);
       var source = File.ReadAllText(file).ReplaceLineEndings("\n").TrimEnd();
-      var displayed = WebUtility.HtmlDecode(Regex.Replace(match.Groups["code"].Value, "<[^>]*>", ""));
+      var displayed = WebUtility.HtmlDecode(Regex.Replace(match.Groups["code"].Value, "<[^>]*>", "", RegexOptions.None, TimeSpan.FromSeconds(2)));
       if (displayed == source) return match.Value;
 
       // Escape the entire source before adding markup. Preserve existing highlighting on unchanged demos.
@@ -55,9 +55,9 @@ catalog = Regex.Replace(catalog,
               _ => "attr"
             };
             return $"""<span class="{css}">{token.Value}</span>""";
-          });
+          }, RegexOptions.None, TimeSpan.FromSeconds(2));
       return match.Groups["header"].Value + highlighted + "</code></pre>";
-    }, RegexOptions.Singleline);
+    }, RegexOptions.Singleline, TimeSpan.FromSeconds(5));
 File.WriteAllText(catalogPath, catalog);
 var sidebar = new StringBuilder();
 var body = new StringBuilder();
@@ -83,7 +83,7 @@ foreach (var project in projects)
     foreach (var type in group.OrderBy(t => t.MetadataName, StringComparer.Ordinal))
     {
       types++;
-      string id = Regex.Replace(type.GetDocumentationCommentId()!.ToLowerInvariant(), @"[.:_\x60-]+", "-");
+      string id = Regex.Replace(type.GetDocumentationCommentId()!.ToLowerInvariant(), @"[.:_\x60-]+", "-", RegexOptions.None, TimeSpan.FromSeconds(2));
       string name = Html(type.ToDisplayString(formats));
       string fullName = Html(type.ToDisplayString());
       if (type.BaseType is { SpecialType: SpecialType.None } parent)
@@ -124,7 +124,7 @@ foreach (var project in projects)
 const string path = "docs/api.html";
 var template = File.ReadAllText(path);
 var inventory = $"<span><strong>{types}</strong> public types</span> <span><strong>{members}</strong> declared public members</span> <span><strong>{projects.Length}</strong> assemblies</span>";
-template = Regex.Replace(template, @"<!-- inventory -->[^\n]*", "<!-- inventory -->" + inventory);
+template = Regex.Replace(template, @"<!-- inventory -->[^\n]*", "<!-- inventory -->" + inventory, RegexOptions.None, TimeSpan.FromSeconds(2));
 var content = $"""
       <aside class="docs-sidebar" aria-label="API navigation">
         <div class="feature-card sidebar-card">
@@ -177,8 +177,8 @@ static string Summary(XElement? element)
   if (element == null) return "";
   foreach (var tag in element.Descendants().Where(t => t.Name.LocalName is "see" or "paramref").ToArray())
     tag.ReplaceWith(tag.Attribute("name")?.Value ?? tag.Attribute("cref")?.Value.Split('.').Last() ?? tag.Value);
-  string text = Regex.Replace(element.Value, @"\s+", " ").Trim();
-  if (Regex.IsMatch(text, @"^(Gets (or sets )?the [\w ]+\.$|Represents |Defines .* values\.|Member\.|Public\.)") ||
+  string text = Regex.Replace(element.Value, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(2)).Trim();
+  if (Regex.IsMatch(text, @"^(Gets (or sets )?the [\w ]+\.$|Represents |Defines .* values\.|Member\.|Public\.)", RegexOptions.None, TimeSpan.FromSeconds(2)) ||
       text.Count(c => c == ' ') < 3) return "";
   return Html(text);
 }

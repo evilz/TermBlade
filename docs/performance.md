@@ -35,4 +35,4 @@ The additional scroll scenario puts that tree in a bordered `ScrollBox` with its
 
 ## Font lookup
 
-Run `dotnet run -c Release --file benchmarks/FontLookup.cs` with `DOTNET_TieredCompilation=0` for a comparison without mid-run JIT tier changes. On the same machine the four fonts took 21.9–24.5 ms per lookup batch using dictionaries and 9.6–10.9 ms with frozen dictionaries. Each batch looks up the same string 100,000 times and includes a missing glyph. The renderer freezes these tables once at initialization. The benchmark excludes construction.
+Run `dotnet run -c Release --file benchmarks/FontLookup.cs` with `DOTNET_TieredCompilation=0` for a comparison without mid-run JIT tier changes. On the same machine the 37- and 44-key font tables took 23.0–23.8 ms per lookup batch using dictionaries and 9.0–10.4 ms with frozen dictionaries. Each batch looks up the same string 100,000 times and includes a glyph missing from the tiny font. The renderer freezes these tables once at initialization. The benchmark excludes construction.

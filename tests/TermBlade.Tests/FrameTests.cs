@@ -227,6 +227,30 @@ public class FrameTests
   }
 
   [Fact]
+  public void BothRenderersAgreeOnStyledGraphemeChanges()
+  {
+    using var cli = new CliRenderer(new() { Testing = true, TestingWidth = 3, TestingHeight = 1 });
+    using var output = new StringWriter();
+    using var standalone = new StringWriter();
+    using var renderer = new Renderer(3, 1, standalone);
+    var attrs = TextAttributes.Bold;
+    var fg = Rgba.FromIndex(3);
+    var bg = Rgba.DefaultBackground();
+    cli.Root.Add(new Probe(frame => frame.DrawText(0, 0, "e\u0301XY", fg, bg, attrs)));
+    renderer.Render();
+    foreach (var style in new[] { TextAttributes.Bold, TextAttributes.None, TextAttributes.None })
+    {
+      attrs = style;
+      standalone.GetStringBuilder().Clear();
+      output.GetStringBuilder().Clear();
+      renderer.GetFrameBuffer().DrawText("e\u0301XY", 0, 0, fg, bg, attrs);
+      renderer.Render();
+      cli.RenderFrame(output);
+      Assert.Equal(standalone.ToString(), output.ToString());
+    }
+  }
+
+  [Fact]
   public void CliBuffersAlternateWithoutLeakingTextOrClip()
   {
     var config = new CliRendererConfig { Testing = true, TestingWidth = 2, TestingHeight = 1, TargetFps = 1 };
