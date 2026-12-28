@@ -9,11 +9,15 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class BreakdownChart : RenderableComponentBase<BreakdownChartRenderable>
 {
+  /// <summary>Values used to size the chart segments.</summary>
   [Parameter] public List<double> Data { get; set; } = [];
+  /// <summary>Labels paired with data values in order.</summary>
   [Parameter] public List<string> Labels { get; set; } = [];
 
+  /// <inheritdoc />
   protected override BreakdownChartRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(BreakdownChartRenderable renderable)
   {
     renderable.Data = Data;

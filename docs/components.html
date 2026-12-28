@@ -240,7 +240,7 @@
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -280,28 +280,27 @@
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(SegmentedTextDemo.razor)</small></h3>
-            <pre class="code-block"><code>&lt;SegmentedText Width=&quot;64&quot; Height=&quot;5&quot; BackgroundColor=&quot;#111827&quot; Segments=&quot;@Segments&quot; /&gt;
+            <pre class="code-block"><code><span class="tag">&lt;SegmentedText</span> <span class="attr">Width</span>=<span class="str">&quot;64&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#111827&quot;</span> <span class="attr">Segments</span>=<span class="kw">&quot;@Segments&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly IReadOnlyList&lt;SegmentedTextSegment&gt; Segments =
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;SegmentedTextSegment</span><span class="punct">&gt;</span> Segments =
     [
-        new(&quot;BUILD &quot;, &quot;#111827&quot;, &quot;#a6e3a1&quot;, TextAttributes.Bold),
-        new(&quot;TermBlade.Core &quot;, &quot;#cdd6f4&quot;),
-        new(&quot;passed&quot;, &quot;#a6e3a1&quot;, Attributes: TextAttributes.Bold),
-        new(&quot;  &quot;),
-        new(&quot;502 tests&quot;, &quot;#89b4fa&quot;),
-        new(&quot;\n&quot;),
-        new(&quot;WARN &quot;, &quot;#111827&quot;, &quot;#f9e2af&quot;, TextAttributes.Bold),
-        new(&quot;preview height increased&quot;, &quot;#f9e2af&quot;),
-        new(&quot;\n&quot;),
-        new(&quot;PATH &quot;, &quot;#111827&quot;, &quot;#89b4fa&quot;, TextAttributes.Bold),
-        new(&quot;docs/components.html&quot;, &quot;#cdd6f4&quot;, Attributes: TextAttributes.Underline),
-        new(&quot;\n&quot;),
-        new(&quot;ERROR &quot;, &quot;#111827&quot;, &quot;#f38ba8&quot;, TextAttributes.Bold),
-        new(&quot;none&quot;, &quot;#a6e3a1&quot;, Attributes: TextAttributes.Bold)
+        new(<span class="str">&quot;BUILD &quot;</span>, <span class="str">&quot;#111827&quot;</span>, <span class="str">&quot;#a6e3a1&quot;</span>, TextAttributes.Bold),
+        new(<span class="str">&quot;TermBlade.Core &quot;</span>, <span class="str">&quot;#cdd6f4&quot;</span>),
+        new(<span class="str">&quot;passed&quot;</span>, <span class="str">&quot;#a6e3a1&quot;</span>, Attributes: TextAttributes.Bold),
+        new(<span class="str">&quot;  &quot;</span>),
+        new(<span class="str">&quot;502 tests&quot;</span>, <span class="str">&quot;#89b4fa&quot;</span>),
+        new(<span class="str">&quot;\n&quot;</span>),
+        new(<span class="str">&quot;WARN &quot;</span>, <span class="str">&quot;#111827&quot;</span>, <span class="str">&quot;#f9e2af&quot;</span>, TextAttributes.Bold),
+        new(<span class="str">&quot;preview height increased&quot;</span>, <span class="str">&quot;#f9e2af&quot;</span>),
+        new(<span class="str">&quot;\n&quot;</span>),
+        new(<span class="str">&quot;PATH &quot;</span>, <span class="str">&quot;#111827&quot;</span>, <span class="str">&quot;#89b4fa&quot;</span>, TextAttributes.Bold),
+        new(<span class="str">&quot;docs/components.html&quot;</span>, <span class="str">&quot;#cdd6f4&quot;</span>, Attributes: TextAttributes.Underline),
+        new(<span class="str">&quot;\n&quot;</span>),
+        new(<span class="str">&quot;ERROR &quot;</span>, <span class="str">&quot;#111827&quot;</span>, <span class="str">&quot;#f38ba8&quot;</span>, TextAttributes.Bold),
+        new(<span class="str">&quot;none&quot;</span>, <span class="str">&quot;#a6e3a1&quot;</span>, Attributes: TextAttributes.Bold)
     ];
-}
-</code></pre>
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -335,7 +334,7 @@
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -375,15 +374,14 @@
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(CodeDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Code</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span> <span class="attr">Language</span>=<span class="str">"csharp"</span>
-      <span class="attr">ShowLineNumbers</span>=<span class="str">"true"</span> <span class="attr">Content</span>=<span class="kw">"@CodeContent"</span> <span class="punct">/&gt;</span>
+            <pre class="code-block"><code><span class="tag">&lt;Code</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Language</span>=<span class="str">&quot;csharp&quot;</span> <span class="attr">ShowLineNumbers</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Content</span>=<span class="kw">&quot;@CodeContent&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private const string</span> CodeContent = <span class="str">@"var host = Host.CreateDefaultBuilder(args)
-    .UseTermBladeRazor&lt;MyApp&gt;()
+    private const string CodeContent = @&quot;var host = Host.CreateDefaultBuilder(args)
+    .UseTermBladeRazor<span class="tag">&lt;MyApp</span><span class="punct">&gt;</span>()
     .Build();
 
-await host.RunAsync();"</span>;
+await host.RunAsync();&quot;;
 }</code></pre>
           </div>
           <div class="component-block">
@@ -419,7 +417,7 @@ await host.RunAsync();"</span>;
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -460,19 +458,19 @@ await host.RunAsync();"</span>;
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(MarkdownDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Markdown</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span> <span class="attr">Content</span>=<span class="kw">"@MarkdownContent"</span> <span class="punct">/&gt;</span>
+            <pre class="code-block"><code><span class="tag">&lt;Markdown</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Content</span>=<span class="kw">&quot;@MarkdownContent&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private const string</span> MarkdownContent = <span class="str">@"# Markdown Demo
+    private const string MarkdownContent = @&quot;# Markdown Demo
 
-- **Bold**, *italic*, \`inline code\`
-- Unicode: ✅ 🚀 ✨
+- **Bold**, *italic*, `inline code`
+- Unicode: ✅ &#128640; ✨
 
-&gt; A blockquote example
+<span class="punct">&gt;</span> A blockquote example
 
-\`\`\`csharp
-Console.WriteLine(""Hello"");
-\`\`\`"</span>;
+```csharp
+Console.WriteLine(<span class="str">&quot;&quot;</span>Hello<span class="str">&quot;&quot;</span>);
+```&quot;;
 }</code></pre>
           </div>
           <div class="component-block">
@@ -506,7 +504,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -547,20 +545,18 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(DiffDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Diff</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-      <span class="attr">OldText</span>=<span class="kw">"@OldText"</span> <span class="attr">NewText</span>=<span class="kw">"@NewText"</span>
-      <span class="attr">ShowLineNumbers</span>=<span class="str">"true"</span> <span class="punct">/&gt;</span>
+            <pre class="code-block"><code><span class="tag">&lt;Diff</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">OldText</span>=<span class="kw">&quot;@OldText&quot;</span> <span class="attr">NewText</span>=<span class="kw">&quot;@NewText&quot;</span> <span class="attr">ShowLineNumbers</span>=<span class="str">&quot;true&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private const string</span> OldText = <span class="str">@"public string Greet(string name)
+    private const string OldText = @&quot;public string Greet(string name)
 {
-    return $""Hello {name}"";
-}"</span>;
-    <span class="kw">private const string</span> NewText = <span class="str">@"public string Greet(string name)
+    return $<span class="str">&quot;&quot;</span>Hello {name}<span class="str">&quot;&quot;</span>;
+}&quot;;
+    private const string NewText = @&quot;public string Greet(string name)
 {
-    var message = $""Hello {name}!"";
+    var message = $<span class="str">&quot;&quot;</span>Hello {name}!<span class="str">&quot;&quot;</span>;
     return message;
-}"</span>;
+}&quot;;
 }</code></pre>
           </div>
           <div class="component-block">
@@ -596,7 +592,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -638,10 +634,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(AsciiFontDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;AsciiFont</span> <span class="attr">Width</span>=<span class="str">"60"</span> <span class="attr">Height</span>=<span class="str">"4"</span>
-           <span class="attr">Text</span>=<span class="str">"Gallery"</span>
-           <span class="attr">Font</span>=<span class="str">"block"</span>
-           <span class="attr">Color</span>=<span class="str">"#c56aff"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;AsciiFont</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span> <span class="attr">Text</span>=<span class="str">&quot;Gallery&quot;</span> <span class="attr">Font</span>=<span class="str">&quot;block&quot;</span> <span class="attr">Color</span>=<span class="str">&quot;#c56aff&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -679,7 +672,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -719,11 +712,21 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(LineNumbersDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;LineNumbers</span> <span class="attr">Width</span>=<span class="str">"6"</span> <span class="attr">Height</span>=<span class="str">"10"</span>
-             <span class="attr">LineCount</span>=<span class="str">"10"</span>
-             <span class="attr">StartLine</span>=<span class="str">"42"</span>
-             <span class="attr">Fg</span>=<span class="str">"#8b949e"</span>
-             <span class="attr">Bg</span>=<span class="str">"#161b22"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;LineNumbers</span> <span class="attr">Width</span>=<span class="str">&quot;6&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;10&quot;</span> <span class="attr">LineCount</span>=<span class="str">&quot;10&quot;</span> <span class="attr">StartLine</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#8b949e&quot;</span> <span class="attr">Bg</span>=<span class="str">&quot;#161b22&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;10&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Code</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;10&quot;</span> <span class="attr">Language</span>=<span class="str">&quot;csharp&quot;</span> <span class="attr">ShowLineNumbers</span>=<span class="str">&quot;false&quot;</span> <span class="attr">Content</span>=<span class="kw">&quot;@Source&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private const string Source = @&quot;public void Render()
+{
+    buffer.Clear(background);
+    root.Render(buffer, delta);
+    renderer.Flush(buffer);
+}&quot;;
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -759,7 +762,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -800,13 +803,22 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(FrameBufferDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="razor">@using</span> TermBlade.Core.Ansi
-<span class="razor">@using</span> TermBlade.Core.Renderables
+            <pre class="code-block"><code>@using TermBlade.Core.Ansi
+@using TermBlade.Core.Renderables
 
-<span class="tag">&lt;FrameBuffer</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-             <span class="attr">PixelWidth</span>=<span class="str">"120"</span>
-             <span class="attr">PixelHeight</span>=<span class="str">"48"</span>
-             <span class="attr">Draw</span>=<span class="kw">"@DrawPreview"</span> <span class="punct">/&gt;</span></code></pre>
+<span class="tag">&lt;FrameBuffer</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">PixelWidth</span>=<span class="str">&quot;120&quot;</span> <span class="attr">PixelHeight</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Draw</span>=<span class="kw">&quot;@DrawPreview&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static void DrawPreview(FrameBufferRenderable frame)
+    {
+        frame.Clear(Rgba.FromCss(<span class="str">&quot;#0d1117&quot;</span>));
+        frame.FillRect(8, 8, 36, 18, Rgba.FromCss(<span class="str">&quot;#1f6feb&quot;</span>));
+        frame.FillRect(50, 10, 32, 24, Rgba.FromCss(<span class="str">&quot;#3fb950&quot;</span>));
+        frame.DrawCircle(88, 24, 15, Rgba.FromCss(<span class="str">&quot;#f0883e&quot;</span>));
+        frame.DrawLine(4, 42, 116, 4, Rgba.FromCss(<span class="str">&quot;#c9d1d9&quot;</span>));
+        frame.DrawLine(4, 4, 116, 42, Rgba.FromCss(<span class="str">&quot;#bc8cff&quot;</span>));
+    }
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -841,7 +853,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -883,11 +895,36 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(TableDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Table</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-       <span class="attr">Headers</span>=<span class="kw">"@Headers"</span>
-       <span class="attr">Rows</span>=<span class="kw">"@Rows"</span>
-       <span class="attr">VisibleRowCount</span>=<span class="str">"6"</span>
-       <span class="attr">ShowRowSeparators</span>=<span class="str">"true"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Table</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span>
+       <span class="attr">Headers</span>=<span class="kw">&quot;@Headers&quot;</span>
+       <span class="attr">Rows</span>=<span class="kw">&quot;@Rows&quot;</span>
+       <span class="attr">VisibleRowCount</span>=<span class="str">&quot;6&quot;</span>
+       <span class="attr">MaxColumnWidth</span>=<span class="str">&quot;18&quot;</span>
+       <span class="attr">MaxVisibleWidth</span>=<span class="str">&quot;58&quot;</span>
+       <span class="attr">Title</span>=<span class="str">&quot; Release Matrix &quot;</span>
+       <span class="attr">Caption</span>=<span class="str">&quot; arrows scroll rows/columns &quot;</span>
+       <span class="attr">BorderStyle</span>=<span class="str">&quot;rounded&quot;</span>
+       <span class="attr">ShowRowSeparators</span>=<span class="str">&quot;true&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Headers =
+    [
+        <span class="str">&quot;Package&quot;</span>,
+        <span class="str">&quot;Status&quot;</span>,
+        <span class="str">&quot;Coverage&quot;</span>,
+        <span class="str">&quot;Owner&quot;</span>
+    ];
+
+    private static readonly IReadOnlyList<span class="tag">&lt;IReadOnlyList</span><span class="tag">&lt;string</span><span class="punct">&gt;</span><span class="punct">&gt;</span> Rows =
+    [
+        [<span class="str">&quot;TermBlade.Core&quot;</span>, <span class="str">&quot;Stable&quot;</span>, <span class="str">&quot;94%&quot;</span>, <span class="str">&quot;Rendering&quot;</span>],
+        [<span class="str">&quot;TermBlade.Razor&quot;</span>, <span class="str">&quot;Preview&quot;</span>, <span class="str">&quot;88%&quot;</span>, <span class="str">&quot;Components&quot;</span>],
+        [<span class="str">&quot;TermBlade.Gallery&quot;</span>, <span class="str">&quot;Demo&quot;</span>, <span class="str">&quot;82%&quot;</span>, <span class="str">&quot;Docs&quot;</span>],
+        [<span class="str">&quot;CsvViewer&quot;</span>, <span class="str">&quot;Beta&quot;</span>, <span class="str">&quot;79%&quot;</span>, <span class="str">&quot;Tools&quot;</span>],
+        [<span class="str">&quot;Chess&quot;</span>, <span class="str">&quot;Sample&quot;</span>, <span class="str">&quot;71%&quot;</span>, <span class="str">&quot;Games&quot;</span>],
+        [<span class="str">&quot;FileManager&quot;</span>, <span class="str">&quot;Alpha&quot;</span>, <span class="str">&quot;65%&quot;</span>, <span class="str">&quot;Shell&quot;</span>]
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -950,11 +987,37 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(CalendarDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Calendar</span> <span class="attr">Width</span>=<span class="str">"24"</span> <span class="attr">Height</span>=<span class="str">"10"</span>
-          <span class="attr">DisplayMonth</span>=<span class="kw">"@new DateOnly(2026, 6, 1)"</span>
-          <span class="attr">HighlightedDate</span>=<span class="kw">"@new DateOnly(2026, 6, 10)"</span>
-          <span class="attr">HighlightColor</span>=<span class="str">"#1f6feb"</span>
-          <span class="attr">DayNameColor</span>=<span class="str">"#58a6ff"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span> <span class="attr">PaddingLeft</span>=<span class="str">&quot;2&quot;</span> <span class="attr">PaddingTop</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Current month&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Today is highlighted in red&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#8b949e&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Calendar</span> <span class="attr">DisplayMonth</span>=<span class="kw">&quot;@_today&quot;</span>
+                  <span class="attr">HighlightedDate</span>=<span class="kw">&quot;@_today&quot;</span>
+                  <span class="attr">DayNameColor</span>=<span class="str">&quot;#00c000&quot;</span>
+                  <span class="attr">HighlightColor</span>=<span class="str">&quot;#cc0000&quot;</span>
+                  <span class="attr">ShowOtherMonthDays</span>=<span class="str">&quot;false&quot;</span>
+                  <span class="attr">MarginTop</span>=<span class="str">&quot;1&quot;</span>
+                  <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;8&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span> <span class="attr">PaddingLeft</span>=<span class="str">&quot;2&quot;</span> <span class="attr">PaddingTop</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Custom month with other-month days&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Alternating rows + highlighted date&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#8b949e&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Calendar</span> <span class="attr">DisplayMonth</span>=<span class="kw">&quot;@_june2007&quot;</span>
+                  <span class="attr">HighlightedDate</span>=<span class="kw">&quot;@_june29&quot;</span>
+                  <span class="attr">DayNameColor</span>=<span class="str">&quot;#00c000&quot;</span>
+                  <span class="attr">HighlightColor</span>=<span class="str">&quot;#5588ff&quot;</span>
+                  <span class="attr">ShowOtherMonthDays</span>=<span class="str">&quot;true&quot;</span>
+                  <span class="attr">AlternateRowBackgroundColor</span>=<span class="str">&quot;#1a2230&quot;</span>
+                  <span class="attr">MarginTop</span>=<span class="str">&quot;1&quot;</span>
+                  <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;8&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private static readonly DateOnly _june2007 = new DateOnly(2007, 6, 1);
+    private static readonly DateOnly _june29 = new DateOnly(2007, 6, 29);
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1011,12 +1074,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(InputDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Input</span> <span class="attr">Value</span>=<span class="str">""</span>
-       <span class="attr">Placeholder</span>=<span class="str">"Type something here..."</span>
-       <span class="attr">PlaceholderColor</span>=<span class="str">"#666666"</span>
-       <span class="attr">CursorColor</span>=<span class="str">"#ffff00"</span>
-       <span class="attr">Fg</span>=<span class="str">"#ffffff"</span> <span class="attr">Bg</span>=<span class="str">"#111827"</span>
-       <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Input</span> <span class="attr">Value</span>=<span class="str">&quot;&quot;</span> <span class="attr">Placeholder</span>=<span class="str">&quot;Type something here...&quot;</span> <span class="attr">PlaceholderColor</span>=<span class="str">&quot;#666666&quot;</span> <span class="attr">CursorColor</span>=<span class="str">&quot;#ffff00&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#ffffff&quot;</span> <span class="attr">Bg</span>=<span class="str">&quot;#111827&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1026,15 +1084,15 @@ Console.WriteLine(""Hello"");
                 <tbody>
                   <tr><td><code>Value</code></td><td><code>string?</code></td><td><code>null</code></td><td>Current text value of the input.</td></tr>
                   <tr><td><code>ValueChanged</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback when value changes (two-way binding).</td></tr>
-                  <tr><td><code>OnInput</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback on each keystroke.</td></tr>
-                  <tr><td><code>OnChange</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback when input loses focus with changed value.</td></tr>
+                  <tr><td><code>OnInput</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Receives the text after an editing action.</td></tr>
+                  <tr><td><code>OnChange</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Receives the current text on blur or Enter.</td></tr>
                   <tr><td><code>OnEnter</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback when Enter key is pressed.</td></tr>
                   <tr><td><code>Placeholder</code></td><td><code>string?</code></td><td><code>null</code></td><td>Placeholder text shown when empty.</td></tr>
                   <tr><td><code>PlaceholderColor</code></td><td><code>string?</code></td><td><code>null</code></td><td>Color of placeholder text.</td></tr>
                   <tr><td><code>CursorColor</code></td><td><code>string?</code></td><td><code>null</code></td><td>Color of the text cursor.</td></tr>
                   <tr><td><code>Fg</code></td><td><code>string?</code></td><td><code>null</code></td><td>Text foreground color.</td></tr>
                   <tr><td><code>Bg</code></td><td><code>string?</code></td><td><code>null</code></td><td>Text background color.</td></tr>
-                  <tr><td><code>MaxLength</code></td><td><code>int?</code></td><td><code>null</code></td><td>Maximum number of characters allowed.</td></tr>
+                  <tr><td><code>MaxLength</code></td><td><code>int?</code></td><td><code>null</code></td><td>Maximum UTF-16 length. Truncation preserves grapheme boundaries.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1059,7 +1117,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1104,11 +1162,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(TextareaDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Textarea</span> <span class="attr">Value</span>=<span class="str">"Hello, TermBlade!"</span>
-          <span class="attr">Placeholder</span>=<span class="str">"Type here..."</span>
-          <span class="attr">Fg</span>=<span class="str">"#e5e7eb"</span> <span class="attr">Bg</span>=<span class="str">"#111827"</span>
-          <span class="attr">CursorColor</span>=<span class="str">"#f59e0b"</span>
-          <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"5"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Textarea</span> <span class="attr">Value</span>=<span class="str">&quot;Hello, TermBlade!&quot;</span> <span class="attr">Placeholder</span>=<span class="str">&quot;Type here...&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#e5e7eb&quot;</span> <span class="attr">Bg</span>=<span class="str">&quot;#111827&quot;</span> <span class="attr">CursorColor</span>=<span class="str">&quot;#f59e0b&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1118,9 +1172,9 @@ Console.WriteLine(""Hello"");
                 <tbody>
                   <tr><td><code>Value</code></td><td><code>string</code></td><td><code>""</code></td><td>Current text content.</td></tr>
                   <tr><td><code>ValueChanged</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback when value changes (two-way binding).</td></tr>
-                  <tr><td><code>OnInput</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Callback on each keystroke.</td></tr>
+                  <tr><td><code>OnInput</code></td><td><code>EventCallback&lt;string&gt;</code></td><td><code>-</code></td><td>Receives the text after an editing action.</td></tr>
                   <tr><td><code>Placeholder</code></td><td><code>string?</code></td><td><code>null</code></td><td>Placeholder text when empty.</td></tr>
-                  <tr><td><code>WrapMode</code></td><td><code>string</code></td><td><code>"word"</code></td><td>Text wrapping mode: word or none.</td></tr>
+                  <tr><td><code>WrapMode</code></td><td><code>string</code></td><td><code>"word"</code></td><td>Use word to wrap at spaces and split long tokens. Use none to scroll the focused line horizontally.</td></tr>
                   <tr><td><code>Fg</code></td><td><code>string?</code></td><td><code>null</code></td><td>Text foreground color.</td></tr>
                   <tr><td><code>Bg</code></td><td><code>string?</code></td><td><code>null</code></td><td>Text background color.</td></tr>
                   <tr><td><code>ShowCursor</code></td><td><code>bool</code></td><td><code>true</code></td><td>Whether to display the text cursor.</td></tr>
@@ -1149,7 +1203,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1187,9 +1241,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(SliderDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Slider</span> <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"1"</span>
-        <span class="attr">Value</span>=<span class="str">"50"</span>
-        <span class="attr">ThumbColor</span>=<span class="str">"#facc15"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Slider</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Value</span>=<span class="str">&quot;50&quot;</span> <span class="attr">ThumbColor</span>=<span class="str">&quot;#facc15&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1231,7 +1283,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1271,28 +1323,24 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(SelectDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="razor">@using</span> TermBlade.Core.Renderables
+            <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-<span class="tag">&lt;Select</span> <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"6"</span>
-        <span class="attr">Options</span>=<span class="kw">"@Options"</span>
-        <span class="attr">SelectedIndex</span>=<span class="kw">"@SelectedIndex"</span>
-        <span class="attr">SelectedIndexChanged</span>=<span class="kw">"@OnChanged"</span>
-        <span class="attr">AutoFocus</span>=<span class="str">"false"</span> <span class="punct">/&gt;</span>
+<span class="tag">&lt;Select</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">SelectedIndex</span>=<span class="kw">&quot;@SelectedIndex&quot;</span> <span class="attr">SelectedIndexChanged</span>=<span class="kw">&quot;@OnChanged&quot;</span> <span class="attr">AutoFocus</span>=<span class="str">&quot;false&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private</span> List&lt;SelectOption&gt; Options { <span class="kw">get</span>; } =
+    private List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options { get; } =
     [
-        <span class="kw">new</span>() { Name = <span class="str">"Option A"</span>, Description = <span class="str">"First option"</span>, Value = <span class="str">"a"</span> },
-        <span class="kw">new</span>() { Name = <span class="str">"Option B"</span>, Description = <span class="str">"Second option"</span>, Value = <span class="str">"b"</span> },
-        <span class="kw">new</span>() { Name = <span class="str">"Option C"</span>, Description = <span class="str">"Third option"</span>, Value = <span class="str">"c"</span> },
+        new() { Name = <span class="str">&quot;Option A&quot;</span>, Description = <span class="str">&quot;First option&quot;</span>, Value = <span class="str">&quot;a&quot;</span> },
+        new() { Name = <span class="str">&quot;Option B&quot;</span>, Description = <span class="str">&quot;Second option&quot;</span>, Value = <span class="str">&quot;b&quot;</span> },
+        new() { Name = <span class="str">&quot;Option C&quot;</span>, Description = <span class="str">&quot;Third option&quot;</span>, Value = <span class="str">&quot;c&quot;</span> },
     ];
 
-    <span class="kw">private int</span> SelectedIndex { <span class="kw">get</span>; <span class="kw">set</span>; }
+    private int SelectedIndex { get; set; }
 
-    <span class="kw">private</span> Task OnChanged(<span class="kw">int</span> index)
+    private Task OnChanged(int index)
     {
         SelectedIndex = index;
-        <span class="kw">return</span> Task.CompletedTask;
+        return Task.CompletedTask;
     }
 }</code></pre>
           </div>
@@ -1335,7 +1383,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1374,10 +1422,30 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(BarChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;BarChart</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"8"</span>
-          <span class="attr">Data</span>=<span class="kw">"@SparkData"</span>
-          <span class="attr">Sparkline</span>=<span class="str">"true"</span>
-          <span class="attr">BarColor</span>=<span class="str">"#58a6ff"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Vertical Sparkline&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;BarChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;8&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@SparkData&quot;</span> <span class="attr">Sparkline</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BarColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">MarginTop</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Horizontal Sparkline&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;BarChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@SparkData&quot;</span> <span class="attr">Sparkline</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Orientation</span>=<span class="str">&quot;horizontal&quot;</span> <span class="attr">BarColor</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Vertical Bar Chart&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#3fb950&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;BarChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@BarData&quot;</span> <span class="attr">Labels</span>=<span class="kw">&quot;@BarLabels&quot;</span> <span class="attr">BarColor</span>=<span class="str">&quot;#3fb950&quot;</span> <span class="attr">BarWidth</span>=<span class="str">&quot;3&quot;</span> <span class="attr">BarGap</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span> SparkData = [3, 7, 5, 12, 8, 15, 10, 18, 6, 14, 20, 9, 16, 11, 22];
+    private static readonly IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span> BarData = [45, 72, 38, 91, 56, 83, 25, 67];
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> BarLabels = [<span class="str">&quot;Mon&quot;</span>, <span class="str">&quot;Tue&quot;</span>, <span class="str">&quot;Wed&quot;</span>, <span class="str">&quot;Thu&quot;</span>, <span class="str">&quot;Fri&quot;</span>, <span class="str">&quot;Sat&quot;</span>, <span class="str">&quot;Sun&quot;</span>, <span class="str">&quot;Avg&quot;</span>];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1424,10 +1492,16 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(LineChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;LineChart</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-           <span class="attr">Data</span>=<span class="kw">"@ChartData"</span>
-           <span class="attr">Title</span>=<span class="str">"Basic Line Chart"</span>
-           <span class="attr">FillColor</span>=<span class="str">"#1f6feb"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;LineChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@ChartData&quot;</span> <span class="attr">Title</span>=<span class="str">&quot;Basic Line Chart&quot;</span>
+           <span class="attr">LineColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">FillColor</span>=<span class="str">&quot;#1f6feb&quot;</span> <span class="attr">LabelColor</span>=<span class="str">&quot;#8b949e&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span> ChartData = [
+        10, 12, 11, 9.5, 10.5, 12.5, 11, 14, 13, 15, 14.5,
+        17, 16, 18, 17.5, 15, 16.5, 18, 17, 21, 20, 22,
+        21.5, 19, 20, 18, 19.5, 21, 22, 24, 23, 25
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1472,10 +1546,31 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(TimeSeriesLineChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;TimeSeriesLineChart</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-                     <span class="attr">Data</span>=<span class="kw">"@TimeData"</span>
-                     <span class="attr">Title</span>=<span class="str">"Server Response Time"</span>
-                     <span class="attr">TimeFormat</span>=<span class="str">"HH:mm"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code>@using TermBlade.Core.Renderables
+
+<span class="tag">&lt;TimeSeriesLineChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@TimeData&quot;</span> <span class="attr">Title</span>=<span class="str">&quot;Server Response Time&quot;</span>
+                     <span class="attr">LineColor</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="attr">FillColor</span>=<span class="str">&quot;#9e6a03&quot;</span> <span class="attr">TimeFormat</span>=<span class="str">&quot;HH:mm&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;TimeSeriesPoint</span><span class="punct">&gt;</span> TimeData = GenerateData();
+
+    private static IReadOnlyList<span class="tag">&lt;TimeSeriesPoint</span><span class="punct">&gt;</span> GenerateData()
+    {
+        var points = new List<span class="tag">&lt;TimeSeriesPoint</span><span class="punct">&gt;</span>();
+        var start = new DateTimeOffset(2025, 1, 15, 9, 0, 0, TimeSpan.Zero);
+        var random = new Random(42);
+        double value = 45;
+
+        for (int i = 0; i &lt; 60; i++)
+        {
+            value += random.NextDouble() * 10 - 4.5;
+            value = Math.Clamp(value, 20, 120);
+            points.Add(new TimeSeriesPoint(start.AddMinutes(i * 5), value));
+        }
+
+        return points;
+    }
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1521,11 +1616,25 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(HeatMapDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;HeatMap</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-         <span class="attr">Data</span>=<span class="kw">"@HeatData"</span>
-         <span class="attr">LowColor</span>=<span class="str">"#0d1117"</span>
-         <span class="attr">MidColor</span>=<span class="str">"#1f6feb"</span>
-         <span class="attr">HighColor</span>=<span class="str">"#f0883e"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;HeatMap</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@HeatData&quot;</span>
+         <span class="attr">RowLabels</span>=<span class="kw">&quot;@Rows&quot;</span> <span class="attr">ColumnLabels</span>=<span class="kw">&quot;@Cols&quot;</span>
+         <span class="attr">LowColor</span>=<span class="str">&quot;#0d1117&quot;</span> <span class="attr">MidColor</span>=<span class="str">&quot;#1f6feb&quot;</span> <span class="attr">HighColor</span>=<span class="str">&quot;#f0883e&quot;</span>
+         <span class="attr">CellWidth</span>=<span class="str">&quot;5&quot;</span> <span class="attr">CellHeight</span>=<span class="str">&quot;1&quot;</span> <span class="attr">ShowValues</span>=<span class="str">&quot;true&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Rows = [<span class="str">&quot;Mon&quot;</span>, <span class="str">&quot;Tue&quot;</span>, <span class="str">&quot;Wed&quot;</span>, <span class="str">&quot;Thu&quot;</span>, <span class="str">&quot;Fri&quot;</span>, <span class="str">&quot;Sat&quot;</span>, <span class="str">&quot;Sun&quot;</span>];
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Cols = [<span class="str">&quot;00h&quot;</span>, <span class="str">&quot;04h&quot;</span>, <span class="str">&quot;08h&quot;</span>, <span class="str">&quot;12h&quot;</span>, <span class="str">&quot;16h&quot;</span>, <span class="str">&quot;20h&quot;</span>];
+
+    private static readonly IReadOnlyList<span class="tag">&lt;IReadOnlyList</span><span class="tag">&lt;double</span><span class="punct">&gt;</span><span class="punct">&gt;</span> HeatData = [
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[2, 1, 5, 8, 7, 3],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[1, 2, 6, 9, 8, 4],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[3, 1, 7, 10, 9, 5],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[2, 2, 6, 8, 7, 3],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[1, 1, 5, 7, 6, 2],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[4, 3, 3, 5, 4, 6],
+        (IReadOnlyList<span class="tag">&lt;double</span><span class="punct">&gt;</span>)[5, 4, 2, 4, 3, 7],
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1571,10 +1680,28 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(CandlestickChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;CandlestickChart</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-                  <span class="attr">Data</span>=<span class="kw">"@CandleData"</span>
-                  <span class="attr">CandleWidth</span>=<span class="str">"3"</span>
-                  <span class="attr">CandleGap</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code>@using TermBlade.Core.Renderables
+
+<span class="tag">&lt;CandlestickChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@CandleData&quot;</span>
+                  <span class="attr">BullColor</span>=<span class="str">&quot;#3fb950&quot;</span> <span class="attr">BearColor</span>=<span class="str">&quot;#f85149&quot;</span>
+                  <span class="attr">CandleWidth</span>=<span class="str">&quot;3&quot;</span> <span class="attr">CandleGap</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;CandlestickPoint</span><span class="punct">&gt;</span> CandleData = [
+        new(100, 105, 98,  103, <span class="str">&quot;Jan&quot;</span>),
+        new(103, 108, 101, 96,  <span class="str">&quot;Feb&quot;</span>),
+        new(96,  102, 94,  99,  <span class="str">&quot;Mar&quot;</span>),
+        new(99,  110, 97,  108, <span class="str">&quot;Apr&quot;</span>),
+        new(108, 115, 106, 104, <span class="str">&quot;May&quot;</span>),
+        new(104, 109, 100, 107, <span class="str">&quot;Jun&quot;</span>),
+        new(107, 118, 105, 116, <span class="str">&quot;Jul&quot;</span>),
+        new(116, 120, 112, 110, <span class="str">&quot;Aug&quot;</span>),
+        new(110, 114, 106, 113, <span class="str">&quot;Sep&quot;</span>),
+        new(113, 122, 111, 120, <span class="str">&quot;Oct&quot;</span>),
+        new(120, 125, 117, 115, <span class="str">&quot;Nov&quot;</span>),
+        new(115, 119, 108, 118, <span class="str">&quot;Dec&quot;</span>),
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1619,9 +1746,31 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(PieChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;PieChart</span> <span class="attr">Width</span>=<span class="str">"50%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-          <span class="attr">Data</span>=<span class="kw">"@PieData"</span>
-          <span class="attr">AnimationDuration</span>=<span class="str">"1.5"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Pie Chart&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;PieChart</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@PieData&quot;</span> <span class="attr">AnimationDuration</span>=<span class="str">&quot;1.5&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Box</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+                <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;No Animation&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+            <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;PieChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@PieData&quot;</span> <span class="attr">AnimationDuration</span>=<span class="str">&quot;0&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;PieSlice</span><span class="punct">&gt;</span> PieData =
+    [
+        new PieSlice(35, <span class="str">&quot;C#&quot;</span>, <span class="str">&quot;#58a6ff&quot;</span>),
+        new PieSlice(25, <span class="str">&quot;TypeScript&quot;</span>, <span class="str">&quot;#3fb950&quot;</span>),
+        new PieSlice(20, <span class="str">&quot;Python&quot;</span>, <span class="str">&quot;#f0883e&quot;</span>),
+        new PieSlice(12, <span class="str">&quot;Rust&quot;</span>, <span class="str">&quot;#f85149&quot;</span>),
+        new PieSlice(8, <span class="str">&quot;Go&quot;</span>, <span class="str">&quot;#bc8cff&quot;</span>),
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1665,10 +1814,32 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(DoughnutChartDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;DoughnutChart</span> <span class="attr">Width</span>=<span class="str">"50%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-               <span class="attr">Data</span>=<span class="kw">"@DonutData"</span>
-               <span class="attr">CenterLabel</span>=<span class="str">"100%"</span>
-               <span class="attr">InnerRadius</span>=<span class="str">"0.5"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Doughnut Chart&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;DoughnutChart</span> <span class="attr">Width</span>=<span class="str">&quot;50%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@DonutData&quot;</span> <span class="attr">AnimationDuration</span>=<span class="str">&quot;1.5&quot;</span>
+                       <span class="attr">CenterLabel</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">InnerRadius</span>=<span class="str">&quot;0.5&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Box</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Column&quot;</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+                <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Thin Ring&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+            <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+            <span class="tag">&lt;DoughnutChart</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexGrow</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Data</span>=<span class="kw">&quot;@DonutData&quot;</span> <span class="attr">InnerRadius</span>=<span class="str">&quot;0.7&quot;</span>
+                           <span class="attr">CenterLabel</span>=<span class="str">&quot;Tasks&quot;</span> <span class="attr">CenterLabelColor</span>=<span class="str">&quot;#c9d1d9&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;PieSlice</span><span class="punct">&gt;</span> DonutData =
+    [
+        new PieSlice(40, <span class="str">&quot;Complete&quot;</span>, <span class="str">&quot;#3fb950&quot;</span>),
+        new PieSlice(30, <span class="str">&quot;In Progress&quot;</span>, <span class="str">&quot;#58a6ff&quot;</span>),
+        new PieSlice(20, <span class="str">&quot;Pending&quot;</span>, <span class="str">&quot;#f0883e&quot;</span>),
+        new PieSlice(10, <span class="str">&quot;Blocked&quot;</span>, <span class="str">&quot;#f85149&quot;</span>),
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1720,12 +1891,60 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(TreeViewDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="razor">@using</span> TermBlade.Core.Renderables
+            <pre class="code-block"><code><span class="tag">&lt;TreeView</span> <span class="attr">Width</span>=<span class="str">&quot;52&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;10&quot;</span>
+          <span class="attr">Nodes</span>=<span class="kw">&quot;@Nodes&quot;</span>
+          <span class="attr">CheckboxMode</span>=<span class="str">&quot;true&quot;</span>
+          <span class="attr">OnSelectionChanged</span>=<span class="kw">&quot;@OnSelectionChanged&quot;</span>
+          <span class="attr">OnNodeChecked</span>=<span class="kw">&quot;@OnNodeChecked&quot;</span>
+          <span class="attr">OnNodeActivated</span>=<span class="kw">&quot;@OnNodeActivated&quot;</span> <span class="punct">/&gt;</span>
 
-<span class="tag">&lt;TreeView</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-          <span class="attr">Nodes</span>=<span class="kw">"@Nodes"</span>
-          <span class="attr">CheckboxMode</span>=<span class="str">"true"</span>
-          <span class="attr">AutoFocus</span>=<span class="str">"false"</span> <span class="punct">/&gt;</span></code></pre>
+<span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="kw">&quot;@Status&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#a5f3fc&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;52&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">MarginTop</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+
+<span class="razor">@code</span> {
+    private List<span class="tag">&lt;TreeNode</span><span class="punct">&gt;</span> Nodes { get; } =
+    [
+        new TreeNode
+        {
+            Label = <span class="str">&quot;src&quot;</span>,
+            IsExpanded = true,
+            Children =
+            [
+                new TreeNode { Label = <span class="str">&quot;TermBlade.Core&quot;</span> },
+                new TreeNode { Label = <span class="str">&quot;TermBlade.Razor&quot;</span> }
+            ]
+        },
+        new TreeNode
+        {
+            Label = <span class="str">&quot;samples&quot;</span>,
+            IsExpanded = true,
+            Children =
+            [
+                new TreeNode { Label = <span class="str">&quot;TermBlade.Samples&quot;</span> },
+                new TreeNode { Label = <span class="str">&quot;TermBlade.Gallery&quot;</span> }
+            ]
+        }
+    ];
+
+    private string Status { get; set; } = <span class="str">&quot;Use arrows, Enter, Space, and mouse click&quot;</span>;
+
+    private Task OnSelectionChanged(TreeNode node)
+    {
+        Status = $<span class="str">&quot;Selected: {node.Label}&quot;</span>;
+        return Task.CompletedTask;
+    }
+
+    private Task OnNodeChecked(TreeNode node)
+    {
+        Status = $<span class="str">&quot;Checked: {node.Label} = {node.CheckState}&quot;</span>;
+        return Task.CompletedTask;
+    }
+
+    private Task OnNodeActivated(TreeNode node)
+    {
+        Status = $<span class="str">&quot;Activated: {node.Label}&quot;</span>;
+        return Task.CompletedTask;
+    }
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1767,7 +1986,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1806,19 +2025,16 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(TabSelectDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;TabSelect</span> <span class="attr">Width</span>=<span class="str">"50"</span>
-           <span class="attr">Tabs</span>=<span class="kw">"@Tabs"</span>
-           <span class="attr">SelectedIndex</span>=<span class="kw">"@SelectedIndex"</span>
-           <span class="attr">SelectedIndexChanged</span>=<span class="kw">"@OnTabChanged"</span> <span class="punct">/&gt;</span>
+            <pre class="code-block"><code><span class="tag">&lt;TabSelect</span> <span class="attr">Width</span>=<span class="str">&quot;50&quot;</span> <span class="attr">Tabs</span>=<span class="kw">&quot;@Tabs&quot;</span> <span class="attr">SelectedIndex</span>=<span class="kw">&quot;@SelectedIndex&quot;</span> <span class="attr">SelectedIndexChanged</span>=<span class="kw">&quot;@OnTabChanged&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private</span> List&lt;<span class="kw">string</span>&gt; Tabs { <span class="kw">get</span>; } = [<span class="str">"Overview"</span>, <span class="str">"Details"</span>, <span class="str">"Help"</span>];
-    <span class="kw">private int</span> SelectedIndex { <span class="kw">get</span>; <span class="kw">set</span>; }
+    private List<span class="tag">&lt;string</span><span class="punct">&gt;</span> Tabs { get; } = [<span class="str">&quot;Overview&quot;</span>, <span class="str">&quot;Details&quot;</span>, <span class="str">&quot;Help&quot;</span>];
+    private int SelectedIndex { get; set; }
 
-    <span class="kw">private</span> Task OnTabChanged(<span class="kw">int</span> index)
+    private Task OnTabChanged(int index)
     {
         SelectedIndex = index;
-        <span class="kw">return</span> Task.CompletedTask;
+        return Task.CompletedTask;
     }
 }</code></pre>
           </div>
@@ -1860,7 +2076,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -1907,29 +2123,17 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(BoxDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span> <span class="attr">Border</span>=<span class="str">"true"</span>
-     <span class="attr">BorderStyle</span>=<span class="str">"single"</span> <span class="attr">BorderColor</span>=<span class="str">"#444444"</span>&gt;
-    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">"18"</span> <span class="attr">Height</span>=<span class="str">"5"</span> <span class="attr">Border</span>=<span class="str">"true"</span>
-         <span class="attr">BorderColor</span>=<span class="str">"#58a6ff"</span>&gt;
-        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">"Top / Left"</span> <span class="attr">Fg</span>=<span class="str">"#ffffff"</span>
-              <span class="attr">LayoutPosition</span>=<span class="str">"absolute"</span> <span class="attr">Left</span>=<span class="str">"1"</span> <span class="attr">Top</span>=<span class="str">"1"</span>
-              <span class="attr">Width</span>=<span class="str">"14"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span>
-    <span class="tag">&lt;/Box&gt;</span>
-    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">"18"</span> <span class="attr">Height</span>=<span class="str">"5"</span> <span class="attr">Border</span>=<span class="str">"true"</span>
-         <span class="attr">BorderColor</span>=<span class="str">"#58a6ff"</span>
-         <span class="attr">LayoutPosition</span>=<span class="str">"absolute"</span> <span class="attr">Left</span>=<span class="str">"22"</span> <span class="attr">Top</span>=<span class="str">"0"</span>&gt;
-        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">"Center"</span> <span class="attr">Fg</span>=<span class="str">"#ffffff"</span>
-              <span class="attr">LayoutPosition</span>=<span class="str">"absolute"</span> <span class="attr">Left</span>=<span class="str">"1"</span> <span class="attr">Top</span>=<span class="str">"2"</span>
-              <span class="attr">Width</span>=<span class="str">"14"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span>
-    <span class="tag">&lt;/Box&gt;</span>
-    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">"18"</span> <span class="attr">Height</span>=<span class="str">"5"</span> <span class="attr">Border</span>=<span class="str">"true"</span>
-         <span class="attr">BorderColor</span>=<span class="str">"#58a6ff"</span>
-         <span class="attr">LayoutPosition</span>=<span class="str">"absolute"</span> <span class="attr">Left</span>=<span class="str">"44"</span> <span class="attr">Top</span>=<span class="str">"0"</span>&gt;
-        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">"Bottom / Right"</span> <span class="attr">Fg</span>=<span class="str">"#ffffff"</span>
-              <span class="attr">LayoutPosition</span>=<span class="str">"absolute"</span> <span class="attr">Left</span>=<span class="str">"1"</span> <span class="attr">Top</span>=<span class="str">"3"</span>
-              <span class="attr">Width</span>=<span class="str">"14"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span>
-    <span class="tag">&lt;/Box&gt;</span>
-<span class="tag">&lt;/Box&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderStyle</span>=<span class="str">&quot;single&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#444444&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;18&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#58a6ff&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Top / Left&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#ffffff&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;14&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;18&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;22&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;0&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Center&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#ffffff&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;2&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;14&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;18&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;44&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;0&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Bottom / Right&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#ffffff&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;3&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;14&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -1939,7 +2143,7 @@ Console.WriteLine(""Hello"");
                 <tbody>
                   <tr><td><code>BackgroundColor</code></td><td><code>string</code></td><td><code>"transparent"</code></td><td>Background color of the box.</td></tr>
                   <tr><td><code>Border</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to draw a border.</td></tr>
-                  <tr><td><code>BorderStyle</code></td><td><code>string</code></td><td><code>"single"</code></td><td>Border style: single, double, rounded, bold, etc.</td></tr>
+                  <tr><td><code>BorderStyle</code></td><td><code>string</code></td><td><code>"single"</code></td><td>Border style such as single, double, rounded, heavy, dashed or ascii.</td></tr>
                   <tr><td><code>BorderColor</code></td><td><code>string</code></td><td><code>"#ffffff"</code></td><td>Border line color.</td></tr>
                   <tr><td><code>FocusedBorderColor</code></td><td><code>string?</code></td><td><code>null</code></td><td>Border color when focused.</td></tr>
                   <tr><td><code>ShouldFill</code></td><td><code>bool</code></td><td><code>true</code></td><td>Whether to fill the box area with background color.</td></tr>
@@ -1972,7 +2176,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2021,20 +2225,28 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(ScrollBoxDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;ScrollBox</span> <span class="attr">Width</span>=<span class="str">"100%"</span> <span class="attr">Height</span>=<span class="str">"100%"</span>
-           <span class="attr">ContentHeight</span>=<span class="str">"30"</span>
-           <span class="attr">ShowVerticalScrollbar</span>=<span class="str">"true"</span>
-           <span class="attr">Border</span>=<span class="str">"true"</span>
-           <span class="attr">BorderColor</span>=<span class="str">"#7aa2f7"</span>
-           <span class="attr">BackgroundColor</span>=<span class="str">"#16161e"</span>
-           <span class="attr">TrackColor</span>=<span class="str">"#414868"</span>
-           <span class="attr">ThumbColor</span>=<span class="str">"#7aa2f7"</span>
-           <span class="attr">AutoFocus</span>=<span class="str">"false"</span>&gt;
-    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">"60"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="attr">Content</span>=<span class="str">"Scrollable line 1"</span> <span class="attr">Fg</span>=<span class="str">"#7aa2f7"</span> <span class="punct">/&gt;</span>
-    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">"60"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="attr">Content</span>=<span class="str">"Scrollable line 2"</span> <span class="attr">Fg</span>=<span class="str">"#9ece6a"</span> <span class="punct">/&gt;</span>
-    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">"60"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="attr">Content</span>=<span class="str">"Scrollable line 3"</span> <span class="attr">Fg</span>=<span class="str">"#7aa2f7"</span> <span class="punct">/&gt;</span>
-    <span class="comment">&lt;!-- ... lines 4–20 ... --&gt;</span>
-<span class="tag">&lt;/ScrollBox&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;ScrollBox</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">ContentHeight</span>=<span class="str">&quot;30&quot;</span> <span class="attr">ShowVerticalScrollbar</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#16161e&quot;</span> <span class="attr">TrackColor</span>=<span class="str">&quot;#414868&quot;</span> <span class="attr">ThumbColor</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="attr">AutoFocus</span>=<span class="str">&quot;false&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 1&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 2&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 3&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 4&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 5&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 6&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 7&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 8&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 9&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 10&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 11&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 12&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 13&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 14&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 15&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 16&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 17&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 18&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 19&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#7aa2f7&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Width</span>=<span class="str">&quot;60&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable line 20&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#9ece6a&quot;</span> <span class="punct">/&gt;</span>
+<span class="tag">&lt;/ScrollBox</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -2044,7 +2256,7 @@ Console.WriteLine(""Hello"");
                 <tbody>
                   <tr><td><code>ScrollX</code></td><td><code>int</code></td><td><code>0</code></td><td>Horizontal scroll offset.</td></tr>
                   <tr><td><code>ScrollY</code></td><td><code>int</code></td><td><code>0</code></td><td>Vertical scroll offset.</td></tr>
-                  <tr><td><code>StickyScroll</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-scroll to bottom when content changes.</td></tr>
+                  <tr><td><code>StickyScroll</code></td><td><code>bool</code></td><td><code>false</code></td><td>Reserved for sticky scrolling. Set ScrollY explicitly to follow new content.</td></tr>
                   <tr><td><code>ShowVerticalScrollbar</code></td><td><code>bool</code></td><td><code>true</code></td><td>Whether to show the vertical scrollbar.</td></tr>
                   <tr><td><code>ShowHorizontalScrollbar</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to show the horizontal scrollbar.</td></tr>
                   <tr><td><code>Border</code></td><td><code>bool</code></td><td><code>true</code></td><td>Whether to draw a border.</td></tr>
@@ -2079,7 +2291,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2123,12 +2335,20 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(ScrollBarDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;ScrollBar</span> <span class="attr">Width</span>=<span class="str">"1"</span> <span class="attr">Height</span>=<span class="str">"12"</span>
-           <span class="attr">Orientation</span>=<span class="str">"vertical"</span>
-           <span class="attr">ScrollPosition</span>=<span class="str">"35"</span>
-           <span class="attr">ScrollSize</span>=<span class="str">"100"</span>
-           <span class="attr">ViewportSize</span>=<span class="str">"20"</span>
-           <span class="attr">ThumbColor</span>=<span class="str">"#58a6ff"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">FlexDirection</span>=<span class="str">&quot;FlexDirection.Row&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;12&quot;</span> <span class="attr">Border</span>=<span class="str">&quot;true&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#30363d&quot;</span> <span class="attr">PaddingLeft</span>=<span class="str">&quot;2&quot;</span> <span class="attr">PaddingTop</span>=<span class="str">&quot;1&quot;</span><span class="punct">&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable content&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Item 08&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#c9d1d9&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Item 09&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#c9d1d9&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Item 10&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#3fb950&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+        <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Item 11&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#c9d1d9&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;ScrollBar</span> <span class="attr">Width</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;12&quot;</span> <span class="attr">Orientation</span>=<span class="str">&quot;vertical&quot;</span> <span class="attr">ScrollPosition</span>=<span class="str">&quot;35&quot;</span> <span class="attr">ScrollSize</span>=<span class="str">&quot;100&quot;</span> <span class="attr">ViewportSize</span>=<span class="str">&quot;20&quot;</span>
+               <span class="attr">TrackColor</span>=<span class="str">&quot;#30363d&quot;</span> <span class="attr">ThumbColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;4&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;ScrollBar</span> <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Orientation</span>=<span class="str">&quot;horizontal&quot;</span> <span class="attr">ScrollPosition</span>=<span class="str">&quot;45&quot;</span> <span class="attr">ScrollSize</span>=<span class="str">&quot;120&quot;</span> <span class="attr">ViewportSize</span>=<span class="str">&quot;40&quot;</span>
+               <span class="attr">TrackColor</span>=<span class="str">&quot;#30363d&quot;</span> <span class="attr">ThumbColor</span>=<span class="str">&quot;#f0883e&quot;</span> <span class="punct">/&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -2166,7 +2386,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2213,12 +2433,23 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(ConsoleOverlayDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="razor">@using</span> TermBlade.Core.Console
+            <pre class="code-block"><code>@using TermBlade.Core.Console
 
-<span class="tag">&lt;ConsoleOverlay</span> <span class="attr">Position</span>=<span class="kw">"OverlayPosition.TopRight"</span>
-                <span class="attr">MaxLines</span>=<span class="str">"4"</span>
-                <span class="attr">MaxWidth</span>=<span class="str">"38"</span>
-                <span class="attr">Lines</span>=<span class="kw">"@Lines"</span> <span class="punct">/&gt;</span></code></pre>
+<span class="tag">&lt;Box</span> <span class="attr">Width</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;100%&quot;</span> <span class="attr">BackgroundColor</span>=<span class="str">&quot;#0d1117&quot;</span><span class="punct">&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Application surface&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Attributes</span>=<span class="kw">&quot;@TextAttributes.Bold&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;The overlay renders above normal content.&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#8b949e&quot;</span> <span class="attr">Top</span>=<span class="str">&quot;2&quot;</span> <span class="attr">Left</span>=<span class="str">&quot;0&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">LayoutPosition</span>=<span class="str">&quot;absolute&quot;</span> <span class="punct">/&gt;</span>
+    <span class="tag">&lt;ConsoleOverlay</span> <span class="attr">Position</span>=<span class="str">&quot;OverlayPosition.TopRight&quot;</span> <span class="attr">MaxLines</span>=<span class="str">&quot;4&quot;</span> <span class="attr">MaxWidth</span>=<span class="str">&quot;38&quot;</span> <span class="attr">Lines</span>=<span class="kw">&quot;@Lines&quot;</span> <span class="punct">/&gt;</span>
+<span class="tag">&lt;/Box</span><span class="punct">&gt;</span>
+
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Lines =
+    [
+        <span class="str">&quot;[LOG] render frame 128&quot;</span>,
+        <span class="str">&quot;[LOG] focused: Input#email&quot;</span>,
+        <span class="str">&quot;[WARN] slow frame: 22ms&quot;</span>,
+        <span class="str">&quot;[LOG] fps: 60&quot;</span>,
+    ];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -2254,7 +2485,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2293,10 +2524,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(ConfirmDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Confirm</span> <span class="attr">Message</span>=<span class="str">"Do you want to continue?"</span>
-         <span class="attr">Value</span>=<span class="str">"true"</span>
-         <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"2"</span>
-         <span class="attr">AutoFocus</span>=<span class="str">"false"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Confirm</span> <span class="attr">Message</span>=<span class="str">&quot;Do you want to continue?&quot;</span> <span class="attr">Value</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;2&quot;</span> <span class="attr">AutoFocus</span>=<span class="str">&quot;false&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -2337,7 +2565,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2374,10 +2602,7 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(SpinnerDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="tag">&lt;Spinner</span> <span class="attr">Title</span>=<span class="str">"Loading data..."</span>
-         <span class="attr">SpinnerColor</span>=<span class="str">"#58a6ff"</span>
-         <span class="attr">Fg</span>=<span class="str">"#c9d1d9"</span>
-         <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"1"</span> <span class="punct">/&gt;</span></code></pre>
+            <pre class="code-block"><code><span class="tag">&lt;Spinner</span> <span class="attr">Title</span>=<span class="str">&quot;Loading data...&quot;</span> <span class="attr">SpinnerColor</span>=<span class="str">&quot;#58a6ff&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#c9d1d9&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>Parameters</h3>
@@ -2417,7 +2642,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2458,19 +2683,17 @@ Console.WriteLine(""Hello"");
           </div>
           <div class="component-block">
             <h3>Demo Source <small>(MultiSelectDemo.razor)</small></h3>
-            <pre class="code-block"><code><span class="razor">@using</span> TermBlade.Core.Renderables
+            <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-<span class="tag">&lt;MultiSelect</span> <span class="attr">Width</span>=<span class="str">"40"</span> <span class="attr">Height</span>=<span class="str">"6"</span>
-             <span class="attr">Options</span>=<span class="kw">"@Options"</span>
-             <span class="attr">AutoFocus</span>=<span class="str">"false"</span> <span class="punct">/&gt;</span>
+<span class="tag">&lt;MultiSelect</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">AutoFocus</span>=<span class="str">&quot;false&quot;</span> <span class="punct">/&gt;</span>
 
 <span class="razor">@code</span> {
-    <span class="kw">private</span> List&lt;SelectOption&gt; Options { <span class="kw">get</span>; } =
+    private List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options { get; } =
     [
-        <span class="kw">new</span>() { Name = <span class="str">"Option A"</span>, Description = <span class="str">"First option"</span>, Value = <span class="str">"a"</span> },
-        <span class="kw">new</span>() { Name = <span class="str">"Option B"</span>, Description = <span class="str">"Second option"</span>, Value = <span class="str">"b"</span> },
-        <span class="kw">new</span>() { Name = <span class="str">"Option C"</span>, Description = <span class="str">"Third option"</span>, Value = <span class="str">"c"</span> },
-        <span class="kw">new</span>() { Name = <span class="str">"Option D"</span>, Description = <span class="str">"Fourth option"</span>, Value = <span class="str">"d"</span> },
+        new() { Name = <span class="str">&quot;Option A&quot;</span>, Description = <span class="str">&quot;First option&quot;</span>, Value = <span class="str">&quot;a&quot;</span> },
+        new() { Name = <span class="str">&quot;Option B&quot;</span>, Description = <span class="str">&quot;Second option&quot;</span>, Value = <span class="str">&quot;b&quot;</span> },
+        new() { Name = <span class="str">&quot;Option C&quot;</span>, Description = <span class="str">&quot;Third option&quot;</span>, Value = <span class="str">&quot;c&quot;</span> },
+        new() { Name = <span class="str">&quot;Option D&quot;</span>, Description = <span class="str">&quot;Fourth option&quot;</span>, Value = <span class="str">&quot;d&quot;</span> },
     ];
 }</code></pre>
           </div>
@@ -2514,7 +2737,7 @@ Console.WriteLine(""Hello"");
                   <tr><td><code>MarginTop</code> / <code>MarginRight</code> / <code>MarginBottom</code> / <code>MarginLeft</code></td><td><code>int?</code></td><td><code>null</code></td><td>Margin.</td></tr>
                   <tr><td><code>ZIndex</code></td><td><code>int?</code></td><td><code>null</code></td><td>Stacking order.</td></tr>
                   <tr><td><code>Visible</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Visibility toggle.</td></tr>
-                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Opacity (0.0 to 1.0).</td></tr>
+                  <tr><td><code>Opacity</code></td><td><code>float?</code></td><td><code>null</code></td><td>Per-draw opacity from 0 (invisible) to 1 (unchanged). Nested values multiply.</td></tr>
                   <tr><td><code>Focusable</code></td><td><code>bool?</code></td><td><code>null</code></td><td>Whether the component can receive focus.</td></tr>
                   <tr><td><code>AutoFocus</code></td><td><code>bool</code></td><td><code>false</code></td><td>Whether to auto-focus on mount.</td></tr>
                 </tbody>
@@ -2550,8 +2773,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(MarkupDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Markup Content=&quot;[green]Status[/]: all systems online&quot; Width=&quot;48&quot; Height=&quot;3&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Markup</span> <span class="attr">Content</span>=<span class="str">&quot;[green]Status[/]: all systems online&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;3&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2590,8 +2812,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(PanelDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Panel Title=&quot;Panel&quot; Width=&quot;42&quot; Height=&quot;6&quot; BorderColor=&quot;#7dcfff&quot;&gt;&lt;Text Content=&quot;Panel content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Panel&gt;
-</code></pre>
+<span class="tag">&lt;Panel</span> <span class="attr">Title</span>=<span class="str">&quot;Panel&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="attr">BorderColor</span>=<span class="str">&quot;#7dcfff&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Panel content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Panel</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2630,8 +2851,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(TextPathDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;TextPath Path=&quot;src/TermBlade.Core/Renderables&quot; Width=&quot;52&quot; Height=&quot;1&quot; Fg=&quot;#a6e3a1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;TextPath</span> <span class="attr">Path</span>=<span class="str">&quot;src/TermBlade.Core/Renderables&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;52&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#a6e3a1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2670,20 +2890,19 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(TreeDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Tree Root=&quot;@Root&quot; Width=&quot;36&quot; Height=&quot;6&quot; /&gt;
+<span class="tag">&lt;Tree</span> <span class="attr">Root</span>=<span class="kw">&quot;@Root&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;36&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
+<span class="razor">@code</span> {
     private static readonly TreeNode Root = new()
     {
-        Label = &quot;workspace&quot;,
+        Label = <span class="str">&quot;workspace&quot;</span>,
         Children =
         [
-            new() { Label = &quot;src&quot; },
-            new() { Label = &quot;tests&quot; },
+            new() { Label = <span class="str">&quot;src&quot;</span> },
+            new() { Label = <span class="str">&quot;tests&quot;</span> },
         ],
     };
-}
-</code></pre>
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2722,8 +2941,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ColumnsDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Columns Width=&quot;48&quot; Height=&quot;3&quot;&gt;&lt;Text Content=&quot;Left&quot; Width=&quot;16&quot; Height=&quot;1&quot; /&gt;&lt;Text Content=&quot;Center&quot; Width=&quot;16&quot; Height=&quot;1&quot; /&gt;&lt;Text Content=&quot;Right&quot; Width=&quot;16&quot; Height=&quot;1&quot; /&gt;&lt;/Columns&gt;
-</code></pre>
+<span class="tag">&lt;Columns</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;3&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Left&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;16&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Center&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;16&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Right&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;16&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Columns</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2762,8 +2980,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(RuleDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Rule Content=&quot;Section&quot; Width=&quot;48&quot; Height=&quot;1&quot; RuleCharacter=&quot;-&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Rule</span> <span class="attr">Content</span>=<span class="str">&quot;Section&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">RuleCharacter</span>=<span class="kw">&quot;@(&#39;-&#39;)&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2802,8 +3019,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(GridDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Grid Width=&quot;48&quot; Height=&quot;4&quot;&gt;&lt;Text Content=&quot;A1&quot; Width=&quot;12&quot; Height=&quot;1&quot; /&gt;&lt;Text Content=&quot;A2&quot; Width=&quot;12&quot; Height=&quot;1&quot; /&gt;&lt;Text Content=&quot;A3&quot; Width=&quot;12&quot; Height=&quot;1&quot; /&gt;&lt;/Grid&gt;
-</code></pre>
+<span class="tag">&lt;Grid</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;A1&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;12&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;A2&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;12&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;A3&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;12&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Grid</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2842,8 +3058,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(RowsDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Rows Width=&quot;36&quot; Height=&quot;4&quot;&gt;&lt;Text Content=&quot;Row one&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;Text Content=&quot;Row two&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Rows&gt;
-</code></pre>
+<span class="tag">&lt;Rows</span> <span class="attr">Width</span>=<span class="str">&quot;36&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Row one&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Row two&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Rows</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2882,8 +3097,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(LayoutDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Layout Width=&quot;48&quot; Height=&quot;5&quot;&gt;&lt;Text Content=&quot;Main layout region&quot; Width=&quot;34&quot; Height=&quot;1&quot; /&gt;&lt;/Layout&gt;
-</code></pre>
+<span class="tag">&lt;Layout</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Main layout region&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;34&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Layout</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2922,8 +3136,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(PadderDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Padder Width=&quot;40&quot; Height=&quot;5&quot;&gt;&lt;Text Content=&quot;Padded content&quot; Width=&quot;24&quot; Height=&quot;1&quot; /&gt;&lt;/Padder&gt;
-</code></pre>
+<span class="tag">&lt;Padder</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Padded content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;24&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Padder</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -2962,8 +3175,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(AlignDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Align Width=&quot;40&quot; Height=&quot;5&quot;&gt;&lt;Text Content=&quot;Centered&quot; Width=&quot;16&quot; Height=&quot;1&quot; /&gt;&lt;/Align&gt;
-</code></pre>
+<span class="tag">&lt;Align</span> <span class="attr">Width</span>=<span class="str">&quot;40&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Centered&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;16&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Align</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3002,8 +3214,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(FigletTextDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;FigletText Text=&quot;TB&quot; Width=&quot;32&quot; Height=&quot;3&quot; Fg=&quot;#f9e2af&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;FigletText</span> <span class="attr">Text</span>=<span class="str">&quot;TB&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;3&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#f9e2af&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3042,13 +3253,12 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(BreakdownChartDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;BreakdownChart Data=&quot;@Values&quot; Labels=&quot;@Labels&quot; Width=&quot;48&quot; Height=&quot;6&quot; /&gt;
+<span class="tag">&lt;BreakdownChart</span> <span class="attr">Data</span>=<span class="kw">&quot;@Values&quot;</span> <span class="attr">Labels</span>=<span class="kw">&quot;@Labels&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly List&lt;double&gt; Values = [42, 28, 18];
-    private static readonly List&lt;string&gt; Labels = [&quot;Core&quot;, &quot;Razor&quot;, &quot;Docs&quot;];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly List<span class="tag">&lt;double</span><span class="punct">&gt;</span> Values = [42, 28, 18];
+    private static readonly List<span class="tag">&lt;string</span><span class="punct">&gt;</span> Labels = [<span class="str">&quot;Core&quot;</span>, <span class="str">&quot;Razor&quot;</span>, <span class="str">&quot;Docs&quot;</span>];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3087,12 +3297,11 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(JsonTextDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;JsonText Json=&quot;@Json&quot; Width=&quot;48&quot; Height=&quot;6&quot; /&gt;
+<span class="tag">&lt;JsonText</span> <span class="attr">Json</span>=<span class="kw">&quot;@Json&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;48&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private const string Json = &quot;&quot;&quot;{&quot;&quot;name&quot;&quot;:&quot;&quot;TermBlade&quot;&quot;,&quot;&quot;kind&quot;&quot;:&quot;&quot;TUI&quot;&quot;}&quot;&quot;&quot;;
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private const string Json = <span class="str">&quot;&quot;</span><span class="str">&quot;{&quot;</span><span class="str">&quot;name&quot;</span><span class="str">&quot;:&quot;</span><span class="str">&quot;TermBlade&quot;</span><span class="str">&quot;,&quot;</span><span class="str">&quot;kind&quot;</span><span class="str">&quot;:&quot;</span><span class="str">&quot;TUI&quot;</span><span class="str">&quot;}&quot;</span><span class="str">&quot;&quot;</span>;
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3131,8 +3340,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CanvasDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Canvas Width=&quot;32&quot; Height=&quot;6&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Canvas</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3171,8 +3379,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CanvasImageDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;CanvasImage Width=&quot;32&quot; Height=&quot;6&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;CanvasImage</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3211,8 +3418,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(NotificationDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Notification Content=&quot;Build completed&quot; Width=&quot;36&quot; Height=&quot;1&quot; Fg=&quot;#a6e3a1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Notification</span> <span class="attr">Content</span>=<span class="str">&quot;Build completed&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;36&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#a6e3a1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3251,8 +3457,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ButtonDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Button Content=&quot;Deploy&quot; Width=&quot;18&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Button</span> <span class="attr">Content</span>=<span class="str">&quot;Deploy&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;18&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3291,8 +3496,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CalendarPickerDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;CalendarPicker DisplayMonth=&quot;@(new DateOnly(2026, 6, 1))&quot; Width=&quot;20&quot; Height=&quot;8&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;CalendarPicker</span> <span class="attr">DisplayMonth</span>=<span class="kw">&quot;@(new DateOnly(2026, 6, 1))&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;8&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3331,12 +3535,11 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CarouselDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Carousel Items=&quot;@Items&quot; SelectedIndex=&quot;1&quot; Width=&quot;32&quot; Height=&quot;1&quot; /&gt;
+<span class="tag">&lt;Carousel</span> <span class="attr">Items</span>=<span class="kw">&quot;@Items&quot;</span> <span class="attr">SelectedIndex</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly IReadOnlyList&lt;string&gt; Items = [&quot;Alpha&quot;, &quot;Beta&quot;, &quot;Gamma&quot;];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Items = [<span class="str">&quot;Alpha&quot;</span>, <span class="str">&quot;Beta&quot;</span>, <span class="str">&quot;Gamma&quot;</span>];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3375,8 +3578,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CheckBoxDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;CheckBox Label=&quot;Enable feature&quot; IsChecked=&quot;true&quot; Width=&quot;32&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;CheckBox</span> <span class="attr">Label</span>=<span class="str">&quot;Enable feature&quot;</span> <span class="attr">IsChecked</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3415,8 +3617,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(DialogDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Dialog Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Dialog content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Dialog&gt;
-</code></pre>
+<span class="tag">&lt;Dialog</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Dialog content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Dialog</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3455,13 +3656,12 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(DataGridDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;DataGrid Columns=&quot;@Columns&quot; Rows=&quot;@Rows&quot; Width=&quot;52&quot; Height=&quot;5&quot; /&gt;
+<span class="tag">&lt;DataGrid</span> <span class="attr">Columns</span>=<span class="kw">&quot;@Columns&quot;</span> <span class="attr">Rows</span>=<span class="kw">&quot;@Rows&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;52&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;5&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly IReadOnlyList&lt;string&gt; Columns = [&quot;Name&quot;, &quot;Area&quot;];
-    private static readonly IReadOnlyList&lt;IReadOnlyList&lt;string&gt;&gt; Rows = [[&quot;Panel&quot;, &quot;Widget&quot;], [&quot;Button&quot;, &quot;Control&quot;]];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly IReadOnlyList<span class="tag">&lt;string</span><span class="punct">&gt;</span> Columns = [<span class="str">&quot;Name&quot;</span>, <span class="str">&quot;Area&quot;</span>];
+    private static readonly IReadOnlyList<span class="tag">&lt;IReadOnlyList</span><span class="tag">&lt;string</span><span class="punct">&gt;</span><span class="punct">&gt;</span> Rows = [[<span class="str">&quot;Panel&quot;</span>, <span class="str">&quot;Widget&quot;</span>], [<span class="str">&quot;Button&quot;</span>, <span class="str">&quot;Control&quot;</span>]];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3500,8 +3700,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ExpanderDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Expander Width=&quot;42&quot; Height=&quot;6&quot; IsExpanded=&quot;true&quot;&gt;&lt;Text Content=&quot;Expanded content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Expander&gt;
-</code></pre>
+<span class="tag">&lt;Expander</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="attr">IsExpanded</span>=<span class="str">&quot;true&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Expanded content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Expander</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3540,8 +3739,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(FlyoutDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Flyout Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Flyout content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Flyout&gt;
-</code></pre>
+<span class="tag">&lt;Flyout</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Flyout content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Flyout</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3580,8 +3778,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(IconDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Icon Content=&quot;*&quot; Width=&quot;4&quot; Height=&quot;1&quot; Fg=&quot;#f38ba8&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Icon</span> <span class="attr">Content</span>=<span class="str">&quot;*&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;4&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#f38ba8&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3620,8 +3817,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ImageDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Image Width=&quot;32&quot; Height=&quot;6&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Image</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3660,8 +3856,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(MessageBoxDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;MessageBox Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Message text&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/MessageBox&gt;
-</code></pre>
+<span class="tag">&lt;MessageBox</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Message text&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/MessageBox</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3700,8 +3895,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(NumericUpDownDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;NumericUpDown Value=&quot;42&quot; Step=&quot;2&quot; Width=&quot;20&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;NumericUpDown</span> <span class="attr">Value</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Step</span>=<span class="str">&quot;2&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3740,8 +3934,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ProgressBarDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;ProgressBar Value=&quot;0.65&quot; Width=&quot;42&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;ProgressBar</span> <span class="attr">Value</span>=<span class="str">&quot;0.65&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3780,8 +3973,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(RadioButtonDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;RadioButton Label=&quot;Choice A&quot; IsChecked=&quot;true&quot; Width=&quot;24&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;RadioButton</span> <span class="attr">Label</span>=<span class="str">&quot;Choice A&quot;</span> <span class="attr">IsChecked</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;24&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3820,8 +4012,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(RelativePanelDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;RelativePanel Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Relative content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/RelativePanel&gt;
-</code></pre>
+<span class="tag">&lt;RelativePanel</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Relative content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/RelativePanel</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3860,8 +4051,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ScrollViewerDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;ScrollViewer Width=&quot;44&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Scrollable content line&quot; Width=&quot;36&quot; Height=&quot;1&quot; /&gt;&lt;/ScrollViewer&gt;
-</code></pre>
+<span class="tag">&lt;ScrollViewer</span> <span class="attr">Width</span>=<span class="str">&quot;44&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Scrollable content line&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;36&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/ScrollViewer</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3900,8 +4090,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(TabDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Tab Content=&quot;Overview&quot; IsSelected=&quot;true&quot; Width=&quot;16&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;Tab</span> <span class="attr">Content</span>=<span class="str">&quot;Overview&quot;</span> <span class="attr">IsSelected</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;16&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3940,8 +4129,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ToggleSwitchDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;ToggleSwitch Label=&quot;Live updates&quot; IsOn=&quot;true&quot; Width=&quot;28&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;ToggleSwitch</span> <span class="attr">Label</span>=<span class="str">&quot;Live updates&quot;</span> <span class="attr">IsOn</span>=<span class="str">&quot;true&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;28&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -3980,8 +4168,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ProgressDisplayDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;ProgressDisplay Value=&quot;0.72&quot; Width=&quot;42&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;ProgressDisplay</span> <span class="attr">Value</span>=<span class="str">&quot;0.72&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4020,8 +4207,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(StatusDisplayDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;StatusDisplay Content=&quot;Running&quot; Width=&quot;32&quot; Height=&quot;1&quot; Fg=&quot;#a6e3a1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;StatusDisplay</span> <span class="attr">Content</span>=<span class="str">&quot;Running&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Fg</span>=<span class="str">&quot;#a6e3a1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4060,8 +4246,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(LiveDisplayDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;LiveDisplay Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Live display content&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/LiveDisplay&gt;
-</code></pre>
+<span class="tag">&lt;LiveDisplay</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Live display content&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/LiveDisplay</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4100,8 +4285,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(TextPromptDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;TextPrompt Value=&quot;termblade&quot; Placeholder=&quot;Name&quot; Width=&quot;32&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;TextPrompt</span> <span class="attr">Value</span>=<span class="str">&quot;termblade&quot;</span> <span class="attr">Placeholder</span>=<span class="str">&quot;Name&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4140,12 +4324,11 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(SelectionPromptDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;SelectionPrompt Options=&quot;@Options&quot; SelectedIndex=&quot;1&quot; Width=&quot;34&quot; Height=&quot;4&quot; /&gt;
+<span class="tag">&lt;SelectionPrompt</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">SelectedIndex</span>=<span class="str">&quot;1&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;34&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly List&lt;SelectOption&gt; Options = [new() { Name = &quot;Core&quot; }, new() { Name = &quot;Razor&quot; }, new() { Name = &quot;Docs&quot; }];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options = [new() { Name = <span class="str">&quot;Core&quot;</span> }, new() { Name = <span class="str">&quot;Razor&quot;</span> }, new() { Name = <span class="str">&quot;Docs&quot;</span> }];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4184,13 +4367,12 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(MultiSelectionPromptDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;MultiSelectionPrompt Options=&quot;@Options&quot; SelectedIndices=&quot;@Selected&quot; Width=&quot;34&quot; Height=&quot;4&quot; /&gt;
+<span class="tag">&lt;MultiSelectionPrompt</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">SelectedIndices</span>=<span class="kw">&quot;@Selected&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;34&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly List&lt;SelectOption&gt; Options = [new() { Name = &quot;Core&quot; }, new() { Name = &quot;Razor&quot; }, new() { Name = &quot;Docs&quot; }];
-    private static readonly HashSet&lt;int&gt; Selected = [0, 2];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options = [new() { Name = <span class="str">&quot;Core&quot;</span> }, new() { Name = <span class="str">&quot;Razor&quot;</span> }, new() { Name = <span class="str">&quot;Docs&quot;</span> }];
+    private static readonly HashSet<span class="tag">&lt;int</span><span class="punct">&gt;</span> Selected = [0, 2];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4229,12 +4411,11 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(AutoCompleteDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;AutoComplete Options=&quot;@Options&quot; SelectedIndex=&quot;0&quot; Width=&quot;34&quot; Height=&quot;4&quot; /&gt;
+<span class="tag">&lt;AutoComplete</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">SelectedIndex</span>=<span class="str">&quot;0&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;34&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly List&lt;SelectOption&gt; Options = [new() { Name = &quot;Alpha&quot; }, new() { Name = &quot;Beta&quot; }, new() { Name = &quot;Gamma&quot; }];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options = [new() { Name = <span class="str">&quot;Alpha&quot;</span> }, new() { Name = <span class="str">&quot;Beta&quot;</span> }, new() { Name = <span class="str">&quot;Gamma&quot;</span> }];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4273,12 +4454,11 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(ComboBoxDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;ComboBox Options=&quot;@Options&quot; SelectedIndex=&quot;2&quot; Width=&quot;34&quot; Height=&quot;4&quot; /&gt;
+<span class="tag">&lt;ComboBox</span> <span class="attr">Options</span>=<span class="kw">&quot;@Options&quot;</span> <span class="attr">SelectedIndex</span>=<span class="str">&quot;2&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;34&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;4&quot;</span> <span class="punct">/&gt;</span>
 
-@code {
-    private static readonly List&lt;SelectOption&gt; Options = [new() { Name = &quot;Small&quot; }, new() { Name = &quot;Medium&quot; }, new() { Name = &quot;Large&quot; }];
-}
-</code></pre>
+<span class="razor">@code</span> {
+    private static readonly List<span class="tag">&lt;SelectOption</span><span class="punct">&gt;</span> Options = [new() { Name = <span class="str">&quot;Small&quot;</span> }, new() { Name = <span class="str">&quot;Medium&quot;</span> }, new() { Name = <span class="str">&quot;Large&quot;</span> }];
+}</code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4317,8 +4497,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(GradientBrushDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;GradientBrush StartColor=&quot;#89b4fa&quot; EndColor=&quot;#a6e3a1&quot; Width=&quot;32&quot; Height=&quot;1&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;GradientBrush</span> <span class="attr">StartColor</span>=<span class="str">&quot;#89b4fa&quot;</span> <span class="attr">EndColor</span>=<span class="str">&quot;#a6e3a1&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;32&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4357,8 +4536,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(CalendarPikerDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;CalendarPiker Width=&quot;20&quot; Height=&quot;8&quot; /&gt;
-</code></pre>
+<span class="tag">&lt;CalendarPiker</span> <span class="attr">Width</span>=<span class="str">&quot;20&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;8&quot;</span> <span class="punct">/&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4397,8 +4575,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(DislogDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;Dislog Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Dialog alias&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/Dislog&gt;
-</code></pre>
+<span class="tag">&lt;Dislog</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Dialog alias&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/Dislog</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4437,8 +4614,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(MassageBoxDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;MassageBox Width=&quot;42&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Message alias&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/MassageBox&gt;
-</code></pre>
+<span class="tag">&lt;MassageBox</span> <span class="attr">Width</span>=<span class="str">&quot;42&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Message alias&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/MassageBox</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>
@@ -4477,8 +4653,7 @@ Console.WriteLine(""Hello"");
             <h3>Demo Source <small>(SrollViewerDemo.razor)</small></h3>
             <pre class="code-block"><code>@using TermBlade.Core.Renderables
 
-&lt;SrollViewer Width=&quot;44&quot; Height=&quot;6&quot;&gt;&lt;Text Content=&quot;Scroll alias&quot; Width=&quot;30&quot; Height=&quot;1&quot; /&gt;&lt;/SrollViewer&gt;
-</code></pre>
+<span class="tag">&lt;SrollViewer</span> <span class="attr">Width</span>=<span class="str">&quot;44&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;6&quot;</span><span class="punct">&gt;</span><span class="tag">&lt;Text</span> <span class="attr">Content</span>=<span class="str">&quot;Scroll alias&quot;</span> <span class="attr">Width</span>=<span class="str">&quot;30&quot;</span> <span class="attr">Height</span>=<span class="str">&quot;1&quot;</span> <span class="punct">/&gt;</span><span class="tag">&lt;/SrollViewer</span><span class="punct">&gt;</span></code></pre>
           </div>
           <div class="component-block">
             <h3>API Documentation</h3>

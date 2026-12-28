@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class RelativePanel : ContainerAdapterComponentBase<RelativePanelRenderable>
 {
+  /// <inheritdoc />
   protected override RelativePanelRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

@@ -56,13 +56,14 @@ public class CalendarRenderable : Renderable
   /// <summary>
   /// Calendar renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public CalendarRenderable(CliRenderer? renderer) : base(renderer) { }
 
   // The calendar content is always 20 characters wide:
   // 7 columns × 3 chars (2-digit day + 1 separator) minus the trailing separator = 20.
   private const int GridWidth = 20;
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;

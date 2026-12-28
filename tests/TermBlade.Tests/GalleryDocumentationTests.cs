@@ -50,14 +50,21 @@ public partial class GalleryDocumentationTests
   }
 
   [Fact]
-  public void ComponentPreviewService_RendersEveryGallerySample()
+  public async Task ComponentPreviewService_RendersEveryGallerySample()
   {
     foreach (var entry in GalleryCatalog.Entries)
     {
-      var ansi = ComponentPreviewService.RenderPreview(entry.Name);
+      var ansi = await ComponentPreviewService.RenderPreviewAsync(entry.Name);
 
       Assert.DoesNotContain("Unknown preview", ansi);
-      Assert.Contains(entry.Name, ansi);
+      var text = Regex.Replace(ansi, @"\x1b\[[\d;]*[a-zA-Z]", "");
+      Assert.True(!string.IsNullOrWhiteSpace(text), $"Empty preview for {entry.Name}");
+      if (entry.Name == "Table")
+      {
+        Assert.Contains("Package", text);
+        Assert.Contains("TermBlade.Core", text);
+      }
+      if (entry.Name == "Text") Assert.Contains("Strikethrough", text);
     }
   }
 
@@ -71,7 +78,12 @@ public partial class GalleryDocumentationTests
     {
       var fileName = Path.GetFileName(entry.SourceFile);
 
-      Assert.Contains($"Demo Source <small>({fileName})</small>", componentsHtml);
+      var marker = $"Demo Source <small>({fileName})</small>";
+      Assert.Contains(marker, componentsHtml);
+      var start = componentsHtml.IndexOf("<code>", componentsHtml.IndexOf(marker, StringComparison.Ordinal), StringComparison.Ordinal);
+      var end = componentsHtml.IndexOf("</code>", start, StringComparison.Ordinal);
+      var source = System.Net.WebUtility.HtmlDecode(Regex.Replace(componentsHtml[(start + 6)..end], "<[^>]*>", ""));
+      Assert.Equal(entry.RazorCode.TrimEnd().ReplaceLineEndings("\n"), source.ReplaceLineEndings("\n"));
     }
   }
 
@@ -103,9 +115,9 @@ public partial class GalleryDocumentationTests
   }
 
   [Fact]
-  public void ComponentPreviewService_RendersTallPreviewFrames()
+  public async Task ComponentPreviewService_RendersTallPreviewFrames()
   {
-    var ansi = ComponentPreviewService.RenderPreview("Button");
+    var ansi = await ComponentPreviewService.RenderPreviewAsync("Button");
     var lineCount = ansi.Split("\r\n", StringSplitOptions.None).Length;
 
     Assert.True(lineCount >= 18, $"Expected a taller preview frame, got {lineCount} rows.");
@@ -134,6 +146,12 @@ public partial class GalleryDocumentationTests
     var apiHtml = File.ReadAllText(Path.Combine(root, "docs", "api.html"));
     var assemblies = PublicPackageAssemblies();
     var publicTypes = PublicPackageTypes(assemblies).ToArray();
+    var ids = Regex.Matches(apiHtml, " id=\"([^\"]+)\"").Select(match => match.Groups[1].Value).ToArray();
+    Assert.Equal(ids.Length, ids.Distinct().Count());
+    Assert.DoesNotContain("Executes this public operation", apiHtml);
+    Assert.DoesNotContain("Gets or sets the value used by this API", apiHtml);
+    Assert.Contains("GraphemeWidth", apiHtml);
+    Assert.Contains("AppendMoveTo", apiHtml);
 
     foreach (var assembly in assemblies)
       Assert.Contains($"<h2>{assembly.GetName().Name}</h2>", apiHtml);

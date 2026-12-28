@@ -62,9 +62,11 @@ public class LabelRenderable : Renderable
     }
   }
 
+  /// <summary>Resolves a CSS color, using the fallback for blank or transparent input.</summary>
   public static Rgba ParseColor(string? color, Rgba fallback)
     => string.IsNullOrWhiteSpace(color) || color == "transparent" ? fallback : Rgba.FromCss(color);
 
+  /// <summary>Returns the longest leading sequence of whole graphemes that fits the given columns.</summary>
   public static string TrimToWidth(string text, int width)
     => CellBuffer.TruncateToCellWidth(text, width);
 }

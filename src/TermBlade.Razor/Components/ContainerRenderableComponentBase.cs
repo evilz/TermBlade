@@ -11,8 +11,10 @@ public abstract class ContainerRenderableComponentBase<TRenderable> : Renderable
 {
   private readonly HashSet<string> _childIds = [];
 
+  /// <summary>Razor content mounted under this container.</summary>
   [Parameter] public RenderFragment? ChildContent { get; set; }
 
+  /// <inheritdoc />
   protected override void BuildRenderTree(RenderTreeBuilder builder)
   {
     if (ChildContent == null)

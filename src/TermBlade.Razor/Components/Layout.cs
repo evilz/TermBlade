@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Layout : ContainerAdapterComponentBase<LayoutRenderable>
 {
+  /// <inheritdoc />
   protected override LayoutRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

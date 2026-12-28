@@ -1,22 +1,32 @@
-# TermBlade performance guide
+# Measuring frame allocations
 
-Terminal applications are usually limited by terminal I/O, but the per-cell diff loop and text editing can still dominate CPU and allocation profiles.
+Run the benchmark from the repository root with the .NET 10 SDK.
 
-## Rendering checklist
+```sh
+dotnet run -c Release --file benchmarks/Frames.cs
+```
 
-- Render into a reusable frame representation.
-- Skip unchanged cells before formatting ANSI sequences.
-- Append directly to a reusable `StringBuilder`; do not create a `StringWriter` per cell.
-- Keep color and attribute state so repeated ANSI sequences are omitted.
-- Flush once per frame, not once per cell.
-- Preserve exact reset ordering when attributes change.
+Each scenario warms up for 500 iterations, then measures 2,000 iterations. The program reports elapsed microseconds and managed bytes allocated on the calling thread per iteration. Compare runs on the same machine and SDK.
 
-The ANSI append helpers exist for this hot path. The `TextWriter` helpers remain available for callers that already own a writer.
+## Results on Windows, .NET 10
 
-## Text and collections
+The baseline used the same benchmark with the renderer from commit `ac20056`. Values are mean bytes per iteration, rounded down to whole bytes.
 
-Use the rope-backed `EditBuffer` for repeated edits. Avoid converting the complete buffer to a string inside cursor loops. In renderables, LINQ is acceptable for setup and small collections, but prefer explicit loops in measured per-frame work. Do not replace dictionaries with `FrozenDictionary` unless construction is complete before lookup and profiling supports the trade-off.
+| Scenario | Baseline | After buffer and traversal reuse |
+| --- | ---: | ---: |
+| Unchanged 80 × 24 frame | 38,512 | 0 |
+| One alternating cell | 38,616 | 0 |
+| Alternating full background | 117,356 | 0 |
+| Traverse 50 zero-size children and draw one rounded border | 11,368 | 0 |
 
-## Measurement
+The first three scenarios use `Renderer` with `TextWriter.Null`. This runs the diff and ANSI formatting without terminal I/O. The last measures tree traversal and border drawing separately. These numbers exclude initialization, resizing, text reflow, full layout, Razor updates and terminal latency. They do not predict application frame rates.
 
-Correctness comes first. For a performance change, compare a representative frame with no changes, a sparse update, and a full update. Record allocations and elapsed time with a benchmark or profiler. A local allocation reduction is not evidence of an end-to-end speedup until terminal I/O and layout are included.
+## What to preserve
+
+- Compare cells before formatting. Append cursor moves, attributes, colors and graphemes to the reusable builder. When attributes change, reset them before reapplying colors.
+- Keep the caller's writable buffer stable in `Renderer`. In `CliRenderer`, reuse the previous frame as scratch space only after the diff completes.
+- Rebuild the ordered child list when children or their stacking order change. Preserve insertion order for equal `ZIndex` values.
+- Use the rope's line and offset queries for cursor movement. Request the whole document only when a caller needs the text.
+- Test both the exact first frame and a repeated frame. For application measurements, use a real terminal and include layout, input and scrolling.
+
+See [the rendering pipeline](architecture.md) for buffer ownership and event ordering.

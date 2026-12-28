@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class LiveDisplay : ContainerAdapterComponentBase<LiveDisplayRenderable>
 {
+  /// <inheritdoc />
   protected override LiveDisplayRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

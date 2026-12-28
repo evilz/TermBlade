@@ -5,18 +5,50 @@ namespace TermBlade.Core.Buffer
   /// <summary>
   /// Defines border style values.
   /// </summary>
-  public enum BorderStyle { Single, Double, Rounded, Heavy }
+  public enum BorderStyle
+  {
+    /// <summary>Thin box-drawing strokes.</summary>
+    Single,
+    /// <summary>Double horizontal and vertical strokes.</summary>
+    Double,
+    /// <summary>Thin strokes with rounded corners.</summary>
+    Rounded,
+    /// <summary>Thick horizontal and vertical strokes.</summary>
+    Heavy,
+  }
 
-  [Flags]
   /// <summary>
   /// Defines border sides values.
   /// </summary>
-  public enum BorderSides { None = 0, Top = 1, Right = 2, Bottom = 4, Left = 8, All = 15 }
+  [Flags]
+  public enum BorderSides
+  {
+    /// <summary>Draw no edges.</summary>
+    None = 0,
+    /// <summary>Include the first row.</summary>
+    Top = 1,
+    /// <summary>Include the last column.</summary>
+    Right = 2,
+    /// <summary>Include the last row.</summary>
+    Bottom = 4,
+    /// <summary>Include the first column.</summary>
+    Left = 8,
+    /// <summary>Include all four edges.</summary>
+    All = 15,
+  }
 
   /// <summary>
   /// Defines text alignment values.
   /// </summary>
-  public enum TextAlignment { Left, Center, Right }
+  public enum TextAlignment
+  {
+    /// <summary>Start at the left edge.</summary>
+    Left,
+    /// <summary>Center between the horizontal bounds.</summary>
+    Center,
+    /// <summary>End at the right edge.</summary>
+    Right,
+  }
 
   /// <summary>
   /// Represents border chars.

@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Grid : ContainerAdapterComponentBase<GridRenderable>
 {
+  /// <inheritdoc />
   protected override GridRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

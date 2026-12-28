@@ -48,7 +48,7 @@ public class MultiSelectRenderable : Renderable
   /// <summary>
   /// Multi select renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public MultiSelectRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -102,6 +102,7 @@ public class MultiSelectRenderable : Renderable
     if (CursorIndex >= _scrollOffset + h) _scrollOffset = CursorIndex - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;

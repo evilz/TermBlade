@@ -50,9 +50,10 @@ public class PieChartRenderable : Renderable
   /// <summary>
   /// Pie chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public PieChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -225,6 +226,7 @@ public class PieChartRenderable : Renderable
     return a;
   }
 
+  /// <summary>Measures the columns reserved for legend entries.</summary>
   protected int GetLegendWidth()
   {
     int legendWidth = 0;
@@ -236,5 +238,6 @@ public class PieChartRenderable : Renderable
     return legendWidth > 0 ? legendWidth + 2 : 0; // gap
   }
 
+  /// <summary>Returns the slice label or its one-based fallback name.</summary>
   protected string GetLegendLabel(int index) => Data[index].Label ?? $"Slice {index + 1}";
 }

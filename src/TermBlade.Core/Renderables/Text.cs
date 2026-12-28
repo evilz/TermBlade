@@ -98,6 +98,7 @@ public class TextRenderable : Renderable
     if (opts.Height != null) SetInitialHeight(opts.Height);
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -106,19 +107,34 @@ public class TextRenderable : Renderable
     var fg = Fg != null ? Rgba.FromCss(Fg) : Rgba.FromInts(255, 255, 255);
     var bg = Bg != null ? Rgba.FromCss(Bg) : Rgba.FromValues(0, 0, 0, 0);
 
-    var lines = Wrap ? WrapText(Content, w) : Content.Split('\n').ToList();
-
-    for (int i = 0; i < lines.Count && i < h; i++)
+    var previousClip = buffer.Clip;
+    try
     {
-      var line = lines[i];
-      int lineWidth = CellBuffer.GetTextWidth(line.AsSpan());
-      int drawX = x;
-      if (TextAlign == "center")
-        drawX = x + Math.Max(0, (w - lineWidth) / 2);
-      else if (TextAlign == "right")
-        drawX = x + Math.Max(0, w - lineWidth);
+      buffer.IntersectClip(x, y, w, h);
+      if (!Content.Contains('\n') && (!Wrap || CellBuffer.GetTextWidth(Content) <= w))
+      {
+        DrawLine(Content, 0);
+        return;
+      }
 
-      buffer.DrawText(drawX, y + i, line, fg, bg, Attributes);
+      IReadOnlyList<string> lines = Wrap ? WrapText(Content, w) : Content.Split('\n');
+      for (int i = 0; i < lines.Count && i < h; i++)
+        DrawLine(lines[i], i);
+    }
+    finally
+    {
+      buffer.Clip = previousClip;
+    }
+
+    void DrawLine(string line, int row)
+    {
+      int offset = TextAlign switch
+      {
+        "center" => Math.Max(0, (w - CellBuffer.GetTextWidth(line)) / 2),
+        "right" => Math.Max(0, w - CellBuffer.GetTextWidth(line)),
+        _ => 0
+      };
+      buffer.DrawText(x + offset, y + row, line, fg, bg, Attributes);
     }
   }
 

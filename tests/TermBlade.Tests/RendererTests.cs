@@ -9,6 +9,45 @@ namespace TermBlade.Tests;
 public class RendererTests
 {
   [Fact]
+  public void ShutdownAndDisposeRestoreTheScreenOnce()
+  {
+    using var output = new StringWriter();
+    var renderer = new Renderer(1, 1, output);
+    renderer.Initialize();
+    renderer.Shutdown();
+    renderer.Shutdown();
+    renderer.Dispose();
+    renderer.Dispose();
+    Assert.Equal(AnsiCodes.SwitchToAlternate + AnsiCodes.HideCursor + AnsiCodes.ClearAndHome
+        + AnsiCodes.ShowCursor + AnsiCodes.SwitchToMain + AnsiCodes.Reset, output.ToString());
+  }
+
+  [Fact]
+  public void FailedFlushLeavesTheFramePending()
+  {
+    using var output = new FailFirstFlush();
+    using var renderer = new Renderer(1, 1, output);
+    renderer.GetFrameBuffer().SetCell(0, 0, 'X', default, default);
+    Assert.Throws<IOException>(() => renderer.Render());
+    var first = output.ToString();
+    Assert.Contains('X', first);
+    output.GetStringBuilder().Clear();
+    renderer.Render();
+    Assert.Equal(first, output.ToString());
+  }
+
+  private sealed class FailFirstFlush : StringWriter
+  {
+    private bool _failed;
+    public override void Flush()
+    {
+      if (_failed) return;
+      _failed = true;
+      throw new IOException("Simulated flush failure");
+    }
+  }
+
+  [Fact]
   public void Render_GraphemeClusterHasExactAnsiFrameAndIsUnchangedOnSecondRender()
   {
     using var output = new StringWriter();

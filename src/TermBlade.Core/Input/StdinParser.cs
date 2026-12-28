@@ -140,7 +140,7 @@ public class StdinParser
       {
         Name = ch,
         Key = ch,
-        Char = ch[0]
+        Char = ch.Length == 1 ? ch[0] : null
       });
     }
     _buf.RemoveRange(0, charLen);

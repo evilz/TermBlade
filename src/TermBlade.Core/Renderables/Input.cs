@@ -1,6 +1,7 @@
 using TermBlade.Core.Ansi;
 using TermBlade.Core.Buffer;
 using TermBlade.Core.Input;
+using TermBlade.Core.Text;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -54,16 +55,15 @@ public class InputOptions
 public class InputRenderable : Renderable
 {
   /// <summary>
-  /// Member.
+  /// Text in the field. MaxLength counts UTF-16 code units and truncates at grapheme boundaries.
   /// </summary>
   public string Value
   {
     get;
     set
     {
-      field = MaxLength.HasValue && value.Length > MaxLength.Value ? value[..MaxLength.Value] : value;
-      _cursorPos = Math.Min(_cursorPos, field.Length);
-      _scrollOffset = field.Length > 0 ? Math.Min(_scrollOffset, field.Length - 1) : 0;
+      field = MaxLength.HasValue && value.Length > MaxLength.Value ? value[..TextElements.Floor(value, MaxLength.Value)] : value;
+      _cursorPos = TextElements.Floor(field, _cursorPos);
       RequestRender();
     }
   } = "";
@@ -93,7 +93,6 @@ public class InputRenderable : Renderable
   public int? MaxLength { get; set; }
 
   private int _cursorPos = 0;
-  private int _scrollOffset = 0;
 
   /// <summary>
   /// Input renderable.
@@ -142,8 +141,9 @@ public class InputRenderable : Renderable
       case "backspace":
         if (_cursorPos > 0)
         {
-          var newValue = Value[..(_cursorPos - 1)] + Value[_cursorPos..];
-          _cursorPos--;
+          int previous = TextElements.Floor(Value, _cursorPos - 1);
+          var newValue = Value.Remove(previous, _cursorPos - previous);
+          _cursorPos = previous;
           Value = newValue;
           Emit("input", Value);
         }
@@ -151,15 +151,15 @@ public class InputRenderable : Renderable
       case "delete":
         if (_cursorPos < Value.Length)
         {
-          Value = Value[.._cursorPos] + Value[(_cursorPos + 1)..];
+          Value = Value[.._cursorPos] + Value[TextElements.Next(Value, _cursorPos)..];
           Emit("input", Value);
         }
         break;
       case "left":
-        if (_cursorPos > 0) { _cursorPos--; RequestRender(); }
+        if (_cursorPos > 0) { _cursorPos = TextElements.Floor(Value, _cursorPos - 1); RequestRender(); }
         break;
       case "right":
-        if (_cursorPos < Value.Length) { _cursorPos++; RequestRender(); }
+        if (_cursorPos < Value.Length) { _cursorPos = TextElements.Next(Value, _cursorPos); RequestRender(); }
         break;
       case "home":
         _cursorPos = 0; RequestRender();
@@ -168,20 +168,18 @@ public class InputRenderable : Renderable
         _cursorPos = Value.Length; RequestRender();
         break;
       default:
-        if (key.Char.HasValue && !key.Ctrl && !key.Alt)
+        if (key.InputText is { } text && (MaxLength == null || Value.Length + text.Length <= MaxLength.Value))
         {
-          if (MaxLength == null || Value.Length < MaxLength.Value)
-          {
-            var newValue = Value[.._cursorPos] + key.Char.Value + Value[_cursorPos..];
-            _cursorPos++;
-            Value = newValue;
-            Emit("input", Value);
-          }
+          var newValue = Value.Insert(_cursorPos, text);
+          _cursorPos += text.Length;
+          Value = newValue;
+          Emit("input", Value);
         }
         break;
     }
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = Math.Max(1, ComputedHeight);
@@ -200,25 +198,8 @@ public class InputRenderable : Renderable
     }
     else
     {
-      // Scroll the view so cursor is visible
-      if (_cursorPos - _scrollOffset >= w) _scrollOffset = _cursorPos - w + 1;
-      if (_cursorPos < _scrollOffset) _scrollOffset = _cursorPos;
-
-      var visible = Value.Length > _scrollOffset ? Value[_scrollOffset..] : "";
-      visible = CellBuffer.TruncateToCellWidth(visible, w);
-      buffer.DrawText(x, y, visible, fg, bg);
-
-      // Draw cursor
-      if (Focused)
-      {
-        int cursorScreenX = x + _cursorPos - _scrollOffset;
-        if (cursorScreenX >= x && cursorScreenX < x + w)
-        {
-          var cursorBg = CursorColor != null ? Rgba.FromCss(CursorColor) : Rgba.FromInts(255, 255, 255);
-          char cursorChar = _cursorPos < Value.Length ? Value[_cursorPos] : ' ';
-          buffer.SetCell(cursorScreenX, y, cursorChar, bg, cursorBg);
-        }
-      }
+      var cursorBg = CursorColor != null ? Rgba.FromCss(CursorColor) : Rgba.FromInts(255, 255, 255);
+      EditableLine.Draw(buffer, x, y, w, Value, Focused ? _cursorPos : -1, fg, bg, cursorBg);
     }
   }
 }

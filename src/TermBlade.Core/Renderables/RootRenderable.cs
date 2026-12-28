@@ -11,7 +11,7 @@ public class RootRenderable : Renderable
   /// <summary>
   /// Root renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host that supplies the initial terminal dimensions.</param>
   public RootRenderable(CliRenderer renderer) : base(renderer)
   {
     Id = "root";
@@ -19,6 +19,7 @@ public class RootRenderable : Renderable
     LayoutNode.Height = LayoutDimension.Fixed(renderer.TerminalHeight);
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime) { }
 
   /// <summary>

@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Padder : ContainerAdapterComponentBase<PadderRenderable>
 {
+  /// <inheritdoc />
   protected override PadderRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

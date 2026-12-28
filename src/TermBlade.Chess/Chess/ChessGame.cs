@@ -1,10 +1,34 @@
 namespace TermBlade.Chess.Chess;
 
 /// <summary>Types of chess pieces.</summary>
-public enum PieceType { None, Pawn, Knight, Bishop, Rook, Queen, King }
+public enum PieceType
+{
+  /// <summary>An empty board square.</summary>
+  None,
+  /// <summary>Pawn, eligible for promotion on the final rank.</summary>
+  Pawn,
+  /// <summary>Knight, which jumps over intervening pieces.</summary>
+  Knight,
+  /// <summary>Bishop, which moves diagonally.</summary>
+  Bishop,
+  /// <summary>Rook, which moves along ranks or files.</summary>
+  Rook,
+  /// <summary>Queen, which combines rook and bishop movement.</summary>
+  Queen,
+  /// <summary>King, which must stay out of check.</summary>
+  King,
+}
 
 /// <summary>Color of a chess piece or player.</summary>
-public enum PieceColor { None, White, Black }
+public enum PieceColor
+{
+  /// <summary>An unoccupied square has no side.</summary>
+  None,
+  /// <summary>The side that moves first.</summary>
+  White,
+  /// <summary>The side that moves second.</summary>
+  Black,
+}
 
 /// <summary>Immutable value representing a single chess piece (or empty square).</summary>
 public readonly record struct ChessPiece(PieceType Type, PieceColor Color)

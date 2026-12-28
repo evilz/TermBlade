@@ -117,7 +117,7 @@ public class TreeViewRenderable : Renderable
   /// <summary>
   /// Tree view renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TreeViewRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -424,6 +424,7 @@ public class TreeViewRenderable : Renderable
       _scrollOffset = _selectedIndex - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (_dirty) RebuildFlatList();

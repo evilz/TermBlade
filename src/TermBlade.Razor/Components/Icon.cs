@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Icon : LabelRenderableComponentBase<IconRenderable>
 {
+  /// <inheritdoc />
   protected override IconRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

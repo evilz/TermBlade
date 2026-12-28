@@ -43,6 +43,16 @@ jobs:
       - name: Run tests
         run: dotnet test --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage"
 
+      - name: Verify API reference against compiled assemblies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          dotnet run --file tools/ApiReference.cs -- Release
+          git diff --exit-code -- docs/api.html docs/components.html
+
+      - name: Verify published package examples and local tool installation
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tests/check-examples.py
+
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4

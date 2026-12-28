@@ -32,11 +32,12 @@ public sealed class SegmentedTextRenderable : Renderable
   /// <summary>
   /// Segmented text renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SegmentedTextRenderable(CliRenderer? renderer) : base(renderer)
   {
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     var x = ScreenX;

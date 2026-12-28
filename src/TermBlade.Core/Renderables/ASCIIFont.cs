@@ -4,11 +4,11 @@ using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
 
-[SuppressMessage("Naming", "S101:Types should be named in PascalCase", Justification = "Public API keeps the established ASCII acronym casing.")]
-[SuppressMessage("Design", "S1192:String literals should not be duplicated", Justification = "Glyph rows are intentionally repeated in this compact font data table.")]
 /// <summary>
 /// Represents asciifont renderable.
 /// </summary>
+[SuppressMessage("Naming", "S101:Types should be named in PascalCase", Justification = "Public API keeps the established ASCII acronym casing.")]
+[SuppressMessage("Design", "S1192:String literals should not be duplicated", Justification = "Glyph rows are intentionally repeated in this compact font data table.")]
 public class ASCIIFontRenderable : Renderable
 {
   /// <summary>
@@ -136,7 +136,7 @@ public class ASCIIFontRenderable : Renderable
   /// <summary>
   /// Asciifont renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public ASCIIFontRenderable(CliRenderer? renderer) : base(renderer) { }
 
   /// <summary>
@@ -211,6 +211,7 @@ public class ASCIIFontRenderable : Renderable
   /// </summary>
   public static IReadOnlyList<string> SupportedFonts { get; } = new[] { "tiny", "block", "shade", "slick" };
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;

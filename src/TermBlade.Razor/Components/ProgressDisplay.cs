@@ -9,9 +9,12 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class ProgressDisplay : RenderableComponentBase<ProgressDisplayRenderable>
 {
+  /// <summary>Completion fraction between zero and one.</summary>
   [Parameter] public double Value { get; set; }
 
+  /// <inheritdoc />
   protected override ProgressDisplayRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(ProgressDisplayRenderable renderable) => renderable.Value = Value;
 }

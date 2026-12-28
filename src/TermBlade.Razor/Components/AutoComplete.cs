@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class AutoComplete : SelectionPromptBase<AutoCompleteRenderable>
 {
+  /// <inheritdoc />
   protected override AutoCompleteRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

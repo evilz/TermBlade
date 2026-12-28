@@ -24,12 +24,13 @@ public class FrameBufferRenderable : Renderable
   /// </summary>
   /// <param name="renderer">The renderer value.</param>
   /// <param name="pixelWidth">The pixelWidth value.</param>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="pixelHeight">Number of pixel rows.</param>
+  /// <exception cref="ArgumentOutOfRangeException">The dimensions are nonpositive or exceed array limits.</exception>
   public FrameBufferRenderable(CliRenderer? renderer, int pixelWidth, int pixelHeight) : base(renderer)
   {
     BufferWidth = pixelWidth;
     BufferHeight = pixelHeight;
-    _pixels = new Rgba[pixelWidth * pixelHeight];
+    _pixels = new Rgba[Buffer.CellBuffer.ValidateSize(pixelWidth, pixelHeight)];
     Clear(Rgba.FromInts(0, 0, 0));
   }
 
@@ -111,6 +112,7 @@ public class FrameBufferRenderable : Renderable
     }
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int sx = ScreenX, sy = ScreenY, w = ComputedWidth, h = ComputedHeight;

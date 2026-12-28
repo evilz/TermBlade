@@ -43,25 +43,44 @@ namespace TermBlade.Core.Buffer
     /// <param name="height">The height value.</param>
     /// <param name="id">The id value.</param>
     /// <param name="respectAlpha">The respectAlpha value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Dimensions must be positive and the cell count must fit in an array.</exception>
     public CellBuffer(int width, int height, string? id = null, bool respectAlpha = false)
     {
-      if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-      if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
+      int count = ValidateSize(width, height);
       Id = id ?? $"fb_{System.Threading.Interlocked.Increment(ref _idSeq)}";
       Width = width;
       Height = height;
       RespectAlpha = respectAlpha;
-      _cells = new Cell[width * height];
+      _cells = new Cell[count];
       FillAll(Rgba.FromInts(0, 0, 0));
     }
 
     /// <summary>
-    /// Create.
+    /// Creates a cleared buffer owned by the caller.
     /// </summary>
-    /// <param name="width">The width value.</param>
-    /// <param name="height">The height value.</param>
+    /// <param name="width">Number of terminal columns.</param>
+    /// <param name="height">Number of terminal rows.</param>
+    /// <param name="id">Optional identifier for diagnostics.</param>
+    /// <param name="respectAlpha">Blend semi-transparent source cells when copying frames.</param>
+    /// <returns>A new buffer. Dispose it after the last frame.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Dimensions must be positive and the cell count must fit in an array.</exception>
     public static CellBuffer Create(int width, int height, string? id = null, bool respectAlpha = false)
         => new CellBuffer(width, height, id, respectAlpha);
+
+    internal static int ValidateSize(int width, int height)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+      if ((long)width * height > Array.MaxLength)
+        throw new ArgumentOutOfRangeException(nameof(height), "The cell count exceeds the maximum array length.");
+      return width * height;
+    }
+
+    internal void CopyFrameTo(CellBuffer destination)
+    {
+      Guard();
+      _cells.AsSpan().CopyTo(destination._cells);
+    }
 
     // ── guard ─────────────────────────────────────────────────────────────────
 
@@ -106,12 +125,14 @@ namespace TermBlade.Core.Buffer
     }
 
     /// <summary>
-    /// Set cell.
+    /// Writes a Unicode scalar at a zero-based column and row. Coordinates outside the buffer are ignored.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The code point is not a Unicode scalar.</exception>
     public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg,
                         TextAttributes attrs = TextAttributes.None)
     {
       Guard();
+      if (!Rune.IsValid(codepoint)) throw new ArgumentOutOfRangeException(nameof(codepoint));
       if (!InBounds(x, y)) return;
       _cells[y * Width + x] = new Cell { Codepoint = codepoint, Fg = fg, Bg = bg, Attributes = attrs };
     }
@@ -336,11 +357,12 @@ namespace TermBlade.Core.Buffer
     /// </summary>
     /// <param name="width">The width value.</param>
     /// <param name="height">The height value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Dimensions must be positive and the cell count must fit in an array.</exception>
     public void Resize(int width, int height)
     {
       Guard();
       if (Width == width && Height == height) return;
-      var newCells = new Cell[width * height];
+      var newCells = new Cell[ValidateSize(width, height)];
       var empty = Cell.Empty(Rgba.FromInts(0, 0, 0));
       for (int i = 0; i < newCells.Length; i++) newCells[i] = empty;
       for (int fy = 0; fy < Math.Min(Height, height); fy++)
@@ -385,7 +407,7 @@ namespace TermBlade.Core.Buffer
         {
           var cell = _cells[fy * Width + fx];
           if (cell.Codepoint == 0) continue; // continuation cell
-          sb.Append(cell.Grapheme ?? char.ConvertFromUtf32(cell.Codepoint));
+          cell.AppendTo(sb);
         }
         if (addLineBreaks && fy < Height - 1) sb.Append('\n');
       }

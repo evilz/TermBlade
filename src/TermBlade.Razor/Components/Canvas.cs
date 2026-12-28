@@ -9,6 +9,8 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Canvas : RenderableComponentBase<CanvasRenderable>
 {
+  /// <inheritdoc />
   protected override CanvasRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
+  /// <inheritdoc />
   protected override void ApplyParameters(CanvasRenderable renderable) { }
 }

@@ -179,7 +179,9 @@ public readonly struct Rgba : IEquatable<Rgba>
   }
 
   /// <summary>Parse a CSS color name or hex string.</summary>
-  public static Rgba FromCss(string name) => name.ToLowerInvariant() switch
+  public static Rgba FromCss(string name) => NamedColor(name) ?? FromHex(name);
+
+  internal static Rgba? NamedColor(string name) => name.ToLowerInvariant() switch
   {
     "transparent" => FromValues(0f, 0f, 0f, 0f),
     "black" => FromHex("#000000"),
@@ -192,18 +194,14 @@ public readonly struct Rgba : IEquatable<Rgba>
     "magenta" or "fuchsia" => FromHex("#FF00FF"),
     "silver" => FromHex("#C0C0C0"),
     "gray" or "grey" => FromHex("#808080"),
-    _ => FromHex(name),
+    _ => null,
   };
 
   // ── conversion helpers ────────────────────────────────────────────────────
 
   /// <summary>
-  /// Public.
+  /// Returns the red, green, blue and alpha channels as bytes.
   /// </summary>
-  /// <param name="R">The R value.</param>
-  /// <param name="G">The G value.</param>
-  /// <param name="B">The B value.</param>
-  /// <param name="ToInts(">The ToInts( value.</param>
   public (byte R, byte G, byte B, byte A) ToInts() =>
     (RedByte, GreenByte, BlueByte, AlphaByte);
 
@@ -268,7 +266,8 @@ public readonly struct Rgba : IEquatable<Rgba>
   /// <summary>
   /// Gets the equals.
   /// </summary>
-  /// <param name="a">The a value.</param>
+  /// <param name="a">Left color including color intent.</param>
+  /// <param name="b">Right color including color intent.</param>
   public static bool operator ==(Rgba a, Rgba b) => a.Equals(b);
   /// <summary>
   /// Equals.

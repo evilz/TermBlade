@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class MessageBox : ContainerAdapterComponentBase<MessageBoxRenderable>
 {
+  /// <inheritdoc />
   protected override MessageBoxRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

@@ -6,37 +6,65 @@ namespace TermBlade.Core.Ansi
   public static class AnsiCodes
   {
     // ── cursor / screen control ───────────────────────────────────────────────
+    /// <summary>Restore default colors and text attributes.</summary>
     public const string Reset = "\x1b[0m";
+    /// <summary>Erase the screen without moving the cursor.</summary>
     public const string Clear = "\x1b[2J";
+    /// <summary>Move to column one of the first row.</summary>
     public const string Home = "\x1b[H";
+    /// <summary>Move home and erase the screen.</summary>
     public const string ClearAndHome = "\x1b[H\x1b[2J";
+    /// <summary>Erase from the cursor through the end of its row.</summary>
     public const string EraseToEndOfLine = "\x1b[K";
+    /// <summary>Hide the terminal cursor until it is shown again.</summary>
     public const string HideCursor = "\x1b[?25l";
+    /// <summary>Make the terminal cursor visible.</summary>
     public const string ShowCursor = "\x1b[?25h";
+    /// <summary>Restore the terminal cursor shape.</summary>
     public const string DefaultCursorStyle = "\x1b[0 q";
+    /// <summary>Save the cursor and enter the alternate screen.</summary>
     public const string SwitchToAlternate = "\x1b[?1049h";
+    /// <summary>Return to the main screen and restore the cursor.</summary>
     public const string SwitchToMain = "\x1b[?1049l";
+    /// <summary>Save the cursor position for a later restore.</summary>
     public const string SaveCursor = "\x1b[s";
+    /// <summary>Move to the previously saved cursor position.</summary>
     public const string RestoreCursor = "\x1b[u";
+    /// <summary>Restore the terminal cursor color.</summary>
     public const string ResetCursorColor = "\x1b]112\x07";
+    /// <summary>Restore the terminal background color.</summary>
     public const string ResetTerminalBg = "\x1b]111\x07";
 
     // ── text attributes ───────────────────────────────────────────────────────
+    /// <summary>Enable bold or increased text intensity.</summary>
     public const string Bold = "\x1b[1m";
+    /// <summary>Request reduced intensity for subsequent text.</summary>
     public const string Dim = "\x1b[2m";
+    /// <summary>Enable italics on supporting terminals.</summary>
     public const string Italic = "\x1b[3m";
+    /// <summary>Underline the following text.</summary>
     public const string Underline = "\x1b[4m";
+    /// <summary>Request blinking on supporting terminals.</summary>
     public const string Blink = "\x1b[5m";
+    /// <summary>Exchange the foreground and background colors.</summary>
     public const string Inverse = "\x1b[7m";
+    /// <summary>Conceal subsequent text without removing its cells.</summary>
     public const string Hidden = "\x1b[8m";
+    /// <summary>Draw a line through subsequent text.</summary>
     public const string Strikethrough = "\x1b[9m";
 
     // ── cursor styles ─────────────────────────────────────────────────────────
+    /// <summary>Select a steady block cursor.</summary>
     public const string CursorBlock = "\x1b[2 q";
+    /// <summary>Select a blinking block cursor.</summary>
     public const string CursorBlockBlink = "\x1b[1 q";
+    /// <summary>Select a steady vertical bar cursor.</summary>
     public const string CursorLine = "\x1b[6 q";
+    /// <summary>Select a blinking vertical bar cursor.</summary>
     public const string CursorLineBlink = "\x1b[5 q";
+    /// <summary>Select a steady underline cursor.</summary>
     public const string CursorUnderline = "\x1b[4 q";
+    /// <summary>Select a blinking underline cursor.</summary>
     public const string CursorUnderlineBlink = "\x1b[3 q";
 
     // ── positioning ───────────────────────────────────────────────────────────
@@ -56,6 +84,7 @@ namespace TermBlade.Core.Ansi
     /// </summary>
     /// <param name="index">The index value.</param>
     public static string FgIndexed(byte index) => $"\x1b[38;5;{index}m";
+    /// <summary>Restore the default foreground without changing the background.</summary>
     public const string FgDefault = "\x1b[39m";
     /// <summary>
     /// Gets the bg color.
@@ -69,6 +98,7 @@ namespace TermBlade.Core.Ansi
     /// </summary>
     /// <param name="index">The index value.</param>
     public static string BgIndexed(byte index) => $"\x1b[48;5;{index}m";
+    /// <summary>Restore the default background without changing the foreground.</summary>
     public const string BgDefault = "\x1b[49m";
     /// <summary>
     /// Gets the cursor color.

@@ -27,6 +27,19 @@ namespace TermBlade.Core.Buffer
     /// </summary>
     public TextAttributes Attributes { get; set; }
 
+    internal readonly void AppendTo(System.Text.StringBuilder output)
+    {
+      if (Codepoint == 0) return;
+      if (Grapheme != null) output.Append(Grapheme);
+      else if (Codepoint <= char.MaxValue) output.Append((char)Codepoint);
+      else
+      {
+        Span<char> pair = stackalloc char[2];
+        new System.Text.Rune(Codepoint).EncodeToUtf16(pair);
+        output.Append(pair);
+      }
+    }
+
     /// <summary>
     /// Empty.
     /// </summary>

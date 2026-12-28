@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "src/TermBlade.Core/**"
+      - "src/TermBlade.Razor/**"
+      - "samples/TermBlade.Gallery/Components/Demos/**"
   workflow_dispatch:
 
 permissions:
@@ -34,13 +37,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: docs/TermBlade.Docs.Wasm/package-lock.json
 
       - name: Install WASM npm dependencies
         working-directory: docs/TermBlade.Docs.Wasm
         run: npm ci --ignore-scripts
+
+      - name: Check documentation dependencies and TypeScript
+        working-directory: docs/TermBlade.Docs.Wasm
+        run: |
+          npm audit --audit-level=high
+          npm run typecheck
 
       - name: Build WASM xterm.js bundle
         working-directory: docs/TermBlade.Docs.Wasm
@@ -53,7 +62,7 @@ jobs:
         run: |
           mkdir -p pages-output
           cp -r docs/. pages-output/
-          rm -rf pages-output/TermBlade.Docs.Wasm/node_modules
+          rm -rf pages-output/TermBlade.Docs.Wasm
           rm -rf pages-output/wasm
           cp -r publish/wwwroot pages-output/wasm
 

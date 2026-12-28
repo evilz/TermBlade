@@ -9,9 +9,12 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public abstract class SelectionPromptBase<TRenderable> : RenderableComponentBase<TRenderable> where TRenderable : SelectionPromptRenderable
 {
+  /// <summary>Choices presented in display order.</summary>
   [Parameter] public List<SelectOption> Options { get; set; } = [];
+  /// <summary>Zero-based index of the selected item.</summary>
   [Parameter] public int SelectedIndex { get; set; }
 
+  /// <inheritdoc />
   protected override void ApplyParameters(TRenderable renderable)
   {
     renderable.Options = Options;

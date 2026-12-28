@@ -10,6 +10,9 @@ public sealed class FakeShell
 {
   private readonly Dictionary<string, ITerminalCommand> _commands = new(StringComparer.OrdinalIgnoreCase);
   private readonly StringBuilder _inputBuffer = new();
+  private enum EscapeState { None, Escape, Sequence }
+  private EscapeState _escape;
+  private bool _afterCr;
   private ITerminalOutput _output = null!;
 
   public string Prompt { get; set; } = "\x1b[38;2;0;200;100mtermblade\x1b[0m \x1b[38;2;100;100;255m❯\x1b[0m ";
@@ -49,6 +52,29 @@ public sealed class FakeShell
   {
     foreach (var ch in data)
     {
+      bool skipLf = _afterCr && ch == '\n';
+      _afterCr = ch == '\r';
+      if (skipLf) continue;
+
+      // xterm may deliver a CSI or SS3 key in multiple onData calls.
+      // Ignore navigation keys in this append-only command line.
+      if (ch == '\u001b')
+      {
+        _escape = EscapeState.Escape;
+        continue;
+      }
+      if (_escape == EscapeState.Escape)
+      {
+        _escape = ch is '[' or 'O' ? EscapeState.Sequence : EscapeState.None;
+        if (_escape == EscapeState.Sequence) continue;
+      }
+      else if (_escape == EscapeState.Sequence)
+      {
+        if (ch is >= ' ' and <= '?') continue;
+        _escape = EscapeState.None;
+        if (ch is >= '@' and <= '~') continue;
+      }
+
       switch (ch)
       {
         case '\r': // Enter

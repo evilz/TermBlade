@@ -13,6 +13,7 @@ public class DoughnutChartRenderable : PieChartRenderable
   /// <summary>Inner radius as a fraction of the outer radius (0–1). Defaults to 0.5.</summary>
   public double InnerRadius { get; set; } = 0.5;
 
+  /// <inheritdoc />
   protected override double InnerRadiusRatio => Math.Clamp(InnerRadius, 0, 0.95);
 
   /// <summary>Optional center label displayed in the doughnut hole.</summary>
@@ -24,9 +25,10 @@ public class DoughnutChartRenderable : PieChartRenderable
   /// <summary>
   /// Doughnut chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public DoughnutChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     base.RenderSelf(buffer, deltaTime);

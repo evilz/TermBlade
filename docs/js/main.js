@@ -23,6 +23,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Only add tab stops when an example or table actually overflows.
+  const scrollRegions = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const scrollable = target.clientWidth > 0 &&
+        (target.scrollWidth > target.clientWidth || target.scrollHeight > target.clientHeight);
+      if (!scrollable) {
+        target.removeAttribute('tabindex');
+        target.removeAttribute('role');
+        target.removeAttribute('aria-label');
+        continue;
+      }
+
+      const section = target.closest('.api-type, .component-section, .step, .tutorial-step');
+      const heading = section?.querySelector('h2, h3')?.textContent.trim();
+      const label = target.closest('.component-block')?.querySelector('h3')?.textContent.trim()
+        || (target.matches('.table-wrapper') ? 'Table' : 'Code example');
+      target.tabIndex = 0;
+      target.setAttribute('role', 'group');
+      target.setAttribute('aria-label', [heading, label].filter(Boolean).join(' — '));
+    }
+  });
+  document.querySelectorAll('pre, .table-wrapper, .terminal-body').forEach(element => scrollRegions.observe(element));
+
   // Smooth scroll for anchor links
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', (e) => {
