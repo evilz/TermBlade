@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -51,9 +52,10 @@ public class CandlestickChartRenderable : Renderable
   /// <summary>
   /// Candlestick chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public CandlestickChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -202,7 +204,7 @@ public class CandlestickChartRenderable : Renderable
         var candle = Data[dataIdx];
         string label = candle.Label ?? (dataIdx + 1).ToString();
         int lx = chartX + (int)(ratio * (visibleCandles - 1)) * totalCandleWidth;
-        lx = Math.Min(lx, x + w - label.Length);
+        lx = Math.Min(lx, x + w - CellBuffer.GetTextWidth(label.AsSpan()));
         buffer.DrawText(lx, labelY, label, labelFg, bg);
       }
     }

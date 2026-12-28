@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TermBlade — Razor-sharp Terminal UIs</title>
+  <title>TermBlade — Terminal interfaces</title>
   <meta name="description" content="TermBlade is a terminal UI core library for .NET 10. Cell-based rendering, ANSI support, styled text, rope-backed editor, plugin architecture." />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/style.css" />
@@ -39,7 +39,7 @@
     <div class="container hero-content">
       <img src="img/favicon.svg" alt="" class="hero-mark" />
       <h1 class="hero-title">Term<span class="accent">Blade</span></h1>
-      <p class="hero-tagline">Razor-sharp Terminal UIs for .NET 10</p>
+      <p class="hero-tagline">Terminal interfaces for .NET 10</p>
       <p class="hero-description">
         A cell-based rendering engine with ANSI escape sequence support, styled text,
         a rope-backed edit buffer with full undo/redo, Razor component hosting, and a plugin architecture.
@@ -65,9 +65,9 @@
   <section class="section learning-hub" aria-label="Choose a learning path">
     <div class="container">
       <div class="section-heading">
-        <p class="eyebrow">Start where you are</p>
-        <h2 class="section-title">A clear path from install to application</h2>
-        <p>Choose a guided tutorial, a task-focused recipe, or a runnable repository example. The component gallery remains the complete visual reference.</p>
+        <p class="eyebrow">Documentation</p>
+        <h2 class="section-title">Build a terminal app</h2>
+        <p>Follow the Razor tutorial, look up a component or run an example from the repository.</p>
       </div>
       <div class="learning-grid">
         <a class="learning-card" href="learn.html">
@@ -85,7 +85,7 @@
         <a class="learning-card" href="examples.html">
           <span class="learning-icon">03</span>
           <h3>Run an example</h3>
-          <p>Use the existing Core, Razor, gallery, chess, CSV viewer, and file manager examples.</p>
+          <p>Run the gallery, CSV viewer, chess game or file manager.</p>
           <span>Browse examples →</span>
         </a>
       </div>
@@ -135,63 +135,35 @@
   <section id="quickstart" class="section section-alt">
     <div class="container">
       <h2 class="section-title">Quick Start</h2>
-      <p>TermBlade offers two approaches to build terminal UIs. Use <strong>TermBlade.Core</strong> for low-level, imperative drawing with full control over cells, colors, and ANSI sequences. Use <strong>TermBlade.Razor</strong> for a declarative, component-based experience with familiar Razor syntax.</p>
-
-      <h3>Option A — Core API</h3>
-
+      <p>Use a .NET 10 console project for a plain text frame. For an interactive app, follow the <a href="learn.html">Razor tutorial</a>.</p>
       <div class="step">
-        <h3><span class="step-number">1</span> Install the package</h3>
-        <pre class="code-block"><code>dotnet add package TermBlade.Core</code></pre>
+        <h3>Create the console project</h3>
+        <pre class="code-block"><code>dotnet new console -n HelloBlade -f net10.0
+cd HelloBlade
+dotnet add package TermBlade.Core</code></pre>
       </div>
-
       <div class="step">
-        <h3><span class="step-number">2</span> Draw your first UI</h3>
-        <pre class="code-block"><code><span class="kw">using</span> TermBlade.Core.Ansi;
-<span class="kw">using</span> TermBlade.Core.Buffer;
+        <h3>Replace Program.cs</h3>
+        <pre class="code-block"><code>using System.Text;
+using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 
-<span class="kw">using var</span> buf = CellBuffer.Create(<span class="num">60</span>, <span class="num">20</span>);
-<span class="kw">var</span> bg     = Rgba.FromInts(<span class="num">0</span>,   <span class="num">0</span>,   <span class="num">0</span>);
-<span class="kw">var</span> fg     = Rgba.FromInts(<span class="num">255</span>, <span class="num">255</span>, <span class="num">255</span>);
-<span class="kw">var</span> accent = Rgba.FromInts(<span class="num">0</span>,   <span class="num">200</span>, <span class="num">255</span>);
-
-buf.Clear(bg);
-buf.DrawBox(<span class="num">0</span>, <span class="num">0</span>, <span class="num">60</span>, <span class="num">20</span>, accent, bg, BorderStyle.Rounded, BorderSides.All,
-            fill: <span class="kw">true</span>, title: <span class="str">" My App "</span>);
-buf.DrawText(<span class="str">"Hello from TermBlade!"</span>, <span class="num">4</span>, <span class="num">3</span>, fg, bg);</code></pre>
+Console.OutputEncoding = Encoding.UTF8;
+using var buffer = CellBuffer.Create(26, 3);
+var fg = Rgba.FromInts(255, 255, 255);
+var bg = Rgba.FromInts(0, 0, 0);
+buffer.DrawBox(0, 0, 26, 3, fg, bg);
+buffer.DrawText("Hello from TermBlade!", 2, 1, fg, bg);
+Console.WriteLine(Encoding.UTF8.GetString(buffer.GetRealCharBytes(true)));</code></pre>
       </div>
-
       <div class="step">
-        <h3><span class="step-number">3</span> Build &amp; run</h3>
-        <pre class="code-block"><code>dotnet build
-dotnet run</code></pre>
-      </div>
-
-      <h3>Option B — Razor Components</h3>
-
-      <div class="step">
-        <h3><span class="step-number">1</span> Install the package</h3>
-        <pre class="code-block"><code>dotnet add package TermBlade.Razor</code></pre>
-      </div>
-
-      <div class="step">
-        <h3><span class="step-number">2</span> Create a component (<code>MyApp.razor</code>)</h3>
-        <pre class="code-block"><code>&lt;Box Width=<span class="str">"100%"</span> Height=<span class="str">"100%"</span> Border=<span class="str">"true"</span> BorderStyle=<span class="str">"rounded"</span> BorderColor=<span class="str">"#00c8ff"</span> BackgroundColor=<span class="str">"#000000"</span> Title=<span class="str">" My App "</span>&gt;
-    &lt;Text Content=<span class="str">"Hello from TermBlade!"</span> Fg=<span class="str">"#ffffff"</span> /&gt;
-&lt;/Box&gt;</code></pre>
-      </div>
-
-      <div class="step">
-        <h3><span class="step-number">3</span> Host and run (<code>Program.cs</code>)</h3>
-        <pre class="code-block"><code><span class="kw">using</span> Microsoft.Extensions.Hosting;
-<span class="kw">using</span> TermBlade.Razor.Hosting;
-
-<span class="kw">var</span> host = Host.CreateDefaultBuilder(args)
-    .UseTermBladeRazor&lt;MyApp&gt;()
-    .Build();
-
-<span class="kw">await</span> host.RunAsync();</code></pre>
+        <h3>Run the example</h3>
         <pre class="code-block"><code>dotnet run</code></pre>
+        <pre class="terminal-body"><code>┌────────────────────────┐
+│ Hello from TermBlade!  │
+└────────────────────────┘</code></pre>
       </div>
+      <p><a href="https://github.com/evilz/TermBlade/blob/main/docs/demarrage.fr.md" lang="fr">Introduction en français</a> · <a href="https://github.com/evilz/TermBlade/blob/main/docs/mcp.md">Local MCP server</a> · <a href="llms.txt">llms.txt</a></p>
     </div>
   </section>
 

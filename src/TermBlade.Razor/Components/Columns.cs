@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Columns : ContainerAdapterComponentBase<ColumnsRenderable>
 {
+  /// <inheritdoc />
   protected override ColumnsRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

@@ -10,6 +10,7 @@ namespace TermBlade.Core.Text
   {
     int Length { get; }
     int Height { get; }
+    int Newlines { get; }
     string GetText();
     string Slice(int start, int end);
     /// <summary>Split the node at <paramref name="index"/> into (left, right) leaves.</summary>
@@ -24,14 +25,19 @@ namespace TermBlade.Core.Text
     /// Rope leaf.
     /// </summary>
     /// <param name="value">The value value.</param>
-    public RopeLeaf(string value) { _v = value; }
+    public RopeLeaf(string value)
+    {
+      _v = value;
+      Newlines = value.AsSpan().Count('\n');
+    }
+    public int Newlines { get; }
     /// <summary>
     /// Gets the length.
     /// </summary>
     public int Length => _v.Length;
     public int Height => 1;
     /// <summary>
-    /// Gets the get text.
+    /// Materializes the text in document order.
     /// </summary>
     public string GetText() => _v;
     public void AppendTo(StringBuilder builder) => builder.Append(_v);
@@ -41,11 +47,6 @@ namespace TermBlade.Core.Text
     /// <param name="start">The start value.</param>
     /// <param name="end">The end value.</param>
     public string Slice(int start, int end) => _v[Math.Max(0, start)..Math.Min(_v.Length, end)];
-    /// <summary>
-    /// Public.
-    /// </summary>
-    /// <param name="RopeNode">The RopeNode value.</param>
-    /// <param name="index">The index value.</param>
     public (RopeNode, RopeNode) Split(int index)
     {
       index = Math.Clamp(index, 0, _v.Length);
@@ -70,6 +71,7 @@ namespace TermBlade.Core.Text
       _left = left;
       _right = right;
       _len = left.Length + right.Length;
+      Newlines = left.Newlines + right.Newlines;
       _height = 1 + Math.Max(left.Height, right.Height);
     }
     /// <summary>
@@ -77,8 +79,9 @@ namespace TermBlade.Core.Text
     /// </summary>
     public int Length => _len;
     public int Height => _height;
+    public int Newlines { get; }
     /// <summary>
-    /// Gets the get text.
+    /// Materializes the text in document order.
     /// </summary>
     public string GetText()
     {
@@ -103,11 +106,6 @@ namespace TermBlade.Core.Text
       if (start >= ll) return _right.Slice(start - ll, end - ll);
       return _left.Slice(start, ll) + _right.Slice(0, end - ll);
     }
-    /// <summary>
-    /// Public.
-    /// </summary>
-    /// <param name="RopeNode">The RopeNode value.</param>
-    /// <param name="index">The index value.</param>
     public (RopeNode, RopeNode) Split(int index)
     {
       int ll = _left.Length;
@@ -222,6 +220,67 @@ namespace TermBlade.Core.Text
     /// </summary>
     public int Length => _root.Length;
     internal int Height => _root.Height;
+    internal int LineCount => _root.Newlines + 1;
+
+    // Descend to the leaf containing the requested newline. No complete lines are copied.
+    internal int LineStart(int row)
+    {
+      if (row <= 0) return 0;
+      if (row > _root.Newlines) return Length;
+      var node = _root;
+      int offset = 0;
+      while (node is RopeBranch branch)
+      {
+        if (row <= branch.Left.Newlines) node = branch.Left;
+        else
+        {
+          row -= branch.Left.Newlines;
+          offset += branch.Left.Length;
+          node = branch.Right;
+        }
+      }
+      var leaf = node.GetText().AsSpan();
+      for (int i = 0; i < leaf.Length; i++)
+        if (leaf[i] == '\n' && --row == 0) return offset + i + 1;
+      throw new InvalidOperationException("Inconsistent rope newline count.");
+    }
+
+    internal int LineEnd(int row) => row >= _root.Newlines ? Length : LineStart(row + 1) - 1;
+
+    internal int RowAt(int offset)
+    {
+      int row = 0;
+      var node = _root;
+      while (node is RopeBranch branch)
+      {
+        if (offset < branch.Left.Length) node = branch.Left;
+        else
+        {
+          row += branch.Left.Newlines;
+          offset -= branch.Left.Length;
+          node = branch.Right;
+        }
+      }
+      return row + node.GetText().AsSpan(0, offset).Count('\n');
+    }
+
+    internal char this[int offset]
+    {
+      get
+      {
+        var node = _root;
+        while (node is RopeBranch branch)
+        {
+          if (offset < branch.Left.Length) node = branch.Left;
+          else
+          {
+            offset -= branch.Left.Length;
+            node = branch.Right;
+          }
+        }
+        return node.GetText()[offset];
+      }
+    }
 
     /// <summary>
     /// Rope.
@@ -235,7 +294,7 @@ namespace TermBlade.Core.Text
     private Rope(RopeNode root) { _root = root; }
 
     /// <summary>
-    /// Gets the get text.
+    /// Materializes the text in document order.
     /// </summary>
     public string GetText() => _root.GetText();
 

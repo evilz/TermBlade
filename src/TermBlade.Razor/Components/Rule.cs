@@ -9,10 +9,13 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Rule : LabelRenderableComponentBase<RuleRenderable>
 {
+  /// <summary>Line character used to draw the rule.</summary>
   [Parameter] public char RuleCharacter { get; set; } = '-';
 
+  /// <inheritdoc />
   protected override RuleRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(RuleRenderable renderable)
   {
     base.ApplyParameters(renderable);

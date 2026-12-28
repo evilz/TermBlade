@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class SrollViewer : ContainerAdapterComponentBase<SrollViewerRenderable>
 {
+  /// <inheritdoc />
   protected override SrollViewerRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

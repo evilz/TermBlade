@@ -42,6 +42,7 @@ internal sealed class SystemFileSystemOperations : IFileSystemOperations
   /// Gets the combine.
   /// </summary>
   /// <param name="path">The path value.</param>
+  /// <param name="name">Name to resolve relative to the supplied directory.</param>
   public string Combine(string path, string name) => Path.GetFullPath(Path.Combine(path, name));
 
   /// <summary>

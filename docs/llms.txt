@@ -1,0 +1,25 @@
+# TermBlade
+
+> TermBlade is a .NET 10 terminal UI library. TermBlade.Core draws cells and emits ANSI output. TermBlade.Razor hosts Razor components in a terminal.
+
+Prefer a gallery demo for the target component. Check the installed package version before using APIs from the repository. Dimensions are terminal columns and rows. Editor offsets use UTF-16. Dispose terminal hosts and event subscriptions.
+
+## Start here
+
+- [Quick start](https://github.com/evilz/TermBlade#quick-start) — draw a frame and print it.
+- [Razor tutorial](https://evilz.github.io/TermBlade/learn.html) — create the project, host a component and handle input.
+- [French introduction](https://github.com/evilz/TermBlade/blob/main/docs/demarrage.fr.md) — premiers pas et exemples.
+- [Local MCP setup](https://github.com/evilz/TermBlade/blob/main/docs/mcp.md) — use search_components and get_component to check parameters and retrieve Razor source.
+
+## Reference and examples
+
+- [Component catalog](https://evilz.github.io/TermBlade/components.html) — usage, parameters and demos.
+- [Razor demo sources](https://github.com/evilz/TermBlade/tree/main/samples/TermBlade.Gallery/Components/Demos) — one file per component.
+- [API reference](https://evilz.github.io/TermBlade/api.html) — public types in the libraries and tools.
+- [Pack a .NET tool](https://github.com/evilz/TermBlade/blob/main/docs/pack-a-tool.md) — build, test and install a local command.
+
+## Implementation
+
+- [Architecture](https://github.com/evilz/TermBlade/blob/main/docs/architecture.md) — layouts, rendering, terminal ownership and Razor hosting.
+- [Performance](https://github.com/evilz/TermBlade/blob/main/docs/performance.md) — frame allocation measurements and editing costs.
+- [Contributor instructions](https://github.com/evilz/TermBlade/blob/main/AGENTS.md) — verification commands and project conventions.

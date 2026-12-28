@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Input;
 using TermBlade.Core.Layout;
 using TermBlade.Core.Rendering;
@@ -38,7 +39,7 @@ public class TabSelectRenderable : Renderable
   /// <summary>
   /// Tab select renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TabSelectRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -72,6 +73,7 @@ public class TabSelectRenderable : Renderable
     }
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY;
@@ -88,9 +90,10 @@ public class TabSelectRenderable : Renderable
       var fg = active ? activeFg : inactiveFg;
       var bg = active ? activeBg : inactiveBg;
       var label = " " + Tabs[i] + " ";
-      buffer.FillRect(col, y, label.Length, 1, bg);
+      int labelWidth = CellBuffer.GetTextWidth(label.AsSpan());
+      buffer.FillRect(col, y, labelWidth, 1, bg);
       buffer.DrawText(col, y, label, fg, bg);
-      col += label.Length;
+      col += labelWidth;
     }
   }
 }

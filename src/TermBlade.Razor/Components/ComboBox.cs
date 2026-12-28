@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class ComboBox : SelectionPromptBase<ComboBoxRenderable>
 {
+  /// <inheritdoc />
   protected override ComboBoxRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

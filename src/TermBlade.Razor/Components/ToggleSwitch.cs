@@ -9,11 +9,15 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class ToggleSwitch : RenderableComponentBase<ToggleSwitchRenderable>
 {
+  /// <summary>Whether the toggle switch is on.</summary>
   [Parameter] public bool IsOn { get; set; }
+  /// <summary>Text displayed after the switch.</summary>
   [Parameter] public string Label { get; set; } = string.Empty;
 
+  /// <inheritdoc />
   protected override ToggleSwitchRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(ToggleSwitchRenderable renderable)
   {
     renderable.IsOn = IsOn;

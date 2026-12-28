@@ -1,4 +1,6 @@
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using TermBlade.Core.Buffer;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -12,32 +14,32 @@ using SysEncoding = System.Text.Encoding;
 namespace TermBlade.Core.Rendering;
 
 /// <summary>
-/// Represents cli renderer config.
+/// Settings copied by the renderer before starting its threads.
 /// </summary>
 public class CliRendererConfig
 {
   /// <summary>
-  /// Gets or sets the exit on ctrl c.
+  /// Close the session when the user presses Ctrl+C.
   /// </summary>
   public bool ExitOnCtrlC { get; set; } = true;
   /// <summary>
-  /// Gets or sets the target fps.
+  /// Sets the positive target frame rate. The default is 30. The minimum loop interval is one millisecond.
   /// </summary>
   public int TargetFps { get; set; } = 30;
   /// <summary>
-  /// Gets or sets the testing.
+  /// Skip terminal setup and worker threads when enabled.
   /// </summary>
   public bool Testing { get; set; } = false;
   /// <summary>
-  /// Gets or sets the testing terminal width.
+  /// Test terminal width in columns. Defaults to 80.
   /// </summary>
   public int? TestingWidth { get; set; }
   /// <summary>
-  /// Gets or sets the testing terminal height.
+  /// Test terminal height in rows. Defaults to 24.
   /// </summary>
   public int? TestingHeight { get; set; }
   /// <summary>
-  /// Gets or sets the background color.
+  /// Named color or RGB/RGBA hex digits, optionally prefixed with #. Defaults to black.
   /// </summary>
   public string? BackgroundColor { get; set; }
 }
@@ -50,7 +52,7 @@ internal enum FocusResult
 }
 
 /// <summary>
-/// Represents resize event args.
+/// New terminal size reported by the render loop.
 /// </summary>
 public class ResizeEventArgs : EventArgs
 {
@@ -71,12 +73,13 @@ public class ResizeEventArgs : EventArgs
 }
 
 /// <summary>
-/// Represents cli renderer.
+/// Runs layout, rendering and input for a terminal session. Dispose after Start returns.
 /// </summary>
-public class CliRenderer : IDisposable
+public partial class CliRenderer : IDisposable
 {
   internal readonly record struct ConsoleSize(int Width, int Height);
-  private static readonly Regex TerminalSizeReportRegex = new(@"\x1b\[8;(?<rows>\d+);(?<cols>\d+)t", RegexOptions.Compiled);
+  [GeneratedRegex(@"\x1b\[8;(?<rows>\d+);(?<cols>\d+)t")]
+  private static partial Regex TerminalSizeReportRegex();
   private const int StdinSequenceTimeoutMilliseconds = 100;
 
   /// <summary>
@@ -88,54 +91,73 @@ public class CliRenderer : IDisposable
   /// </summary>
   public int TerminalHeight { get; private set; }
   /// <summary>
-  /// Gets or sets the root.
+  /// Top-level container for the active renderable tree.
   /// </summary>
   public RootRenderable Root { get; private set; }
   /// <summary>
-  /// Gets the key input.
+  /// Dispatches keyboard and mouse events on the input thread.
   /// </summary>
   public KeyHandler KeyInput { get; } = new();
 
   /// <summary>
-  /// Occurs when resize changes.
+  /// Raised when the terminal dimensions change.
   /// </summary>
   public event EventHandler<ResizeEventArgs>? Resize;
 
-  private readonly CliRendererConfig _config;
+  private readonly bool _testing;
+  private readonly bool _exitOnCtrlC;
+  private readonly int _intervalMs;
+  private readonly StringBuilder _output = new();
+  private RenderBuffer? _backBuffer;
+  private ExceptionDispatchInfo? _renderFailure;
   private RenderBuffer? _prevBuffer;
-  private bool _running;
+  private volatile bool _running;
   private volatile bool _disposed;
-  private volatile bool _renderRequested;
   private Rgba _backgroundColor;
   private Thread? _stdinThread;
   private Thread? _renderThread;
-  private readonly AutoResetEvent _renderSignal = new(false);
+  private readonly AutoResetEvent _renderSignal;
   private readonly object _renderLock = new();
   private readonly object _stdinDispatchLock = new();
   private DateTime _lastFrame = DateTime.UtcNow;
   private IDisposable? _sigwinchReg;
 
   /// <summary>
-  /// Cli renderer.
+  /// Captures the renderer settings without changing terminal modes or starting threads.
   /// </summary>
-  /// <param name="config">The config value.</param>
+  /// <param name="config">Options to copy. Null selects the defaults.</param>
+  /// <exception cref="ArgumentOutOfRangeException">FPS or terminal dimensions are invalid.</exception>
+  /// <exception cref="ArgumentException">The background is neither a supported color name nor a hex color.</exception>
   public CliRenderer(CliRendererConfig? config = null)
   {
-    _config = config ?? new CliRendererConfig();
-    _backgroundColor = _config.BackgroundColor != null
-        ? Rgba.FromCss(_config.BackgroundColor)
-        : Rgba.FromInts(0, 0, 0);
+    config ??= new CliRendererConfig();
+    if (config.TargetFps <= 0) throw new ArgumentOutOfRangeException(nameof(config.TargetFps));
+    _intervalMs = Math.Max(1, 1000 / config.TargetFps);
+    _testing = config.Testing;
+    _exitOnCtrlC = config.ExitOnCtrlC;
+    _backgroundColor = ParseBackground(config.BackgroundColor);
 
-    var testingSize = new ConsoleSize(
-        Math.Max(1, _config.TestingWidth ?? 80),
-        Math.Max(1, _config.TestingHeight ?? 24));
-    var initialSize = _config.Testing
+    var testingSize = new ConsoleSize(config.TestingWidth ?? 80, config.TestingHeight ?? 24);
+    CellBuffer.ValidateSize(testingSize.Width, testingSize.Height);
+    var initialSize = _testing
         ? testingSize
         : GetCurrentConsoleSize(new ConsoleSize(80, 24), queryTerminal: false);
     TerminalWidth = initialSize.Width;
     TerminalHeight = initialSize.Height;
 
     Root = new RootRenderable(this);
+    _renderSignal = new AutoResetEvent(false);
+  }
+
+  private static Rgba ParseBackground(string? backgroundColor)
+  {
+    if (backgroundColor is null) return Rgba.FromInts(0, 0, 0);
+    if (Rgba.NamedColor(backgroundColor) is { } named) return named;
+    var hex = backgroundColor.AsSpan();
+    if (hex.StartsWith('#')) hex = hex[1..];
+    if (hex.Length is not (3 or 4 or 6 or 8) || hex.ContainsAnyExcept("0123456789abcdefABCDEF"))
+      throw new ArgumentException("Expected a supported color name or RGB/RGBA hex digits.", nameof(backgroundColor));
+    return Rgba.FromHex(backgroundColor);
   }
 
   private static ConsoleSize GetCurrentConsoleSize(ConsoleSize fallback, bool queryTerminal)
@@ -232,7 +254,7 @@ public class CliRenderer : IDisposable
 
   internal static bool TryParseTerminalSizeReport(string value, out ConsoleSize size)
   {
-    var match = TerminalSizeReportRegex.Match(value);
+    var match = TerminalSizeReportRegex().Match(value);
     if (!match.Success ||
         !int.TryParse(match.Groups["rows"].Value, out var rows) ||
         !int.TryParse(match.Groups["cols"].Value, out var cols) ||
@@ -282,7 +304,7 @@ public class CliRenderer : IDisposable
   internal void DispatchKey(KeyEvent key)
   {
     if (_disposed) return;
-    if (_config.ExitOnCtrlC && key.Name == "ctrl+c")
+    if (_exitOnCtrlC && key.Name == "ctrl+c")
       Destroy();
     if (!key.DefaultPrevented)
       CurrentFocus?.HandleKey(key);
@@ -304,12 +326,11 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Request render.
+  /// Wake the rendering thread before its next scheduled frame.
   /// </summary>
   public void RequestRender()
   {
     if (_disposed) return;
-    _renderRequested = true;
     try
     {
       _renderSignal.Set();
@@ -326,14 +347,16 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Start.
+  /// Runs the terminal loop until stopped. If a frame fails, restores the terminal and
+  /// rethrows the original exception on the calling thread. Component failures include
+  /// the renderable ID in <c>Exception.Data["TermBlade.Renderable"]</c>.
   /// </summary>
   public void Start()
   {
     if (_disposed) return;
     _running = true;
 
-    if (!_config.Testing)
+    if (!_testing)
     {
       SysConsole.OutputEncoding = Encoding.UTF8;
       SetRawMode(true);
@@ -354,8 +377,7 @@ public class CliRenderer : IDisposable
         {
           _sigwinchReg = PosixSignalRegistration.Create(PosixSignal.SIGWINCH, _ =>
           {
-            RefreshConsoleSize(queryTerminal: false);
-            _renderRequested = true;
+            RequestRender();
           });
         }
         catch { /* not on Unix, ignore */ }
@@ -426,10 +448,16 @@ public class CliRenderer : IDisposable
     // Block until stopped
     while (_running && !_disposed)
       Thread.Sleep(50);
+
+    if (_renderFailure is { } failure)
+    {
+      Dispose();
+      failure.Throw();
+    }
   }
 
   /// <summary>
-  /// Stop.
+  /// Signal the loop to exit. Dispose to release the terminal modes.
   /// </summary>
   public void Stop()
   {
@@ -437,10 +465,11 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Gets the destroy.
+  /// Stop the loop and dispose the terminal session.
   /// </summary>
   public void Destroy() => Dispose(true);
 
+  /// <summary>Releases owned resources when disposing is true. Repeated calls have no effect.</summary>
   protected virtual void Dispose(bool disposing)
   {
     if (_disposed) return;
@@ -453,8 +482,8 @@ public class CliRenderer : IDisposable
     _renderSignal.Set();
     _sigwinchReg?.Dispose();
 
-    _renderThread?.Join(TimeSpan.FromSeconds(1));
-    _stdinThread?.Join(TimeSpan.FromSeconds(1));
+    if (Thread.CurrentThread != _renderThread) _renderThread?.Join(TimeSpan.FromSeconds(1));
+    if (Thread.CurrentThread != _stdinThread) _stdinThread?.Join(TimeSpan.FromSeconds(1));
 
     try
     {
@@ -469,10 +498,10 @@ public class CliRenderer : IDisposable
     }
     finally
     {
-      _prevBuffer = null;
+      _prevBuffer = _backBuffer = null;
       _renderSignal.Dispose();
 
-      if (!_config.Testing)
+      if (!_testing)
       {
         // Disable mouse
         SysConsole.Write("\x1b[?1000l\x1b[?1002l\x1b[?1006l");
@@ -488,7 +517,7 @@ public class CliRenderer : IDisposable
   }
 
   /// <summary>
-  /// Dispose.
+  /// Stop the worker threads and restore terminal modes. Repeated calls have no effect.
   /// </summary>
   public void Dispose()
   {
@@ -496,110 +525,72 @@ public class CliRenderer : IDisposable
     GC.SuppressFinalize(this);
   }
 
-  private void DoRender()
+  internal void RenderFrame(TextWriter output)
   {
     lock (_renderLock)
     {
-      try
-      {
-        if (_config.Testing) return;
-        RefreshConsoleSize(queryTerminal: false);
+      var now = DateTime.UtcNow;
+      double deltaTime = (now - _lastFrame).TotalSeconds;
+      _lastFrame = now;
 
-        var now = DateTime.UtcNow;
-        double deltaTime = (now - _lastFrame).TotalSeconds;
-        _lastFrame = now;
-
-        var buffer = new RenderBuffer(TerminalWidth, TerminalHeight);
-        buffer.Clear(_backgroundColor);
-
-        FlexLayout.Calculate(Root.LayoutNode, TerminalWidth, TerminalHeight);
-        Root.Render(buffer, deltaTime);
-
-        EmitDiff(buffer);
-        _prevBuffer = buffer;
-      }
-      catch { /* ignore render errors */ }
+      var buffer = _backBuffer;
+      if (buffer == null || buffer.Width != TerminalWidth || buffer.Height != TerminalHeight)
+        buffer = new RenderBuffer(TerminalWidth, TerminalHeight);
+      buffer.SetClipRegion(null, null, null, null);
+      buffer.Clear(_backgroundColor);
+      FlexLayout.Calculate(Root.LayoutNode, TerminalWidth, TerminalHeight);
+      Root.Render(buffer, deltaTime);
+      EmitDiff(buffer, output);
+      _backBuffer = _prevBuffer;
+      _prevBuffer = buffer;
     }
+  }
+
+  private bool WaitForFrame()
+  {
+    // Disposal signals the event before joining this thread.
+    try
+    {
+      _renderSignal.WaitOne(_intervalMs);
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+      return false;
+    }
+    return _running && !_disposed;
   }
 
   private void RenderLoop()
   {
-    int intervalMs = Math.Max(1, 1000 / _config.TargetFps);
-
-    while (_running && !_disposed)
+    while (WaitForFrame())
     {
-      _renderSignal.WaitOne(intervalMs);
-
-      if (_disposed || !_running)
-        break;
-
-      if (_renderRequested || !_config.Testing)
+      try
       {
-        _renderRequested = false;
-        DoRender();
+        RefreshConsoleSize(queryTerminal: false);
+        RenderFrame(SysConsole.Out);
+      }
+      catch (Exception error)
+      {
+        _renderFailure = ExceptionDispatchInfo.Capture(error);
+        _running = false;
+        return;
       }
     }
   }
 
-  private void EmitDiff(RenderBuffer next)
+  private void EmitDiff(RenderBuffer next, TextWriter output)
   {
-    var sb = new StringBuilder(TerminalWidth * TerminalHeight * 10);
+    var sb = _output.Clear();
 
-    Rgba? lastFg = null;
-    Rgba? lastBg = null;
-    TextAttributes? lastAttrs = null;
-
-    for (int y = 0; y < TerminalHeight; y++)
-    {
-      for (int x = 0; x < TerminalWidth; x++)
-      {
-        var n = next.GetCell(x, y);
-        if (n == null) continue;
-        var nc = n.Value;
-
-        if (_prevBuffer != null)
-        {
-          var p = _prevBuffer.GetCell(x, y);
-          if (p != null)
-          {
-            var pc = p.Value;
-            if (nc.Codepoint == pc.Codepoint && nc.Fg == pc.Fg &&
-                nc.Bg == pc.Bg && nc.Attributes == pc.Attributes)
-              continue;
-          }
-        }
-
-        AnsiCodes.AppendMoveTo(sb, x + 1, y + 1);
-
-        if (lastAttrs == null || nc.Attributes != lastAttrs.Value)
-        {
-          sb.Append(AnsiCodes.Reset);
-          AnsiCodes.AppendAttributes(sb, nc.Attributes);
-          lastFg = null; lastBg = null;
-          lastAttrs = nc.Attributes;
-        }
-
-        if (lastFg == null || nc.Fg != lastFg.Value)
-        {
-          AnsiCodes.AppendFgColor(sb, nc.Fg);
-          lastFg = nc.Fg;
-        }
-
-        if (lastBg == null || nc.Bg != lastBg.Value)
-        {
-          AnsiCodes.AppendBgColor(sb, nc.Bg);
-          lastBg = nc.Bg;
-        }
-
-        if (nc.Codepoint != 0)
-          sb.Append(char.ConvertFromUtf32(nc.Codepoint));
-      }
-    }
+    var diff = new FrameDiff(sb);
+    for (int y = 0; y < next.Height; y++)
+      for (int x = 0; x < next.Width; x++)
+        diff.Append(x, y, next.GetCell(x, y)!.Value, _prevBuffer?.GetCell(x, y));
 
     if (sb.Length > 0)
     {
-      SysConsole.Write(sb.ToString());
-      SysConsole.Out.Flush();
+      output.Write(sb);
+      output.Flush();
     }
   }
 
@@ -700,7 +691,7 @@ public class CliRenderer : IDisposable
         }
 
         var keyInfo = SysConsole.ReadKey(intercept: true);
-        var key = ParseWindowsKey(keyInfo);
+        var key = DecodeWindowsKey(keyInfo);
         if (key != null)
           KeyInput.EmitKey(key);
       }
@@ -742,6 +733,30 @@ public class CliRenderer : IDisposable
       }
       catch { Thread.Sleep(10); }
     }
+  }
+
+  private char _pendingHighSurrogate;
+
+  internal KeyEvent? DecodeWindowsKey(ConsoleKeyInfo keyInfo)
+  {
+    char high = _pendingHighSurrogate;
+    _pendingHighSurrogate = default;
+    if (char.IsHighSurrogate(keyInfo.KeyChar))
+    {
+      _pendingHighSurrogate = keyInfo.KeyChar;
+      return null;
+    }
+    if (!char.IsLowSurrogate(keyInfo.KeyChar)) return ParseWindowsKey(keyInfo);
+    if (!char.IsHighSurrogate(high)) return null;
+    string text = new([high, keyInfo.KeyChar]);
+    return new KeyEvent
+    {
+      Name = text,
+      Key = text,
+      Ctrl = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control),
+      Alt = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Alt),
+      Shift = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift)
+    };
   }
 
   internal static KeyEvent? ParseWindowsKey(ConsoleKeyInfo keyInfo)
@@ -798,7 +813,7 @@ public class CliRenderer : IDisposable
     };
   }
 
-  private static KeyEvent? ParseWindowsKeyRecord(KeyEventRecord record)
+  private KeyEvent? ParseWindowsKeyRecord(KeyEventRecord record)
   {
     if (!record.KeyDown)
       return null;
@@ -809,7 +824,7 @@ public class CliRenderer : IDisposable
     bool alt = (record.ControlKeyState & (LeftAltPressed | RightAltPressed)) != 0;
     bool ctrl = (record.ControlKeyState & (LeftCtrlPressed | RightCtrlPressed)) != 0;
 
-    return ParseWindowsKey(new ConsoleKeyInfo(keyChar, key, shift, alt, ctrl));
+    return DecodeWindowsKey(new ConsoleKeyInfo(keyChar, key, shift, alt, ctrl));
   }
 
   private static MouseEvent? ParseWindowsMouseRecord(MouseEventRecord record)

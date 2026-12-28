@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Input;
 using TermBlade.Core.Rendering;
 
@@ -58,7 +59,7 @@ public class SelectRenderable : Renderable
   /// <summary>
   /// Select renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SelectRenderable(CliRenderer? renderer) : base(renderer)
   {
     Focusable = true;
@@ -104,6 +105,7 @@ public class SelectRenderable : Renderable
     if (SelectedIndex >= _scrollOffset + h) _scrollOffset = SelectedIndex - h + 1;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -124,7 +126,7 @@ public class SelectRenderable : Renderable
 
       buffer.FillRect(x, y + row, w, 1, rowBg);
 
-      var name = opt.Name.Length > w - 2 ? opt.Name[..(w - 2)] : opt.Name;
+      var name = CellBuffer.TruncateToCellWidth(opt.Name, w - 2);
       var prefix = isSelected ? "▶ " : "  ";
       buffer.DrawText(x, y + row, prefix + name, fg, rowBg);
     }

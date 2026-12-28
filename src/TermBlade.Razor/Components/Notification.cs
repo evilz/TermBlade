@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Notification : LabelRenderableComponentBase<NotificationRenderable>
 {
+  /// <inheritdoc />
   protected override NotificationRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

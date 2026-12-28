@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -49,9 +50,10 @@ public class PieChartRenderable : Renderable
   /// <summary>
   /// Pie chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public PieChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -203,8 +205,7 @@ public class PieChartRenderable : Renderable
         string label = GetLegendLabel(i);
         string line = ShowPercentages ? $"■ {label} {pct:F1}%" : $"■ {label}";
 
-        if (legendX + line.Length > x + w)
-          line = line[..Math.Max(0, x + w - legendX)];
+        line = CellBuffer.TruncateToCellWidth(line, x + w - legendX);
 
         if (line.Length > 0)
         {
@@ -225,16 +226,18 @@ public class PieChartRenderable : Renderable
     return a;
   }
 
+  /// <summary>Measures the columns reserved for legend entries.</summary>
   protected int GetLegendWidth()
   {
     int legendWidth = 0;
     for (int i = 0; i < Data.Count; i++)
     {
-      int len = GetLegendLabel(i).Length + (ShowPercentages ? 8 : 2); // "■ Label 12.3%"
+      int len = CellBuffer.GetTextWidth(GetLegendLabel(i).AsSpan()) + (ShowPercentages ? 8 : 2); // "■ Label 12.3%"
       if (len > legendWidth) legendWidth = len;
     }
     return legendWidth > 0 ? legendWidth + 2 : 0; // gap
   }
 
+  /// <summary>Returns the slice label or its one-based fallback name.</summary>
   protected string GetLegendLabel(int index) => Data[index].Label ?? $"Slice {index + 1}";
 }

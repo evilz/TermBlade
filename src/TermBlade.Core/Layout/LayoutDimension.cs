@@ -10,7 +10,15 @@ public readonly struct LayoutDimension
   /// <summary>
   /// Defines dim type values.
   /// </summary>
-  public enum DimType { Fixed, Auto, Percent }
+  public enum DimType
+  {
+    /// <summary>A size in terminal cells.</summary>
+    Fixed,
+    /// <summary>Defer sizing to the parent layout.</summary>
+    Auto,
+    /// <summary>A percentage of the available space.</summary>
+    Percent,
+  }
 
   /// <summary>
   /// Gets the type.

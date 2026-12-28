@@ -1,4 +1,6 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
+using System.Globalization;
 using TermBlade.Core.Layout;
 using TermBlade.Core.Rendering;
 
@@ -96,6 +98,7 @@ public class TextRenderable : Renderable
     if (opts.Height != null) SetInitialHeight(opts.Height);
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -104,18 +107,34 @@ public class TextRenderable : Renderable
     var fg = Fg != null ? Rgba.FromCss(Fg) : Rgba.FromInts(255, 255, 255);
     var bg = Bg != null ? Rgba.FromCss(Bg) : Rgba.FromValues(0, 0, 0, 0);
 
-    var lines = Wrap ? WrapText(Content, w) : Content.Split('\n').ToList();
-
-    for (int i = 0; i < lines.Count && i < h; i++)
+    var previousClip = buffer.Clip;
+    try
     {
-      var line = lines[i];
-      int drawX = x;
-      if (TextAlign == "center")
-        drawX = x + Math.Max(0, (w - line.Length) / 2);
-      else if (TextAlign == "right")
-        drawX = x + Math.Max(0, w - line.Length);
+      buffer.IntersectClip(x, y, w, h);
+      if (!Content.Contains('\n') && (!Wrap || CellBuffer.GetTextWidth(Content) <= w))
+      {
+        DrawLine(Content, 0);
+        return;
+      }
 
-      buffer.DrawText(drawX, y + i, line, fg, bg, Attributes);
+      IReadOnlyList<string> lines = Wrap ? WrapText(Content, w) : Content.Split('\n');
+      for (int i = 0; i < lines.Count && i < h; i++)
+        DrawLine(lines[i], i);
+    }
+    finally
+    {
+      buffer.Clip = previousClip;
+    }
+
+    void DrawLine(string line, int row)
+    {
+      int offset = TextAlign switch
+      {
+        "center" => Math.Max(0, (w - CellBuffer.GetTextWidth(line)) / 2),
+        "right" => Math.Max(0, w - CellBuffer.GetTextWidth(line)),
+        _ => 0
+      };
+      buffer.DrawText(x + offset, y + row, line, fg, bg, Attributes);
     }
   }
 
@@ -124,37 +143,64 @@ public class TextRenderable : Renderable
     var result = new List<string>();
     if (maxWidth <= 0) return result;
 
-    var paragraphs = text.Split('\n');
-    foreach (var para in paragraphs)
+    foreach (var paragraph in text.Split('\n'))
     {
-      if (para.Length <= maxWidth)
+      if (CellBuffer.GetTextWidth(paragraph.AsSpan()) <= maxWidth)
       {
-        result.Add(para);
+        result.Add(paragraph);
         continue;
       }
 
-      var words = para.Split(' ');
       var current = new System.Text.StringBuilder();
-      foreach (var word in words)
+      int currentWidth = 0;
+
+      void AppendWord(string word)
       {
+        var remaining = word.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+          int graphemeLength = StringInfo.GetNextTextElementLength(remaining);
+          var grapheme = remaining[..graphemeLength];
+          int graphemeWidth = CellBuffer.GraphemeWidth(grapheme);
+          if (currentWidth + graphemeWidth > maxWidth && current.Length > 0)
+          {
+            result.Add(current.ToString());
+            current.Clear();
+            currentWidth = 0;
+          }
+
+          current.Append(grapheme);
+          currentWidth += graphemeWidth;
+          remaining = remaining[graphemeLength..];
+        }
+      }
+
+      foreach (var word in paragraph.Split(' '))
+      {
+        int wordWidth = CellBuffer.GetTextWidth(word.AsSpan());
         if (current.Length == 0)
         {
-          current.Append(word);
+          AppendWord(word);
         }
-        else if (current.Length + 1 + word.Length <= maxWidth)
+        else if (currentWidth + 1 + wordWidth <= maxWidth)
         {
           current.Append(' ');
-          current.Append(word);
+          currentWidth++;
+          AppendWord(word);
         }
         else
         {
           result.Add(current.ToString());
           current.Clear();
-          current.Append(word);
+          currentWidth = 0;
+          AppendWord(word);
         }
       }
-      if (current.Length > 0) result.Add(current.ToString());
+
+      if (current.Length > 0)
+        result.Add(current.ToString());
     }
+
     return result;
   }
 }

@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class StatusDisplay : LabelRenderableComponentBase<StatusDisplayRenderable>
 {
+  /// <inheritdoc />
   protected override StatusDisplayRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

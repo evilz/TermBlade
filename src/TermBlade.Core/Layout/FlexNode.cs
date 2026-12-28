@@ -3,15 +3,51 @@ namespace TermBlade.Core.Layout;
 /// <summary>
 /// Defines flex direction values.
 /// </summary>
-public enum FlexDirection { Row, Column, RowReverse, ColumnReverse }
+public enum FlexDirection
+{
+  /// <summary>Place children from left to right.</summary>
+  Row,
+  /// <summary>Place children from top to bottom.</summary>
+  Column,
+  /// <summary>Place children from right to left.</summary>
+  RowReverse,
+  /// <summary>Place children from bottom to top.</summary>
+  ColumnReverse,
+}
 /// <summary>
 /// Defines align items values.
 /// </summary>
-public enum AlignItems { FlexStart, FlexEnd, Center, Stretch, Baseline }
+public enum AlignItems
+{
+  /// <summary>Align at the start of the cross axis.</summary>
+  FlexStart,
+  /// <summary>Align at the end of the cross axis.</summary>
+  FlexEnd,
+  /// <summary>Center along the cross axis.</summary>
+  Center,
+  /// <summary>Fill the available cross axis for automatic sizes.</summary>
+  Stretch,
+  /// <summary>Uses start alignment on the terminal cell grid.</summary>
+  Baseline,
+}
 /// <summary>
 /// Defines justify content values.
 /// </summary>
-public enum JustifyContent { FlexStart, FlexEnd, Center, SpaceBetween, SpaceAround, SpaceEvenly }
+public enum JustifyContent
+{
+  /// <summary>Start at the leading edge.</summary>
+  FlexStart,
+  /// <summary>End at the trailing edge.</summary>
+  FlexEnd,
+  /// <summary>Divide unused space between both ends.</summary>
+  Center,
+  /// <summary>Distribute unused space between siblings.</summary>
+  SpaceBetween,
+  /// <summary>Use half a gap at the outer edges.</summary>
+  SpaceAround,
+  /// <summary>Use equal gaps between children and at both ends.</summary>
+  SpaceEvenly,
+}
 
 /// <summary>
 /// Represents flex node.
@@ -148,11 +184,11 @@ public class FlexNode
   /// <summary>
   /// Gets the add child.
   /// </summary>
-  public void AddChild(FlexNode child) => Children.Add(child);
+  public void AddChild(FlexNode child) { lock (Children) Children.Add(child); }
   /// <summary>
   /// Gets the remove child.
   /// </summary>
-  public void RemoveChild(FlexNode child) => Children.Remove(child);
+  public void RemoveChild(FlexNode child) { lock (Children) Children.Remove(child); }
 
   /// <summary>
   /// Set padding.

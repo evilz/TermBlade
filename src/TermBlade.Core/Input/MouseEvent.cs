@@ -3,7 +3,21 @@ namespace TermBlade.Core.Input;
 /// <summary>
 /// Defines mouse button values.
 /// </summary>
-public enum MouseButton { None, Left, Middle, Right, WheelUp, WheelDown }
+public enum MouseButton
+{
+  /// <summary>No button is associated with this event.</summary>
+  None,
+  /// <summary>Primary mouse button.</summary>
+  Left,
+  /// <summary>Middle button or wheel press.</summary>
+  Middle,
+  /// <summary>Secondary mouse button.</summary>
+  Right,
+  /// <summary>Scroll toward earlier rows.</summary>
+  WheelUp,
+  /// <summary>Scroll toward later rows.</summary>
+  WheelDown,
+}
 
 /// <summary>
 /// Represents mouse event.

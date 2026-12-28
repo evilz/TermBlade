@@ -1,4 +1,5 @@
 using TermBlade.Core.Ansi;
+using TermBlade.Core.Buffer;
 using TermBlade.Core.Rendering;
 
 namespace TermBlade.Core.Renderables;
@@ -51,12 +52,13 @@ public class TimeSeriesLineChartRenderable : Renderable
   /// <summary>
   /// Time series line chart renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public TimeSeriesLineChartRenderable(CliRenderer? renderer) : base(renderer) { }
 
   private static readonly int[] BrailleDotBits = [0x01, 0x02, 0x04, 0x40, 0x08, 0x10, 0x20, 0x80];
   private const int BrailleBase = 0x2800;
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -216,7 +218,7 @@ public class TimeSeriesLineChartRenderable : Renderable
         int dataIdx = Math.Clamp((int)(ratio * (Data.Count - 1)), 0, Data.Count - 1);
         string label = Data[dataIdx].Time.ToString(TimeFormat);
         int lx = chartX + (int)(ratio * (chartW - 1));
-        lx = Math.Min(lx, x + w - label.Length);
+        lx = Math.Min(lx, x + w - CellBuffer.GetTextWidth(label.AsSpan()));
         buffer.DrawText(lx, labelY, label, labelFg, bg);
       }
     }

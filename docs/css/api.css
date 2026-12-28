@@ -139,8 +139,11 @@
 
 .api-members-table th:nth-child(3),
 .api-members-table td:nth-child(3) {
-  width: 34%;
+  width: 69%;
 }
+
+.api-members-table td { overflow-wrap: anywhere; }
+.api-members-table td p { margin-top: .5rem; }
 
 .api-members-table td:nth-child(3) code {
   white-space: normal;
@@ -195,6 +198,7 @@
   }
 
   .api-members-table td {
+    overflow-wrap: anywhere;
     border-bottom: 0;
     padding: 0.25rem 0;
   }
@@ -211,6 +215,5 @@
 
   .api-members-table td:nth-child(1)::before { content: "Member"; }
   .api-members-table td:nth-child(2)::before { content: "Kind"; }
-  .api-members-table td:nth-child(3)::before { content: "Signature"; }
-  .api-members-table td:nth-child(4)::before { content: "Description"; }
+  .api-members-table td:nth-child(3)::before { content: "Signature and notes"; }
 }

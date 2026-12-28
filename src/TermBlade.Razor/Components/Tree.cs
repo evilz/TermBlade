@@ -9,10 +9,13 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Tree : RenderableComponentBase<TreeRenderable>
 {
+  /// <summary>Top-level node of the displayed tree.</summary>
   [Parameter] public TreeNode? Root { get; set; }
 
+  /// <inheritdoc />
   protected override TreeRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(TreeRenderable renderable)
   {
     if (Root is not null)

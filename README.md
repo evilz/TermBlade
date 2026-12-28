@@ -3,38 +3,49 @@
 <div align="center">
     <img src="/assets/TermBlade.png" alt="TermBlade" height="120" />
     <br/><br/>
-    <em>Razor-sharp Terminal UIs</em>
-    <br/><br/>
     <a href="https://www.nuget.org/packages/TermBlade.Core"><img alt="NuGet" src="https://img.shields.io/nuget/v/TermBlade.Core?style=flat-square" /></a>
     <a href="https://github.com/evilz/TermBlade/actions/workflows/build-dotnet.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/evilz/TermBlade/build-dotnet.yml?style=flat-square&branch=main" /></a>
 </div>
 
-TermBlade is a terminal UI core library for **.NET 10**. It provides a cell-based rendering engine with ANSI escape sequence support, styled text, a rope-backed edit buffer with full undo/redo, a plugin architecture, and sample console applications.
+Build terminal interfaces in C# with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Use **TermBlade.Core** for direct control over cells and ANSI output. Use **TermBlade.Razor** for components, layout and keyboard events.
 
-## Requirements
-
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The root `global.json` selects a stable .NET 10 SDK and rolls forward to the latest installed .NET 10 feature band.
+[Introduction en français](docs/demarrage.fr.md) · [Razor tutorial](https://evilz.github.io/TermBlade/learn.html) · [Component gallery](https://evilz.github.io/TermBlade/components.html) · [MCP setup](docs/mcp.md) · [llms.txt](docs/llms.txt)
 
 ## Quick Start
 
-```bash
+Create a console project in a new directory.
+
+```sh
+dotnet new console -n HelloBlade -f net10.0
+cd HelloBlade
 dotnet add package TermBlade.Core
 ```
 
+Replace the contents of `Program.cs` with this example.
+
 ```csharp
+using System.Text;
 using TermBlade.Core.Ansi;
 using TermBlade.Core.Buffer;
 
-using var buf = CellBuffer.Create(60, 20);
-var bg     = Rgba.FromInts(0,   0,   0);
-var fg     = Rgba.FromInts(255, 255, 255);
-var accent = Rgba.FromInts(0,   200, 255);
-
-buf.Clear(bg);
-buf.DrawBox(0, 0, 60, 20, accent, bg, BorderStyle.Rounded, BorderSides.All,
-            fill: true, title: " My App ");
-buf.DrawText("Hello from TermBlade!", 4, 3, fg, bg);
+Console.OutputEncoding = Encoding.UTF8;
+using var buffer = CellBuffer.Create(26, 3);
+var fg = Rgba.FromInts(255, 255, 255);
+var bg = Rgba.FromInts(0, 0, 0);
+buffer.DrawBox(0, 0, 26, 3, fg, bg);
+buffer.DrawText("Hello from TermBlade!", 2, 1, fg, bg);
+Console.WriteLine(Encoding.UTF8.GetString(buffer.GetRealCharBytes(true)));
 ```
+
+Run `dotnet run`. The terminal should show a three-line frame.
+
+```text
+┌────────────────────────┐
+│ Hello from TermBlade!  │
+└────────────────────────┘
+```
+
+This prints the buffer as plain text. For an interactive screen with colors and keyboard input, follow the [Razor tutorial](https://evilz.github.io/TermBlade/learn.html). To install a command locally, see [Package a .NET tool](docs/pack-a-tool.md).
 
 ## Solution Layout
 
@@ -48,15 +59,20 @@ src/TermBlade.Core/            # Core library (NuGet package)
   Events/                      # EventEmitter
   Plugins/                     # IPlugin, PluginRegistry
 src/TermBlade.Razor/           # Razor host + component wrappers for renderables
-src/TermBlade.FileManager/     # Global dotnet tool: modern terminal file manager
+src/TermBlade.FileManager/     # Terminal file manager
+src/TermBlade.Chess/           # Chess command
+src/TermBlade.Mcp/             # Local read-only MCP server for Razor component design
 src/TermBlade.CsvViewer/       # Global dotnet tool: command-line CSV viewer
 tests/TermBlade.Tests/         # xUnit test project
-samples/TermBlade.Samples/    # Sample console applications
+samples/TermBlade.Gallery/     # Razor demos used by the site and MCP server
+samples/TermBlade.Samples/     # Sample console applications
 samples/TermBlade.Razor.Samples/ # Razor-hosted sample console applications
 docs/TermBlade.Docs.Wasm/     # Interactive docs (Blazor WASM + xterm.js)
 ```
 
 ## Build & Test
+
+Run these commands from the repository root. Node.js is only needed to rebuild the interactive documentation bundle.
 
 ```bash
 dotnet restore
@@ -134,7 +150,9 @@ that demonstrates TermBlade components with ANSI output — no backend, no OS ac
 ```bash
 # Run locally
 cd docs/TermBlade.Docs.Wasm
-npm install && npm run build
+npm ci
+npm run typecheck
+npm run build
 dotnet run
 ```
 

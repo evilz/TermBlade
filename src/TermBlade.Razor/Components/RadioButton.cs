@@ -9,11 +9,15 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class RadioButton : RenderableComponentBase<RadioButtonRenderable>
 {
+  /// <summary>Whether the radio button is checked.</summary>
   [Parameter] public bool IsChecked { get; set; }
+  /// <summary>Text displayed after the radio button marker.</summary>
   [Parameter] public string Label { get; set; } = string.Empty;
 
+  /// <inheritdoc />
   protected override RadioButtonRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(RadioButtonRenderable renderable)
   {
     renderable.IsChecked = IsChecked;

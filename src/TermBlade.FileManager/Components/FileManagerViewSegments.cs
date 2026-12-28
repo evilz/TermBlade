@@ -73,6 +73,7 @@ internal static class FileManagerViewSegments
   /// </summary>
   /// <param name="entry">The entry value.</param>
   /// <param name="selected">The selected value.</param>
+  /// <param name="compact">Use the short selection prefix in narrow panes.</param>
   public static IReadOnlyList<SegmentedTextSegment> Entry(FileManagerEntry entry, bool selected, bool compact = false)
   {
     var icon = entry.IsDirectory ? "󰉋 " : "󰈔 ";

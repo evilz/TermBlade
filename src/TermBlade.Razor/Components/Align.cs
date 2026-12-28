@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Align : ContainerAdapterComponentBase<AlignRenderable>
 {
+  /// <inheritdoc />
   protected override AlignRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

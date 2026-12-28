@@ -9,5 +9,6 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Flyout : ContainerAdapterComponentBase<FlyoutRenderable>
 {
+  /// <inheritdoc />
   protected override FlyoutRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 }

@@ -52,6 +52,7 @@ namespace TermBlade.Core.Text
     public int Id { get; } = System.Threading.Interlocked.Increment(ref _idSeq);
 
     private Rope _rope;
+    internal Rope Document => _rope;
     private LogicalCursor _cursor = new();
     private bool _disposed;
 
@@ -165,7 +166,7 @@ namespace TermBlade.Core.Text
     public int GetLineCount()
     {
       Guard();
-      return _rope.GetText().Split('\n').Length;
+      return _rope.LineCount;
     }
 
     /// <summary>
@@ -197,19 +198,17 @@ namespace TermBlade.Core.Text
     // ── position helpers ──────────────────────────────────────────────────────
 
     /// <summary>
-    /// Position to offset.
+    /// Converts a zero-based line and UTF-16 column to a document offset. Columns clamp to the line.
     /// </summary>
     /// <param name="row">The row value.</param>
     /// <param name="col">The col value.</param>
     public int PositionToOffset(int row, int col)
     {
-      var text = _rope.GetText();
-      var lines = text.Split('\n');
-      int offset = 0;
-      for (int i = 0; i < Math.Min(row, lines.Length - 1); i++)
-        offset += lines[i].Length + 1; // +1 for \n
-      offset += Math.Min(col, row < lines.Length ? lines[row].Length : 0);
-      return offset;
+      Guard();
+      if (row >= _rope.LineCount) return _rope.LineStart(_rope.LineCount - 1);
+      row = Math.Max(0, row);
+      int start = _rope.LineStart(row);
+      return start + Math.Clamp(col, 0, _rope.LineEnd(row) - start);
     }
 
     /// <summary>
@@ -219,15 +218,9 @@ namespace TermBlade.Core.Text
     public LogicalCursor? OffsetToPosition(int offset)
     {
       Guard();
-      var text = _rope.GetText();
-      if (offset < 0 || offset > text.Length) return null;
-      int row = 0, col = 0;
-      for (int i = 0; i < offset; i++)
-      {
-        if (text[i] == '\n') { row++; col = 0; }
-        else col++;
-      }
-      return new LogicalCursor(row, col, offset);
+      if (offset < 0 || offset > _rope.Length) return null;
+      int row = _rope.RowAt(offset);
+      return new LogicalCursor(row, offset - _rope.LineStart(row), offset);
     }
 
     /// <summary>
@@ -242,17 +235,28 @@ namespace TermBlade.Core.Text
 
     private void SyncRowCol()
     {
-      var text = _rope.GetText();
-      int offset = Math.Clamp(_cursor.Offset, 0, text.Length);
-      int row = 0, col = 0;
-      for (int i = 0; i < offset && i < text.Length; i++)
-      {
-        if (text[i] == '\n') { row++; col = 0; }
-        else col++;
-      }
-      _cursor.Row = row;
-      _cursor.Col = col;
+      int offset = FloorBoundary(Math.Clamp(_cursor.Offset, 0, _rope.Length));
+      _cursor.Row = _rope.RowAt(offset);
+      _cursor.Col = offset - _rope.LineStart(_cursor.Row);
       _cursor.Offset = offset;
+    }
+
+    private int FloorBoundary(int offset)
+    {
+      if (offset <= 0 || offset >= _rope.Length) return offset;
+      if (char.IsAscii(_rope[offset - 1]) && char.IsAscii(_rope[offset])) return offset;
+      int row = _rope.RowAt(offset);
+      int start = _rope.LineStart(row);
+      return start + TextElements.Floor(_rope.GetRange(start, _rope.LineEnd(row)), offset - start);
+    }
+
+    private int NextBoundary(int offset)
+    {
+      if (offset >= _rope.Length) return _rope.Length;
+      if (_rope[offset] == '\n' || offset + 1 == _rope.Length ||
+          (char.IsAscii(_rope[offset]) && char.IsAscii(_rope[offset + 1]))) return offset + 1;
+      var suffix = _rope.GetRange(offset, _rope.LineEnd(_rope.RowAt(offset)));
+      return offset + TextElements.Next(suffix, 0);
     }
 
     // ── cursor ────────────────────────────────────────────────────────────────
@@ -270,14 +274,14 @@ namespace TermBlade.Core.Text
     public void SetCursor(int row, int col)
     {
       Guard();
-      var lines = _rope.GetText().Split('\n');
-      row = Math.Clamp(row, 0, lines.Length - 1);
-      col = Math.Clamp(col, 0, lines[row].Length);
-      _cursor = new LogicalCursor(row, col, PositionToOffset(row, col));
+      row = Math.Clamp(row, 0, _rope.LineCount - 1);
+      int start = _rope.LineStart(row);
+      int offset = FloorBoundary(start + Math.Clamp(col, 0, _rope.LineEnd(row) - start));
+      _cursor = new LogicalCursor(row, offset - start, offset);
     }
 
     /// <summary>
-    /// Set cursor by offset.
+    /// Moves to a UTF-16 offset, snapping left to the start of a grapheme cluster.
     /// </summary>
     /// <param name="offset">The offset value.</param>
     public void SetCursorByOffset(int offset)
@@ -305,7 +309,7 @@ namespace TermBlade.Core.Text
     {
       Guard();
       if (_cursor.Offset >= _rope.Length) return;
-      _cursor.Offset++;
+      _cursor.Offset = NextBoundary(_cursor.Offset);
       SyncRowCol();
     }
 
@@ -315,11 +319,7 @@ namespace TermBlade.Core.Text
     public void MoveCursorUp()
     {
       Guard();
-      if (_cursor.Row == 0) return;
-      var lines = _rope.GetText().Split('\n');
-      int newRow = _cursor.Row - 1;
-      int newCol = Math.Min(_cursor.Col, lines[newRow].Length);
-      SetCursor(newRow, newCol);
+      if (_cursor.Row > 0) SetCursor(_cursor.Row - 1, _cursor.Col);
     }
 
     /// <summary>
@@ -328,11 +328,7 @@ namespace TermBlade.Core.Text
     public void MoveCursorDown()
     {
       Guard();
-      var lines = _rope.GetText().Split('\n');
-      if (_cursor.Row >= lines.Length - 1) return;
-      int newRow = _cursor.Row + 1;
-      int newCol = Math.Min(_cursor.Col, lines[newRow].Length);
-      SetCursor(newRow, newCol);
+      if (_cursor.Row + 1 < _rope.LineCount) SetCursor(_cursor.Row + 1, _cursor.Col);
     }
 
     /// <summary>
@@ -346,9 +342,8 @@ namespace TermBlade.Core.Text
     public LogicalCursor GetEol()
     {
       Guard();
-      var lines = _rope.GetText().Split('\n');
-      int col = _cursor.Row < lines.Length ? lines[_cursor.Row].Length : 0;
-      return new LogicalCursor(_cursor.Row, col, PositionToOffset(_cursor.Row, col));
+      int end = _rope.LineEnd(_cursor.Row);
+      return new LogicalCursor(_cursor.Row, end - _rope.LineStart(_cursor.Row), end);
     }
 
     /// <summary>
@@ -357,7 +352,7 @@ namespace TermBlade.Core.Text
     public LogicalCursor GetNextWordBoundary()
     {
       Guard();
-      var text = _rope.GetText();
+      var text = _rope;
       int offset = _cursor.Offset;
       while (offset < text.Length && char.IsWhiteSpace(text[offset])) offset++;
       while (offset < text.Length && !char.IsWhiteSpace(text[offset])) offset++;
@@ -370,7 +365,7 @@ namespace TermBlade.Core.Text
     public LogicalCursor GetPrevWordBoundary()
     {
       Guard();
-      var text = _rope.GetText();
+      var text = _rope;
       int offset = _cursor.Offset;
       if (offset > 0) offset--;
       while (offset > 0 && char.IsWhiteSpace(text[offset])) offset--;
@@ -416,7 +411,7 @@ namespace TermBlade.Core.Text
       Guard();
       if (_cursor.Offset >= _rope.Length) return;
       SaveUndo();
-      _rope = _rope.Delete(_cursor.Offset, _cursor.Offset + 1);
+      _rope = _rope.Delete(_cursor.Offset, NextBoundary(_cursor.Offset));
       TextChanged?.Invoke(this, _rope.GetText());
     }
 
@@ -428,14 +423,15 @@ namespace TermBlade.Core.Text
       Guard();
       if (_cursor.Offset == 0) return;
       SaveUndo();
-      _rope = _rope.Delete(_cursor.Offset - 1, _cursor.Offset);
-      _cursor.Offset--;
+      int start = FloorBoundary(_cursor.Offset - 1);
+      _rope = _rope.Delete(start, _cursor.Offset);
+      _cursor.Offset = start;
       SyncRowCol();
       TextChanged?.Invoke(this, _rope.GetText());
     }
 
     /// <summary>
-    /// Delete range.
+    /// Deletes a half-open range, expanding partial graphemes to their boundaries.
     /// </summary>
     /// <param name="startLine">The startLine value.</param>
     /// <param name="startCol">The startCol value.</param>
@@ -447,6 +443,9 @@ namespace TermBlade.Core.Text
       int s = PositionToOffset(startLine, startCol);
       int e = PositionToOffset(endLine, endCol);
       if (s >= e) return;
+      s = FloorBoundary(s);
+      int last = FloorBoundary(e);
+      if (last < e) e = NextBoundary(last);
       SaveUndo();
       _rope = _rope.Delete(s, e);
       if (_cursor.Offset > s)
@@ -466,15 +465,10 @@ namespace TermBlade.Core.Text
     public void DeleteLine()
     {
       Guard();
-      var text = _rope.GetText();
-      var lines = text.Split('\n');
-      if (lines.Length == 0) return;
       SaveUndo();
-      int lineStart = PositionToOffset(_cursor.Row, 0);
-      int lineEnd = lineStart + lines[_cursor.Row].Length;
-      if (lineEnd < text.Length) lineEnd++; // include \n
-      _rope = _rope.Delete(lineStart, lineEnd);
-      _cursor.Offset = Math.Min(_cursor.Offset, _rope.Length);
+      int start = _rope.LineStart(_cursor.Row);
+      int end = _rope.LineStart(_cursor.Row + 1);
+      _rope = _rope.Delete(start, end);
       SyncRowCol();
       TextChanged?.Invoke(this, _rope.GetText());
     }

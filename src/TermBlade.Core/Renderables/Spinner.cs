@@ -50,11 +50,12 @@ public class SpinnerRenderable : Renderable
   /// <summary>
   /// Spinner renderable.
   /// </summary>
-  /// <param name="base(renderer">The base(renderer value.</param>
+  /// <param name="renderer">Host for focus and frame requests, or null for standalone rendering.</param>
   public SpinnerRenderable(CliRenderer? renderer) : base(renderer)
   {
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
@@ -68,8 +69,7 @@ public class SpinnerRenderable : Renderable
 
     if (!IsSpinning)
     {
-      var done = CompletedText ?? $"✔ {Title}";
-      if (done.Length > w) done = done[..w];
+      var done = CellBuffer.TruncateToCellWidth(CompletedText ?? $"✔ {Title}", w);
       buffer.DrawText(x, y, done, fg, bg);
       return;
     }
@@ -88,37 +88,15 @@ public class SpinnerRenderable : Renderable
     buffer.DrawText(x, y, frame, spinnerFg, bg);
 
     var title = Title;
-    var frameWidth = GetCellWidth(frame);
+    var frameWidth = CellBuffer.GetTextWidth(frame.AsSpan());
     var titleX = x + frameWidth + 1;
     var maxLen = w - frameWidth - 1;
     if (maxLen > 0 && title.Length > 0)
     {
-      title = TruncateToCellWidth(title, maxLen);
+      title = CellBuffer.TruncateToCellWidth(title, maxLen);
       buffer.DrawText(titleX, y, title, fg, bg);
     }
   }
 
-  private static int GetCellWidth(string text)
-  {
-    int width = 0;
-    foreach (var rune in text.EnumerateRunes())
-      width += CellBuffer.RuneWidth(rune);
-    return width;
-  }
 
-  private static string TruncateToCellWidth(string text, int maxWidth)
-  {
-    if (maxWidth <= 0 || string.IsNullOrEmpty(text)) return string.Empty;
-    int width = 0;
-    int length = 0;
-    foreach (var rune in text.EnumerateRunes())
-    {
-      int runeWidth = CellBuffer.RuneWidth(rune);
-      if (width + runeWidth > maxWidth) break;
-      width += runeWidth;
-      length += rune.Utf16SequenceLength;
-    }
-
-    return text.Length == length ? text : text[..length];
-  }
 }

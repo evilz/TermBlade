@@ -9,19 +9,31 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class MultiSelect : RenderableComponentBase<MultiSelectRenderable>
 {
+  /// <summary>List of selectable options.</summary>
   [Parameter] public List<SelectOption> Options { get; set; } = [];
+  /// <summary>Set of currently selected option indices.</summary>
   [Parameter] public HashSet<int> SelectedIndices { get; set; } = [];
+  /// <summary>Callback when selection changes (two-way binding).</summary>
   [Parameter] public EventCallback<HashSet<int>> SelectedIndicesChanged { get; set; }
+  /// <summary>Callback when selection changes.</summary>
   [Parameter] public EventCallback<HashSet<int>> OnSelectionChanged { get; set; }
+  /// <summary>Callback when the user presses Enter to confirm.</summary>
   [Parameter] public EventCallback<HashSet<int>> OnConfirmed { get; set; }
+  /// <summary>Whether to show option descriptions.</summary>
   [Parameter] public bool ShowDescription { get; set; } = true;
+  /// <summary>Whether to show the scroll indicator.</summary>
   [Parameter] public bool ShowScrollIndicator { get; set; } = true;
+  /// <summary>Background color of the cursor row.</summary>
   [Parameter] public string? CursorBg { get; set; } = "#333333";
+  /// <summary>Background color of selected rows.</summary>
   [Parameter] public string? SelectedBg { get; set; } = "#0055aa";
+  /// <summary>Foreground text color.</summary>
   [Parameter] public string? Fg { get; set; }
 
+  /// <inheritdoc />
   protected override MultiSelectRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void OnRenderableCreated(MultiSelectRenderable renderable)
   {
     renderable.On("selectionChanged", data =>
@@ -49,6 +61,7 @@ public sealed class MultiSelect : RenderableComponentBase<MultiSelectRenderable>
     });
   }
 
+  /// <inheritdoc />
   protected override void ApplyParameters(MultiSelectRenderable renderable)
   {
     renderable.Options = Options;

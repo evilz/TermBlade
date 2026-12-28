@@ -17,7 +17,7 @@ public sealed class AboutCommand : ITerminalCommand
     await output.WriteLineAsync("    • CSS Flexbox-like layout system");
     await output.WriteLineAsync("    • Styled text with rope-backed edit buffer");
     await output.WriteLineAsync("    • Full undo/redo support");
-    await output.WriteLineAsync("    • 27+ UI components");
+    await output.WriteLineAsync("    • Run components to list the gallery demos");
     await output.WriteLineAsync("    • Plugin architecture");
     await output.WriteLineAsync("    • Razor component wrappers");
     await output.WriteLineAsync("");

@@ -9,9 +9,12 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class Markup : RenderableComponentBase<MarkupRenderable>
 {
+  /// <summary>Text displayed by the control.</summary>
   [Parameter] public string Content { get; set; } = string.Empty;
 
+  /// <inheritdoc />
   protected override MarkupRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void ApplyParameters(MarkupRenderable renderable) => renderable.Content = Content;
 }

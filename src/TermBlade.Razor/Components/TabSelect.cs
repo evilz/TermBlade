@@ -9,17 +9,27 @@ namespace TermBlade.Razor.Components;
 /// </summary>
 public sealed class TabSelect : RenderableComponentBase<TabSelectRenderable>
 {
+  /// <summary>List of tab labels.</summary>
   [Parameter] public List<string> Tabs { get; set; } = [];
+  /// <summary>Index of the active tab.</summary>
   [Parameter] public int SelectedIndex { get; set; }
+  /// <summary>Callback when active tab changes (two-way binding).</summary>
   [Parameter] public EventCallback<int> SelectedIndexChanged { get; set; }
+  /// <summary>Callback when active tab changes.</summary>
   [Parameter] public EventCallback<int> OnTabChanged { get; set; }
+  /// <summary>Foreground color of the active tab.</summary>
   [Parameter] public string? ActiveFg { get; set; }
+  /// <summary>Background color of the active tab.</summary>
   [Parameter] public string? ActiveBg { get; set; }
+  /// <summary>Foreground color of inactive tabs.</summary>
   [Parameter] public string? InactiveFg { get; set; }
+  /// <summary>Background color of inactive tabs.</summary>
   [Parameter] public string? InactiveBg { get; set; }
 
+  /// <inheritdoc />
   protected override TabSelectRenderable CreateRenderable(CliRenderer renderer) => new(renderer);
 
+  /// <inheritdoc />
   protected override void OnRenderableCreated(TabSelectRenderable renderable)
   {
     renderable.On("tabChanged", data =>
@@ -35,6 +45,7 @@ public sealed class TabSelect : RenderableComponentBase<TabSelectRenderable>
     });
   }
 
+  /// <inheritdoc />
   protected override void ApplyParameters(TabSelectRenderable renderable)
   {
     renderable.Tabs = Tabs;

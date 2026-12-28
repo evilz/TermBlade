@@ -179,6 +179,7 @@ public class BoxRenderable : Renderable
     Focusable = FocusedBorderColor != null;
   }
 
+  /// <inheritdoc />
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
