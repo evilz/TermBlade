@@ -30,3 +30,9 @@ The first three scenarios use `Renderer` with `TextWriter.Null`. This runs the d
 - Test both the exact first frame and a repeated frame. For application measurements, use a real terminal and include layout, input and scrolling.
 
 See [the rendering pipeline](architecture.md) for buffer ownership and event ordering.
+
+The additional scroll scenario puts that tree in a bordered `ScrollBox` with its vertical scrollbar. Before changing hex parsing, it allocated 680 bytes per iteration. Reading the color channels directly from a span reduced that to zero after warmup.
+
+## Font lookup
+
+Run `dotnet run -c Release --file benchmarks/FontLookup.cs` with `DOTNET_TieredCompilation=0` for a comparison without mid-run JIT tier changes. On the same machine the four fonts took 21.9–24.5 ms per lookup batch using dictionaries and 9.6–10.9 ms with frozen dictionaries. Each batch looks up the same string 100,000 times and includes a missing glyph. The renderer freezes these tables once at initialization. The benchmark excludes construction.

@@ -31,6 +31,11 @@ Measure("traversal + border", _ =>
   buffer.DrawBorder(0, 0, width, height, "rounded", fg, bg);
 });
 
+var scroll = new ScrollBoxRenderable(null) { Border = true };
+scroll.Add(root);
+TermBlade.Core.Layout.FlexLayout.Calculate(scroll.LayoutNode, width, height);
+Measure("scroll + children + border", _ => scroll.Render(buffer, 0));
+
 static void Measure(string name, Action<int> render)
 {
   const int count = 2000;

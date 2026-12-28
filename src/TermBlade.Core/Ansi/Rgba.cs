@@ -152,34 +152,30 @@ public readonly struct Rgba : IEquatable<Rgba>
       PackMeta(ColorIntent.Default));
   }
 
-  /// <summary>Parse a hex color string (#RGB, #RRGGBB, #RRGGBBAA).</summary>
+  /// <summary>Parse RGB or RGBA hex digits with an optional leading #.</summary>
+  /// <param name="hex">Three, four, six or eight hexadecimal digits.</param>
+  /// <returns>The decoded color, or magenta for an unsupported length.</returns>
+  /// <exception cref="FormatException">A channel contains a non-hexadecimal character.</exception>
   public static Rgba FromHex(string hex)
   {
-    hex = hex.TrimStart('#');
-    if (hex.Length == 3)
-      hex = $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}";
-    else if (hex.Length == 4)
-      hex = $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}{hex[3]}{hex[3]}";
+    ArgumentNullException.ThrowIfNull(hex);
+    var digits = hex.AsSpan().TrimStart('#');
+    if (digits.Length is not (3 or 4 or 6 or 8)) return FromInts(255, 0, 255);
+    int size = digits.Length > 4 ? 2 : 1;
+    return FromInts(Channel(digits, 0, size), Channel(digits, 1, size), Channel(digits, 2, size),
+        digits.Length == 4 * size ? Channel(digits, 3, size) : 255);
 
-    if (hex.Length == 6)
-      return FromInts(
-        Convert.ToInt32(hex[0..2], 16),
-        Convert.ToInt32(hex[2..4], 16),
-        Convert.ToInt32(hex[4..6], 16));
-
-    if (hex.Length == 8)
-      return FromInts(
-        Convert.ToInt32(hex[0..2], 16),
-        Convert.ToInt32(hex[2..4], 16),
-        Convert.ToInt32(hex[4..6], 16),
-        Convert.ToInt32(hex[6..8], 16));
-
-    // Fallback: magenta to signal a parse error
-    return FromValues(1f, 0f, 1f);
+    static int Channel(ReadOnlySpan<char> digits, int index, int size)
+    {
+      int value = int.Parse(digits.Slice(index * size, size),
+          System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture);
+      return size == 1 ? value * 17 : value;
+    }
   }
 
   /// <summary>Parse a CSS color name or hex string.</summary>
-  public static Rgba FromCss(string name) => NamedColor(name) ?? FromHex(name);
+  public static Rgba FromCss(string name) =>
+      name.StartsWith('#') ? FromHex(name) : NamedColor(name) ?? FromHex(name);
 
   internal static Rgba? NamedColor(string name) => name.ToLowerInvariant() switch
   {

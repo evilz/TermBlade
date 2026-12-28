@@ -52,6 +52,23 @@ jobs:
       - name: Verify published package examples and local tool installation
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/check-examples.py
+
+      - name: Set up Node for browser checks
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check published documentation in Chromium
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: docs/TermBlade.Docs.Wasm
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm run build
+          dotnet publish -c Release -o obj/site
+          CHROME_BIN="$(command -v google-chrome)" node verify.mjs
+
       - name: Benchmark persistent rope
         if: matrix.os == 'ubuntu-latest'
         run: dotnet run --project benchmarks/TermBlade.RopeBenchmarks/TermBlade.RopeBenchmarks.csproj --configuration Release

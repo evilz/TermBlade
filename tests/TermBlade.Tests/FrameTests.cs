@@ -47,6 +47,33 @@ public class FrameTests
     Assert.Equal(0x1F600, frame.GetCell(1, 0)!.Value.Codepoint);
   }
 
+  [Theory]
+  [InlineData("tiny", "A")]
+  [InlineData("shade", " ░░░ ")]
+  [InlineData("slick", " ╱╱╱ ")]
+  [InlineData("BLOCK", " ▄▄▄ ")]
+  [InlineData("unknown", " ▄▄▄ ")]
+  public void FontLookupPreservesCaseAndFallback(string name, string expected)
+  {
+    var font = new ASCIIFontRenderable(null) { Text = "a界", Font = name };
+    font.LayoutNode.ComputedWidth = 12;
+    font.LayoutNode.ComputedHeight = 3;
+    var buffer = new RenderBuffer(12, 3);
+    font.Render(buffer, 0);
+    var row = new string(Enumerable.Range(0, 12).Select(i => (char)buffer.GetCell(i, 0)!.Value.Codepoint).ToArray());
+    Assert.Equal(expected.PadRight(12), row);
+    Assert.Equal(1, font.ColumnToTextIndex(expected.Length + 1));
+  }
+
+  [Fact]
+  public void HexChannelsAreParsedInPairsOrDuplicatedForShortNotation()
+  {
+    Assert.Equal(Rgba.FromInts(170, 187, 204, 221), Rgba.FromCss("#AbCd"));
+    Assert.Equal(Rgba.FromInts(10, 11, 12, 13), Rgba.FromCss("0a0b0c0d"));
+    Assert.Equal(Rgba.FromCss("#ff00ff"), Rgba.FromHex("aa"));
+    Assert.Throws<FormatException>(() => Rgba.FromHex("xxff00"));
+  }
+
   [Fact]
   public void BorderClipsLongEdgesWithoutWrappingTheFarCorner()
   {

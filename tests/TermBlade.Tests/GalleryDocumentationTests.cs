@@ -69,6 +69,24 @@ public partial class GalleryDocumentationTests
   }
 
   [Fact]
+  public void EachShowcaseLinksItsOwnScreenshot()
+  {
+    var docs = Path.Combine(FindRepositoryRoot(), "docs");
+    var html = File.ReadAllText(Path.Combine(docs, "components.html"));
+    foreach (Match match in ComponentSectionRegex().Matches(html))
+    {
+      var component = match.Groups["name"].Value;
+      var path = $"assets/components/{component}.png";
+      var end = html.IndexOf("</section>", match.Index, StringComparison.Ordinal);
+      Assert.Contains($"href=\"{path}\"", html[match.Index..end]);
+      using var file = File.OpenRead(Path.Combine(docs, path));
+      byte[] header = new byte[8];
+      file.ReadExactly(header);
+      Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, header);
+    }
+  }
+
+  [Fact]
   public void ComponentsDocumentation_ReferencesEveryGalleryDemoSource()
   {
     var root = FindRepositoryRoot();

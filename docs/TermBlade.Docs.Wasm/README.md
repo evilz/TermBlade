@@ -68,3 +68,15 @@ Add the demo to the gallery and its catalog. Register its closed generic mount c
 ## Deployment
 
 The [Pages workflow](../../.github/workflows/deploy.yml) builds the bundle, publishes the app and copies its static files into `wasm/`. Open `?preview=Table` at the app root to check the table headers and rows after publishing. The static component examples remain available when the WebAssembly application is absent.
+
+## Verify the published site and refresh screenshots
+
+From this directory, build the bundle as above. Set `CHROME_BIN` to an installed Chrome or Chromium executable. Run the following commands.
+
+```sh
+dotnet publish -c Release -o obj/site
+node verify.mjs
+node verify.mjs --capture
+```
+
+The first check exercises cancellation, editing, command errors and four representative previews. The capture option visits every showcase and writes its first frame to `docs/assets/components/<Name>.png`. Review the images before committing them. The tests check that each section links to its own PNG.
