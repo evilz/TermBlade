@@ -54,6 +54,10 @@ jobs:
         if: runner.os == 'Windows'
         run: python -m pip install pywinpty==3.1.2
 
+      - name: Install PTY screen reader
+        if: runner.os != 'Windows'
+        run: python -m pip install pyte==0.8.2
+
       - name: Exercise real terminal input and shutdown
         run: python tests/check-terminal.py keypress
 
