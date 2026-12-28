@@ -155,6 +155,19 @@ and press `Enter` to jump to the selected location. Press `P` to focus the previ
 then use arrows or `h`/`j`/`k`/`l` to scroll it vertically and horizontally.
 Readable text files render through the `Code` component with syntax highlighting.
 
+Press `n` to split the file panel, `Tab` or `H` to move between panels and `w` to close one.
+Toggle the preview with `f` and the footer with `F`. Press `p` for processes or `m` for metadata.
+Press `q` or `Esc` to quit from the file panel.
+
+Press `>` for SPF commands. Try `cd ~`, `open ${HOME}` or `split`.
+For `cd` and `open`, a whole argument of the form `$(command)` runs in the active directory.
+For example, `open $(dirname $(which bash))` opens Bash's directory on Unix with those utilities installed.
+On Windows, try `open $(cd)`. The command must succeed and print one directory path.
+
+Press `:` to run a noninteractive command in `cmd.exe` on Windows or `/bin/sh` on Unix.
+The status bar shows its exit code. Press `Esc` or `Ctrl+C` to cancel.
+Only enter commands you trust. Both shell mode and `$(...)` run with your permissions and bypass file-operation confirmations.
+
 ## Documentation
 
 Visit the [TermBlade documentation site](https://evilz.github.io/TermBlade/) for detailed guides and API reference.

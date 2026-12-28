@@ -28,6 +28,7 @@ else
 @code {
     private readonly List<Action<object?>> _keypressHandlers = [];
 
+    private CancellationTokenSource? _runningCommand;
     private FileManagerState State { get; set; } = null!;
 
     protected override void OnInitialized()
@@ -51,6 +52,14 @@ else
 
     private void HandleKeypress(KeyEvent key)
     {
+        if (_runningCommand is { } command)
+        {
+            key.PreventDefault();
+            if (key.Name is "escape" or "ctrl+c")
+                command.Cancel();
+            return;
+        }
+
         if (State.Focus == FileManagerFocus.Prompt)
         {
             HandlePromptKey(key);
@@ -90,14 +99,23 @@ else
             key.PreventDefault();
             _ = InvokeAsync(async () =>
             {
-                await State.SubmitPromptAsync().ConfigureAwait(false);
+                using var command = new CancellationTokenSource();
+                _runningCommand = command;
+                try
+                {
+                    await State.SubmitPromptAsync(command.Token);
+                }
+                finally
+                {
+                    _runningCommand = null;
+                }
                 await InvokeAsync(StateHasChanged).ConfigureAwait(false);
             });
             return;
         }
 
-        if (key.Char.HasValue && !key.Ctrl && !key.Alt)
-            Mutate(key, () => State.AppendPromptChar(key.Char.Value));
+        if (key.InputText is { } text)
+            Mutate(key, () => State.AppendPromptText(text));
     }
 
     private void Mutate(KeyEvent key, Action action)
@@ -109,6 +127,7 @@ else
 
     public void Dispose()
     {
+        _runningCommand?.Cancel();
         foreach (var handler in _keypressHandlers)
             App.KeyEvents.Off("keypress", handler);
     }

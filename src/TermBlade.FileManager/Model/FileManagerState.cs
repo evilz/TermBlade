@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using System.Globalization;
 using TermBlade.Core.Input;
 
 namespace TermBlade.FileManager;
@@ -318,45 +318,63 @@ internal sealed class FileManagerState
     PromptText = string.Empty;
   }
 
-  /// <summary>
-  /// Gets the append prompt char.
-  /// </summary>
-  /// <param name="value">The value value.</param>
-  public void AppendPromptChar(char value) => PromptText += value;
+  public void AppendPromptText(string text) => PromptText += text;
 
-  /// <summary>
-  /// Backspace prompt.
-  /// </summary>
   public void BackspacePrompt()
   {
     if (PromptText.Length > 0)
-      PromptText = PromptText[..^1];
+      PromptText = PromptText[..StringInfo.ParseCombiningCharacters(PromptText)[^1]];
   }
 
-  /// <summary>
-  /// Submit prompt async.
-  /// </summary>
-  public async Task SubmitPromptAsync()
+  public async Task SubmitPromptAsync(CancellationToken cancellationToken = default)
   {
     var mode = PromptMode;
     var text = PromptText;
     ClosePrompt();
 
-    if (mode == PromptMode.Spf)
+    try
     {
-      ExecuteSpf(PromptParser.ParseSpf(text));
-      return;
+      if (mode == PromptMode.Shell && !string.IsNullOrWhiteSpace(text))
+      {
+        var result = await PromptShell.RunAsync(text, ActivePanel.CurrentPath, false, cancellationToken);
+        Status = $"Exit code: {result.ExitCode}";
+      }
+      else if (mode == PromptMode.Spf)
+      {
+        var command = PromptParser.ParseSpf(text);
+        if (command.Kind is SpfCommandKind.Open or SpfCommandKind.ChangeDirectory)
+        {
+          var path = await ExpandPromptPathAsync(command.Argument!, cancellationToken);
+          command = command with { Argument = path };
+        }
+        ExecuteSpf(command);
+      }
     }
-
-    if (mode == PromptMode.Shell && !string.IsNullOrWhiteSpace(text))
-      await ExecuteShellAsync(text).ConfigureAwait(false);
+    catch (OperationCanceledException)
+    {
+      Status = "Command cancelled";
+    }
+    catch (Exception ex)
+    {
+      Status = ex.Message;
+    }
   }
 
-  /// <summary>
-  /// Execute spf.
-  /// </summary>
-  /// <param name="command">The command value.</param>
-  public void ExecuteSpf(SpfCommand command)
+  private async Task<string> ExpandPromptPathAsync(string argument, CancellationToken token)
+  {
+    // Never evaluate filenames, environment values or the result of a command as shell input.
+    if (!argument.StartsWith("$(", StringComparison.Ordinal)) return PathExpander.Expand(argument);
+    if (!argument.EndsWith(')') || string.IsNullOrWhiteSpace(argument[2..^1]))
+      throw new FormatException("Expected $(command) as the entire path.");
+
+    var result = await PromptShell.RunAsync(argument[2..^1], ActivePanel.CurrentPath, true, token);
+    if (result.ExitCode != 0) throw new InvalidOperationException($"Exit code: {result.ExitCode}");
+    if (string.IsNullOrWhiteSpace(result.Path) || result.Path.Any(char.IsControl))
+      throw new InvalidDataException("Expected one directory path on stdout.");
+    return result.Path;
+  }
+
+  private void ExecuteSpf(SpfCommand command)
   {
     switch (command.Kind)
     {
@@ -845,10 +863,7 @@ internal sealed class FileManagerState
     if (string.IsNullOrWhiteSpace(path))
       return null;
 
-    var expanded = PathExpander.Expand(path);
-    return Path.IsPathRooted(expanded)
-        ? Path.GetFullPath(expanded)
-        : Path.GetFullPath(Path.Combine(ActivePanel.CurrentPath, expanded));
+    return Path.GetFullPath(Path.Combine(ActivePanel.CurrentPath, path));
   }
 
   private void ExecutePaste(string destinationPath, bool overwrite)
@@ -870,45 +885,6 @@ internal sealed class FileManagerState
 
       RefreshActivePanel();
     });
-  }
-
-  private async Task ExecuteShellAsync(string command)
-  {
-    try
-    {
-      var psi = new ProcessStartInfo
-      {
-        FileName = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh",
-        WorkingDirectory = ActivePanel.CurrentPath,
-        UseShellExecute = false,
-        CreateNoWindow = true
-      };
-      if (OperatingSystem.IsWindows())
-      {
-        psi.ArgumentList.Add("/c");
-        psi.ArgumentList.Add(command);
-      }
-      else
-      {
-        psi.ArgumentList.Add("-c");
-        psi.ArgumentList.Add(command);
-      }
-
-      using var process = Process.Start(psi);
-
-      if (process == null)
-      {
-        Status = "Command failed to start";
-        return;
-      }
-
-      await process.WaitForExitAsync().ConfigureAwait(false);
-      Status = $"Exit code: {process.ExitCode}";
-    }
-    catch (Exception ex)
-    {
-      Status = ex.Message;
-    }
   }
 
   private void Try(Action action)
