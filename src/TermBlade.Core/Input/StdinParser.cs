@@ -202,7 +202,7 @@ public class StdinParser
       }
       else if (_buf[1] == 'O')
       {
-        // SS3 sequences (F1-F4 on some terminals)
+        // SS3 function keys and application cursor keys
         if (_buf.Count < 3) return false;
         var key = ParseSs3(_buf[2]);
         if (key != null) events.Add(key);
@@ -419,6 +419,10 @@ public class StdinParser
   {
     return c switch
     {
+      (byte)'A' => new KeyEvent { Name = "up", Key = "up" },
+      (byte)'B' => new KeyEvent { Name = "down", Key = "down" },
+      (byte)'C' => new KeyEvent { Name = "right", Key = "right" },
+      (byte)'D' => new KeyEvent { Name = "left", Key = "left" },
       (byte)'P' => new KeyEvent { Name = "f1", Key = "f1" },
       (byte)'Q' => new KeyEvent { Name = "f2", Key = "f2" },
       (byte)'R' => new KeyEvent { Name = "f3", Key = "f3" },
