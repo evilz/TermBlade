@@ -34,9 +34,16 @@ public class KeyEvent
   /// </summary>
   public char? Char { get; init; }
 
-  internal string? InputText => Ctrl || Alt ? null
-      : Char is char ch && !char.IsSurrogate(ch) ? ch.ToString()
-      : Key.Length == 2 && char.IsSurrogatePair(Key, 0) ? Key : null;
+  /// <summary>Printable input including supplementary Unicode scalars, or null for shortcuts and navigation.</summary>
+  public string? InputText
+  {
+    get
+    {
+      if (Ctrl || Alt) return null;
+      if (Char is char ch && !char.IsSurrogate(ch)) return ch.ToString();
+      return Key.Length == 2 && char.IsSurrogatePair(Key, 0) ? Key : null;
+    }
+  }
   /// <summary>
   /// Gets or sets the default prevented.
   /// </summary>
