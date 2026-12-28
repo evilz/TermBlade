@@ -86,6 +86,8 @@ public class ChartGeometryTests
     Assert.NotEqual(heat.GetCell(0, 0)!.Value.Fg, heat.GetCell(2, 0)!.Value.Fg);
     var pie = new PieChartRenderable(null) { Data = [new(-1), new(double.NaN), new(1)], ShowLabels = false };
     Assert.Equal('█', Draw(pie, 9, 5).GetCell(4, 2)!.Value.Codepoint);
+    pie.Data = [new(double.MaxValue), new(double.MaxValue)];
+    Assert.Equal('█', Draw(pie, 9, 5).GetCell(4, 2)!.Value.Codepoint);
     pie.Data = [new(0)];
     Assert.Equal("         ", Row(Draw(pie, 9, 5), 2));
   }

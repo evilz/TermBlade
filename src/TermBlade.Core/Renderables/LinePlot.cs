@@ -9,7 +9,7 @@ internal sealed class LinePlot
   private static ReadOnlySpan<byte> DotBits => [1, 2, 4, 64, 8, 16, 32, 128];
   private byte[] _dots = [];
   private int[] _fillStart = [];
-  private ChartAnimation _animation;
+  private ChartAnimation _animation = new();
 
   internal readonly record struct Style(string Line, string? Fill, string Labels, string? Background,
       string? Title, bool ShowX, bool ShowY, double? Minimum, double? Maximum, double Duration);
@@ -24,27 +24,19 @@ internal sealed class LinePlot
 
     var foreground = Rgba.FromCss(style.Line);
     var background = style.Background == null ? Rgba.FromInts(0, 0, 0, 0) : Rgba.FromCss(style.Background);
-    var clip = buffer.Clip;
-    try
-    {
-      int x = owner.ScreenX, y = owner.ScreenY;
-      buffer.IntersectClip(x, y, owner.ComputedWidth, owner.ComputedHeight);
-      if (style.Title != null) buffer.DrawText(x, y++, style.Title, foreground, background, TextAttributes.Bold);
-      int inset = style.ShowY ? 7 : 0;
-      int width = owner.ComputedWidth - inset;
-      int height = owner.ComputedHeight - (y - owner.ScreenY) - (style.ShowX ? 1 : 0);
-      if (width <= 0 || height <= 0) return;
+    using var clip = new ChartClip(buffer, owner);
+    int x = owner.ScreenX, y = owner.ScreenY;
+    if (style.Title != null) buffer.DrawText(x, y++, style.Title, foreground, background, TextAttributes.Bold);
+    int inset = style.ShowY ? 7 : 0;
+    int width = owner.ComputedWidth - inset;
+    int height = owner.ComputedHeight - (y - owner.ScreenY) - (style.ShowX ? 1 : 0);
+    if (width <= 0 || height <= 0) return;
 
-      var plot = new Area(x + inset, y, width, height, background);
-      var progress = _animation.Advance(owner, style.Duration, deltaTime);
-      Rasterize(data, plot, bounds, Math.Max(1, (int)(data.Count * progress)));
-      Paint(buffer, plot, foreground, style.Fill == null ? null : Rgba.FromCss(style.Fill));
-      DrawAxes(buffer, plot, data, bounds, style);
-    }
-    finally
-    {
-      buffer.Clip = clip;
-    }
+    var plot = new Area(x + inset, y, width, height, background);
+    var progress = _animation.Advance(owner, style.Duration, deltaTime);
+    Rasterize(data, plot, bounds, Math.Max(1, (int)(data.Count * progress)));
+    Paint(buffer, plot, foreground, style.Fill == null ? null : Rgba.FromCss(style.Fill));
+    DrawAxes(buffer, plot, data, bounds, style);
   }
 
   private readonly record struct Area(int X, int Y, int Width, int Height, Rgba Background);

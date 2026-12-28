@@ -46,7 +46,7 @@ public class CandlestickChartRenderable : Renderable
   /// <summary>Duration of the intro animation in seconds. 0 disables animation.</summary>
   public double AnimationDuration { get; set; }
 
-  private ChartAnimation _animation;
+  private ChartAnimation _animation = new();
 
   /// <summary>
   /// Candlestick chart renderable.
@@ -58,21 +58,13 @@ public class CandlestickChartRenderable : Renderable
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
-    var clip = buffer.Clip;
-    try
-    {
-      buffer.IntersectClip(ScreenX, ScreenY, ComputedWidth, ComputedHeight);
-      DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
-    }
-    finally
-    {
-      buffer.Clip = clip;
-    }
+    using var clip = new ChartClip(buffer, this);
+    DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
   }
 
   private void DrawChart(RenderBuffer buffer, double progress)
   {
-    int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
+    int x = ScreenX, w = ComputedWidth, h = ComputedHeight;
 
     var bullFg = Rgba.FromCss(BullColor);
     var bearFg = Rgba.FromCss(BearColor);
@@ -87,7 +79,6 @@ public class CandlestickChartRenderable : Renderable
     int yAxisWidth = ShowYAxis ? 8 : 0;
     int xAxisHeight = ShowXAxis ? 1 : 0;
     int chartX = x + yAxisWidth;
-    int chartY = y;
     int chartW = w - yAxisWidth;
     int chartH = h - xAxisHeight;
     if (chartW <= 0 || chartH <= 0) return;
@@ -108,6 +99,16 @@ public class CandlestickChartRenderable : Renderable
       PaintCandle(buffer, candle, chartX + i * totalCandleWidth, chartH, bounds, color, bg);
     }
 
+    PaintAxes(buffer, bounds, visibleCandles, chartX, chartH, labelFg, bg);
+  }
+
+  private void PaintAxes(RenderBuffer buffer, ChartRange bounds, int visibleCandles,
+      int chartX, int chartH, Rgba labelFg, Rgba bg)
+  {
+    int x = ScreenX, w = ComputedWidth, chartY = ScreenY;
+    int chartW = x + w - chartX;
+    int totalCandleWidth = CandleWidth + CandleGap;
+    int startIdx = Data.Count - visibleCandles;
     // Y-axis labels
     if (ShowYAxis)
     {
@@ -116,14 +117,14 @@ public class CandlestickChartRenderable : Renderable
       {
         double ratio = labelCount == 1 ? 0 : (double)i / (labelCount - 1);
         double val = bounds.Label(ratio);
-        string label = FormatPrice(val).PadLeft(yAxisWidth - 1);
+        string label = FormatPrice(val).PadLeft(chartX - x - 1);
         int ly = chartY + (int)(ratio * (chartH - 1));
         buffer.DrawText(x, ly, label, labelFg, bg);
       }
     }
 
     // X-axis labels
-    if (ShowXAxis && visibleCandles > 0)
+    if (ShowXAxis)
     {
       int labelY = chartY + chartH;
       int maxLabels = chartW / 10;
