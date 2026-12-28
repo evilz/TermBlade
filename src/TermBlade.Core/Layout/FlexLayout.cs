@@ -66,20 +66,7 @@ public static class FlexLayout
 
   private static float Distribute(ReadOnlySpan<FlexNode> items, Span<float> sizes, int length, bool row)
   {
-    float basis = 0, grow = 0, shrink = 0;
-    int margins = 0;
-    for (int i = 0; i < items.Length; i++)
-    {
-      var child = items[i];
-      var dimension = row ? child.Width : child.Height;
-      if (child.FlexBasis.Type != LayoutDimension.DimType.Auto) dimension = child.FlexBasis;
-      sizes[i] = dimension.Type == LayoutDimension.DimType.Auto ? 0 : dimension.Resolve(length);
-      basis += sizes[i];
-      margins += row ? child.MarginLeft + child.MarginRight : child.MarginTop + child.MarginBottom;
-      grow += child.FlexGrow;
-      shrink += child.FlexShrink;
-    }
-
+    var (basis, margins, grow, shrink) = Measure(items, sizes, length, row);
     float free = length - margins - basis;
     float weight = free > 0 ? grow : shrink;
     float used = 0;
@@ -96,6 +83,25 @@ public static class FlexLayout
       used += sizes[i];
     }
     return length - margins - used;
+  }
+
+  private static (float Basis, int Margins, float Grow, float Shrink) Measure(
+      ReadOnlySpan<FlexNode> items, Span<float> sizes, int length, bool row)
+  {
+    float basis = 0, grow = 0, shrink = 0;
+    int margins = 0;
+    for (int i = 0; i < items.Length; i++)
+    {
+      var child = items[i];
+      var dimension = row ? child.Width : child.Height;
+      if (child.FlexBasis.Type != LayoutDimension.DimType.Auto) dimension = child.FlexBasis;
+      sizes[i] = dimension.Type == LayoutDimension.DimType.Auto ? 0 : dimension.Resolve(length);
+      basis += sizes[i];
+      margins += row ? child.MarginLeft + child.MarginRight : child.MarginTop + child.MarginBottom;
+      grow += child.FlexGrow;
+      shrink += child.FlexShrink;
+    }
+    return (basis, margins, grow, shrink);
   }
 
   private static (float Offset, float Gap) Spacing(JustifyContent alignment, float free, int count) =>

@@ -52,7 +52,7 @@ public class HeatMapRenderable : Renderable
   /// <summary>Duration of the intro animation in seconds. 0 disables animation.</summary>
   public double AnimationDuration { get; set; }
 
-  private ChartAnimation _animation;
+  private ChartAnimation _animation = new();
 
   /// <summary>
   /// Heat map renderable.
@@ -64,16 +64,8 @@ public class HeatMapRenderable : Renderable
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
-    var clip = buffer.Clip;
-    try
-    {
-      buffer.IntersectClip(ScreenX, ScreenY, ComputedWidth, ComputedHeight);
-      DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
-    }
-    finally
-    {
-      buffer.Clip = clip;
-    }
+    using var clip = new ChartClip(buffer, this);
+    DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
   }
 
   private void DrawChart(RenderBuffer buffer, double progress)
@@ -89,26 +81,11 @@ public class HeatMapRenderable : Renderable
     Rgba? midRgba = MidColor != null ? Rgba.FromCss(MidColor) : null;
 
     if (CellWidth <= 0 || CellHeight <= 0) return;
-    var bounds = ChartRange.Empty;
-    int cols = 0;
-    for (int r = 0; r < Data.Count; r++)
-    {
-      cols = Math.Max(cols, Data[r].Count);
-      for (int c = 0; c < Data[r].Count; c++)
-        bounds = bounds.Include(Data[r][c]);
-    }
+    var (bounds, cols) = MeasureData();
     if (!bounds.HasData) return;
     bounds = bounds.Resolve(MinValue, MaxValue);
 
-    // Layout: row labels on left
-    int rowLabelWidth = 0;
-    if (RowLabels != null)
-    {
-      for (int i = 0; i < RowLabels.Count; i++)
-        rowLabelWidth = Math.Max(rowLabelWidth, CellBuffer.GetTextWidth(RowLabels[i].AsSpan()));
-      rowLabelWidth += 1;
-    }
-
+    int rowLabelWidth = MeasureLabels();
     int colLabelHeight = ColumnLabels != null ? 1 : 0;
     int gridX = x + rowLabelWidth;
     int gridY = y + colLabelHeight;
@@ -118,23 +95,12 @@ public class HeatMapRenderable : Renderable
     cols = Math.Min(cols, visibleColumns);
     rows = Math.Min(rows, h <= colLabelHeight ? 0 : 1 + (h - colLabelHeight - 1) / CellHeight);
 
-    // Column labels
-    if (ColumnLabels != null)
-    {
-      for (int c = 0; c < cols && c < ColumnLabels.Count; c++)
-      {
-        int cx = gridX + c * CellWidth;
-        var label = CellBuffer.TruncateToCellWidth(ColumnLabels[c], CellWidth);
-        if (cx + CellBuffer.GetTextWidth(label.AsSpan()) <= x + w)
-          buffer.DrawText(cx, y, label, labelFg, bg);
-      }
-    }
+    PaintColumnLabels(buffer, gridX, cols, labelFg, bg);
 
     // Render cells
     for (int r = 0; r < rows; r++)
     {
       int ry = gridY + r * CellHeight;
-      if (ry >= y + h) break;
 
       // Row label
       if (RowLabels != null && r < RowLabels.Count)
@@ -147,7 +113,6 @@ public class HeatMapRenderable : Renderable
       for (int c = 0; c < cols && c < Data[r].Count; c++)
       {
         int cx = gridX + c * CellWidth;
-        if (cx >= x + w) break;
 
         if (!double.IsFinite(Data[r][c])) continue;
         double ratio = bounds.Fraction(Data[r][c]) * progress;
@@ -155,6 +120,48 @@ public class HeatMapRenderable : Renderable
         var cellColor = InterpolateColor(lowRgba, midRgba, highRgba, ratio);
 
         PaintCell(buffer, cx, ry, Data[r][c], cellColor, bg);
+      }
+    }
+  }
+
+  private (ChartRange Range, int Columns) MeasureData()
+  {
+    var bounds = ChartRange.Empty;
+    int cols = 0;
+    for (int r = 0; r < Data.Count; r++)
+    {
+      cols = Math.Max(cols, Data[r].Count);
+      for (int c = 0; c < Data[r].Count; c++)
+        bounds = bounds.Include(Data[r][c]);
+    }
+    return (bounds, cols);
+  }
+
+  private int MeasureLabels()
+  {
+    // Layout: row labels on left
+    int rowLabelWidth = 0;
+    if (RowLabels != null)
+    {
+      for (int i = 0; i < RowLabels.Count; i++)
+        rowLabelWidth = Math.Max(rowLabelWidth, CellBuffer.GetTextWidth(RowLabels[i].AsSpan()));
+      rowLabelWidth += 1;
+    }
+
+    return rowLabelWidth;
+  }
+
+  private void PaintColumnLabels(RenderBuffer buffer, int gridX, int cols, Rgba labelFg, Rgba bg)
+  {
+    // Column labels
+    if (ColumnLabels != null)
+    {
+      for (int c = 0; c < cols && c < ColumnLabels.Count; c++)
+      {
+        int cx = gridX + c * CellWidth;
+        var label = CellBuffer.TruncateToCellWidth(ColumnLabels[c], CellWidth);
+        if (cx + CellBuffer.GetTextWidth(label.AsSpan()) <= ScreenX + ComputedWidth)
+          buffer.DrawText(cx, ScreenY, label, labelFg, bg);
       }
     }
   }

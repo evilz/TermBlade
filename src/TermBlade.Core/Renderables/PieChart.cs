@@ -44,7 +44,7 @@ public class PieChartRenderable : Renderable
   /// <summary>Inner radius ratio (0 = full pie, &gt;0 = doughnut). Subclasses override.</summary>
   protected virtual double InnerRadiusRatio => 0;
 
-  private ChartAnimation _animation;
+  private ChartAnimation _animation = new();
 
   /// <summary>
   /// Pie chart renderable.
@@ -56,28 +56,22 @@ public class PieChartRenderable : Renderable
   protected override void RenderSelf(RenderBuffer buffer, double deltaTime)
   {
     if (ComputedWidth <= 0 || ComputedHeight <= 0 || Data.Count == 0) return;
-    var clip = buffer.Clip;
-    try
-    {
-      buffer.IntersectClip(ScreenX, ScreenY, ComputedWidth, ComputedHeight);
-      DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
-    }
-    finally
-    {
-      buffer.Clip = clip;
-    }
+    using var clip = new ChartClip(buffer, this);
+    DrawChart(buffer, _animation.Advance(this, AnimationDuration, deltaTime));
   }
 
   private void DrawChart(RenderBuffer buffer, double progress)
   {
-    int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
+    int w = ComputedWidth, h = ComputedHeight;
 
     var bg = BackgroundColor != null ? Rgba.FromCss(BackgroundColor) : Rgba.FromInts(0, 0, 0, 0);
     var labelFg = Rgba.FromCss(LabelColor);
 
+    double scale = 0;
+    for (int i = 0; i < Data.Count; i++) scale = Math.Max(scale, Weight(i));
+    if (scale <= 0) return;
     double total = 0;
-    for (int i = 0; i < Data.Count; i++) total += Weight(i);
-    if (total <= 0) return;
+    for (int i = 0; i < Data.Count; i++) total += Weight(i) / scale;
 
     // Reserve space for legends on the right
     int legendWidth = 0;
@@ -99,13 +93,20 @@ public class PieChartRenderable : Renderable
     double cxLocal = chartW / 2.0;
     double cyLocal = subH / 2.0;
 
+    PrepareSlices(progress, scale, total);
+    PaintSlices(buffer, chartW, cxLocal, cyLocal, radius, bg);
+    if (ShowLabels && chartW < w) PaintLegend(buffer, chartW, scale, total, labelFg, bg);
+  }
+
+  private void PrepareSlices(double progress, double scale, double total)
+  {
     // Build slice angles
     if (_angles.Length <= Data.Count) _angles = new double[Data.Count + 1];
     var angles = _angles;
     angles[0] = -Math.PI / 2; // start at top
     for (int i = 0; i < Data.Count; i++)
     {
-      double fraction = Weight(i) / total;
+      double fraction = Weight(i) / scale / total;
       angles[i + 1] = angles[i] + fraction * 2 * Math.PI * progress;
     }
 
@@ -118,7 +119,11 @@ public class PieChartRenderable : Renderable
       var css = Data[i].Color ?? palette[i % palette.Count];
       colors[i] = Rgba.FromCss(css);
     }
+  }
 
+  private void PaintSlices(RenderBuffer buffer, int chartW, double cxLocal, double cyLocal, double radius, Rgba bg)
+  {
+    int x = ScreenX, y = ScreenY, h = ComputedHeight;
     // Render cells using half-block characters for smooth edges
     for (int row = 0; row < h; row++)
     {
@@ -135,44 +140,44 @@ public class PieChartRenderable : Renderable
 
         if (topSlice >= 0 && botSlice >= 0 && topSlice == botSlice)
         {
-          buffer.SetCell(x + col, y + row, '█', colors[topSlice], bg);
+          buffer.SetCell(x + col, y + row, '█', _colors[topSlice], bg);
         }
         else if (topSlice >= 0 && botSlice >= 0)
         {
-          buffer.SetCell(x + col, y + row, '▀', colors[topSlice], colors[botSlice]);
+          buffer.SetCell(x + col, y + row, '▀', _colors[topSlice], _colors[botSlice]);
         }
         else if (topSlice >= 0)
         {
-          buffer.SetCell(x + col, y + row, '▀', colors[topSlice], bg);
+          buffer.SetCell(x + col, y + row, '▀', _colors[topSlice], bg);
         }
         else
         {
-          buffer.SetCell(x + col, y + row, '▄', colors[botSlice], bg);
+          buffer.SetCell(x + col, y + row, '▄', _colors[botSlice], bg);
         }
       }
     }
+  }
 
-    // Legend
-    if (ShowLabels && legendWidth > 0)
+  private void PaintLegend(RenderBuffer buffer, int chartW, double scale, double total, Rgba labelFg, Rgba bg)
+  {
+    int x = ScreenX, y = ScreenY, w = ComputedWidth, h = ComputedHeight;
+    int legendX = x + chartW + 1;
+    int legendY = y + Math.Max(0, (h - Data.Count) / 2);
+    for (int i = 0; i < Data.Count && legendY + i < y + h; i++)
     {
-      int legendX = x + chartW + 1;
-      int legendY = y + Math.Max(0, (h - Data.Count) / 2);
-      for (int i = 0; i < Data.Count && legendY + i < y + h; i++)
+      double pct = Weight(i) / scale / total * 100;
+      string label = GetLegendLabel(i);
+      string line = ShowPercentages ? $"■ {label} {pct:F1}%" : $"■ {label}";
+
+      line = CellBuffer.TruncateToCellWidth(line, x + w - legendX);
+
+      if (line.Length > 0)
       {
-        double pct = Weight(i) / total * 100;
-        string label = GetLegendLabel(i);
-        string line = ShowPercentages ? $"■ {label} {pct:F1}%" : $"■ {label}";
-
-        line = CellBuffer.TruncateToCellWidth(line, x + w - legendX);
-
-        if (line.Length > 0)
-        {
-          // Draw the colored square
-          buffer.SetCell(legendX, legendY + i, '■', colors[i], bg);
-          // Draw the text
-          if (line.Length > 2)
-            buffer.DrawText(legendX + 2, legendY + i, line[2..], labelFg, bg);
-        }
+        // Draw the colored square
+        buffer.SetCell(legendX, legendY + i, '■', _colors[i], bg);
+        // Draw the text
+        if (line.Length > 2)
+          buffer.DrawText(legendX + 2, legendY + i, line[2..], labelFg, bg);
       }
     }
   }
