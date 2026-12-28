@@ -20,7 +20,7 @@ Les [sources des démos](../samples/TermBlade.Gallery/Components/Demos) montrent
 
 ## Créer un projet
 
-Pour démarrer sans cloner le dépôt, reprenez le [premier exemple C#](../README.md#quick-start). Il crée un cadre avec un message et affiche son contenu dans le terminal. Le [tutoriel Razor](https://evilz.github.io/TermBlade/learn.html) ajoute une liste accessible au clavier.
+Pour démarrer sans cloner le dépôt, reprenez le [premier exemple C#](../README.md#quick-start). Il crée un cadre avec un message et affiche son contenu dans le terminal. Le [tutoriel Razor](https://www.evilznet.com/TermBlade/learn.html) ajoute une liste accessible au clavier.
 
 ## Concevoir une interface avec une IA
 

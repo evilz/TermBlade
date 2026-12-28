@@ -9,7 +9,7 @@
 
 Build terminal interfaces in C# with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Use **TermBlade.Core** for direct control over cells and ANSI output. Use **TermBlade.Razor** for components, layout and keyboard events.
 
-[Introduction en français](docs/demarrage.fr.md) · [Razor tutorial](https://evilz.github.io/TermBlade/learn.html) · [Component gallery](https://evilz.github.io/TermBlade/components.html) · [MCP setup](docs/mcp.md) · [llms.txt](docs/llms.txt)
+[Introduction en français](docs/demarrage.fr.md) · [Razor tutorial](https://www.evilznet.com/TermBlade/learn.html) · [Component gallery](https://www.evilznet.com/TermBlade/components.html) · [MCP setup](docs/mcp.md) · [llms.txt](docs/llms.txt)
 
 ## Quick Start
 
@@ -45,7 +45,7 @@ Run `dotnet run`. The terminal should show a three-line frame.
 └────────────────────────┘
 ```
 
-This prints the buffer as plain text. For an interactive screen with colors and keyboard input, follow the [Razor tutorial](https://evilz.github.io/TermBlade/learn.html). To install a command locally, see [Package a .NET tool](docs/pack-a-tool.md).
+This prints the buffer as plain text. For an interactive screen with colors and keyboard input, follow the [Razor tutorial](https://www.evilznet.com/TermBlade/learn.html). To install a command locally, see [Package a .NET tool](docs/pack-a-tool.md).
 
 ## Solution Layout
 
@@ -170,7 +170,7 @@ Only enter commands you trust. Both shell mode and `$(...)` run with your permis
 
 ## Documentation
 
-Visit the [TermBlade documentation site](https://evilz.github.io/TermBlade/) for detailed guides and API reference.
+Visit the [TermBlade documentation site](https://www.evilznet.com/TermBlade/) for detailed guides and API reference.
 
 ### Interactive Documentation (xterm.js + Blazor WASM)
 
