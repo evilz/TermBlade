@@ -131,7 +131,7 @@ public partial class CliRenderer : IDisposable
   public CliRenderer(CliRendererConfig? config = null)
   {
     config ??= new CliRendererConfig();
-    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(config.TargetFps, nameof(config.TargetFps));
+    if (config.TargetFps <= 0) throw new ArgumentOutOfRangeException(nameof(config.TargetFps));
     _intervalMs = Math.Max(1, 1000 / config.TargetFps);
     _testing = config.Testing;
     _exitOnCtrlC = config.ExitOnCtrlC;
@@ -482,8 +482,8 @@ public partial class CliRenderer : IDisposable
     _renderSignal.Set();
     _sigwinchReg?.Dispose();
 
-    _renderThread?.Join(TimeSpan.FromSeconds(1));
-    _stdinThread?.Join(TimeSpan.FromSeconds(1));
+    if (Thread.CurrentThread != _renderThread) _renderThread?.Join(TimeSpan.FromSeconds(1));
+    if (Thread.CurrentThread != _stdinThread) _stdinThread?.Join(TimeSpan.FromSeconds(1));
 
     try
     {
@@ -548,8 +548,15 @@ public partial class CliRenderer : IDisposable
 
   private bool WaitForFrame()
   {
-    if (_disposed || !_running) return false;
-    _renderSignal.WaitOne(_intervalMs);
+    // Disposal signals the event before joining this thread.
+    try
+    {
+      _renderSignal.WaitOne(_intervalMs);
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+      return false;
+    }
     return _running && !_disposed;
   }
 
@@ -557,7 +564,6 @@ public partial class CliRenderer : IDisposable
   {
     while (WaitForFrame())
     {
-
       try
       {
         RefreshConsoleSize(queryTerminal: false);

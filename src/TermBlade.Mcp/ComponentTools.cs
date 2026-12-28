@@ -10,6 +10,8 @@ namespace TermBlade.Mcp;
 [McpServerToolType]
 internal sealed class ComponentTools
 {
+  private ComponentTools() { }
+
   [McpServerTool(Name = "search_components", ReadOnly = true, OpenWorld = false)]
   [Description("Find TermBlade Razor components by name or words in their English descriptions. Omit query for the complete catalog.")]
   public static string Search([Description("For example, table or keyboard.")] string? query = null)
