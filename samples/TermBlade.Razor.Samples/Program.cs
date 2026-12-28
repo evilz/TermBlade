@@ -20,7 +20,7 @@ if (sample is "github" or "openapi")
   catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException
       or System.ComponentModel.Win32Exception or InvalidOperationException or UnauthorizedAccessException or KeyNotFoundException or OperationCanceledException)
   {
-    Console.Error.WriteLine($"{sample}: {error.Message}");
+    await Console.Error.WriteLineAsync($"{sample}: {error.Message}");
     Environment.ExitCode = 2;
     return;
   }

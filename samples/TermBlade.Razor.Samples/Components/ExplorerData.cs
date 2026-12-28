@@ -29,7 +29,7 @@ internal sealed partial record ExplorerData(string Title, IReadOnlyList<Explorer
     var repository = source ?? "{owner}/{repo}";
     using var process = new Process
     {
-      StartInfo = new("gh")
+      StartInfo = new(FindGitHubCli())
       {
         ArgumentList = { "api", $"repos/{repository}/issues?state=open&per_page=100" },
         UseShellExecute = false,
@@ -53,6 +53,18 @@ internal sealed partial record ExplorerData(string Title, IReadOnlyList<Explorer
     {
       if (!process.HasExited) process.Kill(entireProcessTree: true);
     }
+  }
+
+  private static string FindGitHubCli()
+  {
+    var name = OperatingSystem.IsWindows() ? "gh.exe" : "gh";
+    foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+    {
+      if (!Path.IsPathFullyQualified(directory)) continue;
+      var candidate = Path.Combine(directory, name);
+      if (File.Exists(candidate)) return Path.GetFullPath(candidate);
+    }
+    throw new FileNotFoundException("Install GitHub CLI (gh) and add its directory to PATH.");
   }
 
   [GeneratedRegex(@"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z")]

@@ -16,6 +16,7 @@ if windows:
     receive = child.read
     alive = child.isalive
 else:
+    import pyte
     import fcntl
     import pty
     import struct
@@ -25,7 +26,7 @@ else:
     before = termios.tcgetattr(slave)
     child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave)
     send = lambda s: os.write(master, s.encode())
-    receive = lambda: os.read(master, 8192).decode(errors="replace")
+    receive = lambda: os.read(master, 8192)
     alive = lambda: child.poll() is None
 
 chunks = []
@@ -43,11 +44,18 @@ def wait_for(predicate):
     until = time.monotonic() + 25
     while not predicate():
         if time.monotonic() > until:
+            if args[0] in ("keypress", "editor"):
+                print(screen())
             raise TimeoutError(f"Terminal did not respond for {args[0]} ({len(chunks)} chunks)")
         time.sleep(0.05)
 
 
 def screen():
+    if not windows:
+        # A diff skips unchanged letters. Inspect the terminal cells, not the byte stream.
+        current = pyte.Screen(120, 40)
+        pyte.Stream(current).feed(b"".join(chunks).decode(errors="replace"))
+        return "\n".join(current.display)
     return re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", "".join(chunks))
 
 
@@ -69,7 +77,7 @@ try:
     assert child.wait() == 0
     if not windows:
         assert termios.tcgetattr(slave) == before, "terminal attributes leaked"
-        wait_for(lambda: "\x1b[?1049l" in "".join(chunks))
+        wait_for(lambda: b"\x1b[?1049l" in b"".join(chunks))
     print("Terminal check passed for", args[0])
 finally:
     if alive():
