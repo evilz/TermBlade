@@ -16,7 +16,7 @@
 </Box>
 
 @code {
-    [CascadingParameter] public object CascadedState { get; set; } = null!;
+    [CascadingParameter(Name = "FileManager")] public object CascadedState { get; set; } = null!;
 
     private FileManagerState State => (FileManagerState)CascadedState;
 

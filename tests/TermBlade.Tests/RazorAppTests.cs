@@ -10,6 +10,17 @@ namespace TermBlade.Tests;
 public class RazorAppTests
 {
   [Fact]
+  public async Task FileManagerMountsInsideNestedBoxesWithTheCorrectPanelState()
+  {
+    var frame = await MountAsync<FileManager.FileManagerApp>(services =>
+        services.AddSingleton<FileManager.IFileSystemOperations, FileManager.SystemFileSystemOperations>());
+    Assert.Contains("Processes", frame);
+    Assert.Contains("Metadata", frame);
+    Assert.Contains("Clipboard", frame);
+    Assert.Contains("Browser", frame);
+  }
+
+  [Fact]
   public async Task BothChessAppsMountWithClocksAndOnlyTheToolAdvertisesItsBot()
   {
     var sample = await MountAsync<ChessSample>();
