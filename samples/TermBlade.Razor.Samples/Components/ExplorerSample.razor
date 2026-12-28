@@ -1,0 +1,71 @@
+@inherits SampleComponentBase
+@inject ExplorerData Data
+
+<Box Width="100%" Height="100%" BackgroundColor="#0d1117" FlexDirection="FlexDirection.Column">
+    <Text Height="1" Content="@($"{Data.Title}   ·   {_items.Count} results   ·   /{_query}")" Fg="#79c0ff" Wrap="false" />
+    <Box Width="100%" FlexGrow="1" FlexDirection="FlexDirection.Row">
+        <Box Width="42%" Height="100%" Border="true" BorderColor="#30363d" Title=" Browse " PaddingLeft="1" PaddingTop="1">
+            <Select @key="_items" Width="100%" Height="100%" Options="@_options" SelectedIndex="@_selected"
+                    SelectedIndexChanged="@SelectItem" AutoFocus="true" SelectedBg="#1f6feb" />
+        </Box>
+        <Box FlexGrow="1" Height="100%" Border="true" BorderColor="#388bfd" Title=" Details " PaddingLeft="1" PaddingTop="1">
+            <Text Width="100%" Height="100%" Content="@Detail" Fg="#e6edf3" />
+        </Box>
+    </Box>
+    <Text Height="1" Content="@(_filtering ? "Type to filter   Enter keep   Esc clear" : "↑↓ browse   / filter   PgUp/PgDn details   q quit")" Fg="#8b949e" Wrap="false" />
+</Box>
+
+@code {
+    private List<ExplorerItem> _items = [];
+    private List<SelectOption> _options = [];
+    private int _selected;
+    private int _offset;
+    private string _query = "";
+    private bool _filtering;
+    private string[] _lines = [];
+    private string Detail => _lines.Length == 0 ? "No matching entries" : string.Join("\n", _lines.Skip(_offset));
+
+    protected override void OnInitialized()
+    {
+        Filter();
+        RegisterKeypress(key =>
+        {
+            if (key.Name is "up" or "down") return;
+            key.PreventDefault();
+            _ = InvokeAsync(() => Handle(key));
+        });
+    }
+
+    private void Handle(KeyEvent key)
+    {
+        if (_filtering)
+        {
+            if (key.Name == "return") _filtering = false;
+            else if (key.Name == "escape") { _filtering = false; _query = ""; }
+            else if (key.Name == "backspace" && _query.Length > 0)
+                _query = _query[..System.Globalization.StringInfo.ParseCombiningCharacters(_query)[^1]];
+            else if (!key.Ctrl && !key.Alt && key.Char is char ch) _query += ch;
+            else if (key.Key.Length == 2 && char.IsSurrogatePair(key.Key, 0)) _query += key.Key;
+            Filter();
+        }
+        else if (key.Name is "q" or "escape") { Exit(); return; }
+        else if (key.Name == "/") _filtering = true;
+        else if (key.Name == "pagedown") _offset = Math.Min(Math.Max(0, _lines.Length - 1), _offset + 5);
+        else if (key.Name == "pageup") _offset = Math.Max(0, _offset - 5);
+        StateHasChanged();
+    }
+
+    private void Filter()
+    {
+        _items = Data.Items.Where(item => (item.Group + " " + item.Detail).Contains(_query, StringComparison.OrdinalIgnoreCase)).ToList();
+        _options = _items.Select(item => new SelectOption { Name = $"{item.Group} {item.Title}" }).ToList();
+        SelectItem(0);
+    }
+
+    private void SelectItem(int index)
+    {
+        _selected = index;
+        _offset = 0;
+        _lines = index < _items.Count ? _items[index].Detail.ReplaceLineEndings("\n").Split('\n') : [];
+    }
+}

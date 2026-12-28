@@ -24,6 +24,35 @@ public class RazorAppTests
     Assert.DoesNotContain("toggle bot", sample);
   }
 
+  [Fact]
+  public async Task ApiExplorerListsHttpMethodsAndShowsParametersAndResponses()
+  {
+    var api = await ExplorerData.LoadAsync("openapi", null, CancellationToken.None);
+    Assert.Equal(["GET", "POST", "GET"], api.Items.Select(item => item.Group));
+    Assert.Contains("path id", api.Items.Last().Detail);
+    Assert.Contains("404", api.Items.Last().Detail);
+    var screen = await MountAsync<ExplorerSample>(services => services.AddSingleton(api));
+    Assert.Contains("GET /books", screen);
+    Assert.Contains("List available books", screen);
+    Assert.Throws<InvalidDataException>(() => ExplorerData.Api("{}"));
+  }
+
+  [Fact]
+  public async Task GitHubExplorerShowsOpenIssuesAndPullRequestsWithoutRunningTheirContents()
+  {
+    var data = ExplorerData.GitHub("owner/project", """
+        [
+          {"number":1,"title":"Bug","labels":[{"name":"ui"}],"user":{"login":"dev"},"body":"Details"},
+          {"number":2,"title":"Patch","labels":[],"user":{"login":"dev"},"pull_request":{}}
+        ]
+        """);
+    var screen = await MountAsync<ExplorerSample>(services => services.AddSingleton(data));
+    Assert.Contains("Issue #1 Bug", screen);
+    Assert.Contains("PR #2 Patch", screen);
+    Assert.Contains("@dev · ui", screen);
+    await Assert.ThrowsAsync<InvalidDataException>(() => ExplorerData.LoadAsync("github", "--help", CancellationToken.None));
+  }
+
   private static async Task<string> MountAsync<T>(Action<IServiceCollection>? configure = null)
       where T : IComponent
   {
