@@ -121,6 +121,7 @@ public partial class CliRenderer : IDisposable
   private readonly object _stdinDispatchLock = new();
   private DateTime _lastFrame = DateTime.UtcNow;
   private IDisposable? _sigwinchReg;
+  private TerminalSession? _terminalSession;
 
   /// <summary>
   /// Captures the renderer settings without changing terminal modes or starting threads.
@@ -359,15 +360,8 @@ public partial class CliRenderer : IDisposable
     if (!_testing)
     {
       SysConsole.OutputEncoding = Encoding.UTF8;
-      SetRawMode(true);
-      SysConsole.Write(AnsiCodes.SwitchToAlternate);
-      SysConsole.Write(AnsiCodes.HideCursor);
-      SysConsole.Write(AnsiCodes.ClearAndHome);
-      // Disable autowrap so writing to the last terminal cell doesn't cause a scroll
-      SysConsole.Write("\x1b[?7l");
-      // Enable mouse
-      SysConsole.Write("\x1b[?1000h\x1b[?1002h\x1b[?1006h");
-      SysConsole.Out.Flush();
+      _terminalSession = new TerminalSession(SysConsole.Out, SetRawMode);
+      _terminalSession.Start();
       // Unix already reports its PTY size via WindowWidth and WindowHeight.
       // Console.ReadKey would take over the native terminal settings.
       RefreshConsoleSize(queryTerminal: OperatingSystem.IsWindows());
@@ -503,18 +497,7 @@ public partial class CliRenderer : IDisposable
       _prevBuffer = _backBuffer = null;
       _renderSignal.Dispose();
 
-      if (!_testing)
-      {
-        // Disable mouse
-        SysConsole.Write("\x1b[?1000l\x1b[?1002l\x1b[?1006l");
-        // Re-enable autowrap
-        SysConsole.Write("\x1b[?7h");
-        SysConsole.Write(AnsiCodes.ShowCursor);
-        SysConsole.Write(AnsiCodes.SwitchToMain);
-        SysConsole.Write(AnsiCodes.Reset);
-        SysConsole.Out.Flush();
-        SetRawMode(false);
-      }
+      _terminalSession?.Dispose();
     }
   }
 
