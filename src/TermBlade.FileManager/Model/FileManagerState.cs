@@ -82,9 +82,14 @@ internal sealed class FileManagerState
   /// </summary>
   public int PreviewScrollY { get; private set; }
   /// <summary>
-  /// Gets or sets the footer visible.
+  /// Show the processes, metadata and clipboard panels below the directory listing.
   /// </summary>
-  public bool FooterVisible { get; private set; }
+  public bool FooterVisible { get; private set; } = true;
+
+  public bool IsCommandRunning { get; private set; }
+
+  public bool CommandBarVisible => Focus == FileManagerFocus.Prompt || PendingConfirmation != null ||
+      FooterVisible || Status != "Ready";
   /// <summary>
   /// Gets or sets the pending confirmation.
   /// </summary>
@@ -118,14 +123,16 @@ internal sealed class FileManagerState
       return state;
     }
 
-    state.RefreshActivePanel();
+    state.RefreshActivePanel(announce: false);
     return state;
   }
 
   /// <summary>
   /// Refresh active panel.
   /// </summary>
-  public void RefreshActivePanel()
+  public void RefreshActivePanel() => RefreshActivePanel(announce: true);
+
+  private void RefreshActivePanel(bool announce)
   {
     Try(() =>
     {
@@ -138,7 +145,7 @@ internal sealed class FileManagerState
       }
 
       InvalidatePreviewCache();
-      Status = $"Refreshed {ActivePanel.CurrentPath}";
+      if (announce) Status = $"Refreshed {ActivePanel.CurrentPath}";
     });
   }
 
@@ -276,9 +283,15 @@ internal sealed class FileManagerState
   public void TogglePreview() => PreviewVisible = !PreviewVisible;
 
   /// <summary>
-  /// Gets the toggle footer.
+  /// Hides or restores the information panels without hiding a pending confirmation.
   /// </summary>
-  public void ToggleFooter() => FooterVisible = !FooterVisible;
+  public void ToggleFooter()
+  {
+    FooterVisible = !FooterVisible;
+    Status = "Ready";
+    if (!FooterVisible && Focus is FileManagerFocus.Processes or FileManagerFocus.Metadata)
+      Focus = FileManagerFocus.File;
+  }
 
   /// <summary>
   /// Toggle focus.
@@ -286,6 +299,8 @@ internal sealed class FileManagerState
   /// <param name="focus">The focus value.</param>
   public void ToggleFocus(FileManagerFocus focus)
   {
+    if (focus is FileManagerFocus.Processes or FileManagerFocus.Metadata)
+      FooterVisible = true;
     Focus = Focus == focus ? FileManagerFocus.File : focus;
   }
 
@@ -336,6 +351,8 @@ internal sealed class FileManagerState
     {
       if (mode == PromptMode.Shell && !string.IsNullOrWhiteSpace(text))
       {
+        IsCommandRunning = true;
+        Status = "Running command (Esc to cancel)";
         var result = await PromptShell.RunAsync(text, ActivePanel.CurrentPath, false, cancellationToken);
         Status = $"Exit code: {result.ExitCode}";
       }
@@ -358,6 +375,10 @@ internal sealed class FileManagerState
     {
       Status = ex.Message;
     }
+    finally
+    {
+      IsCommandRunning = false;
+    }
   }
 
   private async Task<string> ExpandPromptPathAsync(string argument, CancellationToken token)
@@ -367,6 +388,8 @@ internal sealed class FileManagerState
     if (!argument.EndsWith(')') || string.IsNullOrWhiteSpace(argument[2..^1]))
       throw new FormatException("Expected $(command) as the entire path.");
 
+    IsCommandRunning = true;
+    Status = "Reading directory (Esc to cancel)";
     var result = await PromptShell.RunAsync(argument[2..^1], ActivePanel.CurrentPath, true, token);
     if (result.ExitCode != 0) throw new InvalidOperationException($"Exit code: {result.ExitCode}");
     if (string.IsNullOrWhiteSpace(result.Path) || result.Path.Any(char.IsControl))
@@ -570,7 +593,8 @@ internal sealed class FileManagerState
   /// <summary>
   /// Gets the build spf processes content.
   /// </summary>
-  public string BuildSpfProcessesContent() => NoProcessesContent;
+  public string BuildSpfProcessesContent() => IsCommandRunning
+      ? Status : NoProcessesContent;
 
   /// <summary>
   /// Create directory.
@@ -835,6 +859,7 @@ internal sealed class FileManagerState
     panel.Refresh(_fileSystem);
     Panels.Add(panel);
     ActivePanelIndex = Panels.Count - 1;
+    Status = $"Opened {resolved}";
   }
 
   private void MoveOrSidebar(int deltaY)
@@ -855,6 +880,7 @@ internal sealed class FileManagerState
     }
 
     ActivePanel.NavigateTo(resolved, _fileSystem);
+    Status = $"Opened {resolved}";
     ResetPreviewState();
   }
 

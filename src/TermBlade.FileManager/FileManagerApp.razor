@@ -9,14 +9,17 @@
 }
 else
 {
-    <CascadingValue Value="State" IsFixed="false">
+    <CascadingValue Name="FileManager" Value="State" IsFixed="false">
         <Box Width="100%" Height="100%" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Column">
             <Box Width="100%" FlexGrow="1" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Row">
                 <SidebarView />
 
                 <Box FlexGrow="1" Height="100%" BackgroundColor="@FileManagerTheme.Background" FlexDirection="FlexDirection.Column">
                     <FilePanelsView />
-                    <InfoPanelsView />
+                    @if (State.FooterVisible)
+                    {
+                        <InfoPanelsView />
+                    }
                 </Box>
             </Box>
 
@@ -103,7 +106,10 @@ else
                 _runningCommand = command;
                 try
                 {
-                    await State.SubmitPromptAsync(command.Token);
+                    var submission = State.SubmitPromptAsync(command.Token);
+                    if (!submission.IsCompleted)
+                        StateHasChanged();
+                    await submission;
                 }
                 finally
                 {
