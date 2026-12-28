@@ -137,6 +137,26 @@ public class StdinParserTests
     Assert.Equal(input.Length, events.Count());
     Assert.Equal("escape", Assert.IsType<KeyEvent>(events.First()).Name);
   }
+  [Theory]
+  [InlineData("\u001bOA")]
+  [InlineData("\u001b[<0;12;7M")]
+  [InlineData("\u001b[<0;12;7m")]
+  [InlineData("\u001b[1;5C")]
+  [InlineData("\u001b[3;3~")]
+  public void SplitSequencesProduceOneEventWithoutSpuriousText(string sequence)
+  {
+    var bytes = Encoding.ASCII.GetBytes(sequence);
+    for (int split = 1; split < bytes.Length; split++)
+    {
+      var parser = new StdinParser();
+      Assert.Empty(parser.Feed(bytes.AsSpan(0, split)));
+      var parsed = Assert.Single(parser.Feed(bytes.AsSpan(split)));
+      if (parsed is KeyEvent key) Assert.Null(key.InputText);
+      else Assert.IsType<MouseEvent>(parsed);
+      Assert.False(parser.HasPendingInput);
+    }
+  }
+
   [Fact]
   public void ReaderDispatchesTimedOutAndCompletedKeysInOrder()
   {
