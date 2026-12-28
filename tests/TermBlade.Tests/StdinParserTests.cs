@@ -137,4 +137,16 @@ public class StdinParserTests
     Assert.Equal(input.Length, events.Count());
     Assert.Equal("escape", Assert.IsType<KeyEvent>(events.First()).Name);
   }
+  [Fact]
+  public void ReaderDispatchesTimedOutAndCompletedKeysInOrder()
+  {
+    using var renderer = new TermBlade.Core.Rendering.CliRenderer(new() { Testing = true });
+    var parser = new StdinParser();
+    var names = new List<string>();
+    renderer.KeyInput.On("keypress", (KeyEvent key) => names.Add(key.Name));
+    renderer.DispatchInputEvents(parser.Feed([27]));
+    renderer.DispatchInputEvents(parser.FlushPending());
+    renderer.DispatchInputEvents(parser.Feed([27, 91, 65]));
+    Assert.Equal(["escape", "up"], names);
+  }
 }

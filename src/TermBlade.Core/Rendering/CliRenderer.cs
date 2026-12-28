@@ -635,7 +635,8 @@ public class CliRenderer : IDisposable
       if (!_running || _disposed || state is not long version) return;
       try
       {
-        DispatchInputEvents(parser.FlushPending(version));
+        lock (_stdinDispatchLock)
+          DispatchInputEvents(parser.FlushPending(version));
       }
       catch
       {
@@ -650,9 +651,12 @@ public class CliRenderer : IDisposable
         int n = stream.Read(buf, 0, buf.Length);
         if (n <= 0) { Thread.Sleep(1); continue; }
 
-        var events = parser.Feed(buf.AsSpan(0, n));
-        ScheduleSequenceTimeout();
-        DispatchInputEvents(events);
+        lock (_stdinDispatchLock)
+        {
+          var events = parser.Feed(buf.AsSpan(0, n));
+          ScheduleSequenceTimeout();
+          DispatchInputEvents(events);
+        }
       }
       catch { Thread.Sleep(10); }
     }
@@ -661,6 +665,18 @@ public class CliRenderer : IDisposable
     {
       sequenceTimeout?.Dispose();
       sequenceTimeout = null;
+    }
+  }
+
+  internal void DispatchInputEvents(IEnumerable<object> events)
+  {
+    foreach (var input in events)
+    {
+      if (_disposed) break;
+      if (input is KeyEvent key)
+        KeyInput.EmitKey(key);
+      else if (input is MouseEvent mouse)
+        KeyInput.EmitMouse(mouse);
     }
   }
 
