@@ -112,7 +112,8 @@ public class EditingTests
   [InlineData("ab\ncd", "ab ", "cd ")]
   public void TextareaWrapsWordsAndReflowsAfterModeChanges(string value, string first, string second)
   {
-    var editor = new TextareaRenderable(null, new() { InitialValue = value, WrapMode = "word" });
+    using var renderer = new CliRenderer(new() { Testing = true });
+    var editor = new TextareaRenderable(renderer, new() { InitialValue = value, WrapMode = "word" });
     editor.LayoutNode.ComputedWidth = 3;
     editor.LayoutNode.ComputedHeight = 2;
     var buffer = new RenderBuffer(3, 2);

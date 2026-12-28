@@ -65,6 +65,6 @@ public class RendererTests
 
     renderer.Render();
 
-    Assert.Equal(AnsiCodes.HideCursor, output.ToString()[firstFrame.Length..]);
+    Assert.Equal(firstFrame, output.ToString());
   }
 }

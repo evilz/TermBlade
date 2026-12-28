@@ -88,6 +88,7 @@ public class RenderBuffer
 
   /// <summary>
   /// Write one cell inside the current clip. Use DrawText for wide graphemes.
+  /// Control characters become U+FFFD. Zero marks a continuation cell.
   /// </summary>
   /// <param name="x">Zero-based column.</param>
   /// <param name="y">Zero-based row.</param>
@@ -100,7 +101,7 @@ public class RenderBuffer
   {
     if (!System.Text.Rune.IsValid(codepoint)) throw new ArgumentOutOfRangeException(nameof(codepoint));
     if (!InClip(x, y)) return;
-    WriteCell(y * Width + x, new Cell { Codepoint = codepoint, Fg = fg, Bg = bg, Attributes = attrs });
+    WriteCell(y * Width + x, new Cell { Codepoint = TerminalTextSafety.NormalizeCellCodepoint(codepoint), Fg = fg, Bg = bg, Attributes = attrs });
   }
 
   private void WriteCell(int index, Cell cell)
@@ -135,7 +136,7 @@ public class RenderBuffer
     var hasMultipleRunes = runes.MoveNext();
     WriteCell(y * Width + x, new Cell
     {
-      Codepoint = firstRune.Value,
+      Codepoint = TerminalTextSafety.ReplaceControlCodepoint(firstRune.Value),
       Grapheme = hasMultipleRunes ? grapheme.ToString() : null,
       Fg = fg,
       Bg = bg,
@@ -165,8 +166,8 @@ public class RenderBuffer
     while (!remaining.IsEmpty)
     {
       if (col >= Clip.Right) break;
-      int graphemeLength = StringInfo.GetNextTextElementLength(remaining);
-      var grapheme = remaining[..graphemeLength];
+      int graphemeLength = char.IsControl(remaining[0]) ? 1 : StringInfo.GetNextTextElementLength(remaining);
+      var grapheme = char.IsControl(remaining[0]) ? "�".AsSpan() : remaining[..graphemeLength];
       int w = CellBuffer.GraphemeWidth(grapheme);
       if (w == 0)
       {

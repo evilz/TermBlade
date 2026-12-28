@@ -56,6 +56,7 @@ namespace TermBlade.Core.Rendering
     private readonly StringBuilder _output = new();
     private bool _initialized;
     private bool _disposed;
+    private bool? _terminalCursorVisible;
     private (int X, int Y, bool Visible) _cursor = (0, 0, false);
 
     /// <summary>
@@ -90,6 +91,7 @@ namespace TermBlade.Core.Rendering
       _initialized = true;
       if (UseAlternateScreen) _out.Write(AnsiCodes.SwitchToAlternate);
       _out.Write(AnsiCodes.HideCursor);
+      _terminalCursorVisible = false;
       _out.Write(AnsiCodes.ClearAndHome);
     }
 
@@ -100,9 +102,12 @@ namespace TermBlade.Core.Rendering
     {
       if (!_initialized || Testing) return;
       _initialized = false;
-      _out.Write(AnsiCodes.ShowCursor);
+      if (_terminalCursorVisible != true)
+        _out.Write(AnsiCodes.ShowCursor);
+      _terminalCursorVisible = true;
       if (UseAlternateScreen) _out.Write(AnsiCodes.SwitchToMain);
       _out.Write(AnsiCodes.Reset);
+      _initialized = false;
     }
 
     /// <summary>Returns the writable next-frame buffer for callers to draw into.</summary>
@@ -142,6 +147,7 @@ namespace TermBlade.Core.Rendering
       if (Testing) return;
 
       var sb = _output.Clear();
+      bool? cursorVisibleAfterRender = _terminalCursorVisible;
 
       Rgba? lastFg = null;
       Rgba? lastBg = null;
@@ -188,15 +194,32 @@ namespace TermBlade.Core.Rendering
       }
 
       // Position the cursor
-      if (_cursor.Visible)
-        AnsiCodes.AppendMoveTo(sb, _cursor.X + 1, _cursor.Y + 1);
+      if (_cursor.Visible && Width > 0 && Height > 0)
+      {
+        if (cursorVisibleAfterRender != true)
+        {
+          sb.Append(AnsiCodes.ShowCursor);
+          cursorVisibleAfterRender = true;
+        }
+
+        int cursorX = Math.Clamp(_cursor.X, 0, Width - 1);
+        int cursorY = Math.Clamp(_cursor.Y, 0, Height - 1);
+        AnsiCodes.AppendMoveTo(sb, cursorX + 1, cursorY + 1);
+      }
       else
-        sb.Append(AnsiCodes.HideCursor);
+      {
+        if (cursorVisibleAfterRender != false)
+        {
+          sb.Append(AnsiCodes.HideCursor);
+          cursorVisibleAfterRender = false;
+        }
+      }
 
       _out.Write(sb);
       _out.Flush();
       // A failed write must leave the changes pending for the next render.
       _next.CopyFrameTo(_current);
+      _terminalCursorVisible = cursorVisibleAfterRender;
     }
 
     /// <summary>

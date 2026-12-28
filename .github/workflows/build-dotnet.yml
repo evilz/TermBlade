@@ -52,6 +52,9 @@ jobs:
       - name: Verify published package examples and local tool installation
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/check-examples.py
+      - name: Benchmark persistent rope
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet run --project benchmarks/TermBlade.RopeBenchmarks/TermBlade.RopeBenchmarks.csproj --configuration Release
 
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest'

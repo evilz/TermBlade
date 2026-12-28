@@ -126,6 +126,7 @@ namespace TermBlade.Core.Buffer
 
     /// <summary>
     /// Writes a Unicode scalar at a zero-based column and row. Coordinates outside the buffer are ignored.
+    /// Control characters become U+FFFD. Zero marks a continuation cell.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The code point is not a Unicode scalar.</exception>
     public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg,
@@ -134,6 +135,7 @@ namespace TermBlade.Core.Buffer
       Guard();
       if (!Rune.IsValid(codepoint)) throw new ArgumentOutOfRangeException(nameof(codepoint));
       if (!InBounds(x, y)) return;
+      codepoint = TerminalTextSafety.NormalizeCellCodepoint(codepoint);
       _cells[y * Width + x] = new Cell { Codepoint = codepoint, Fg = fg, Bg = bg, Attributes = attrs };
     }
 
@@ -147,7 +149,7 @@ namespace TermBlade.Core.Buffer
       var hasMultipleRunes = runes.MoveNext();
       _cells[y * Width + x] = new Cell
       {
-        Codepoint = firstRune.Value,
+        Codepoint = TerminalTextSafety.ReplaceControlCodepoint(firstRune.Value),
         Grapheme = hasMultipleRunes ? grapheme.ToString() : null,
         Fg = fg,
         Bg = bg,
@@ -158,7 +160,7 @@ namespace TermBlade.Core.Buffer
     // ── draw text ─────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Draw text.
+    /// Draw text, replacing terminal control characters with U+FFFD.
     /// </summary>
     public void DrawText(string text, int x, int y, Rgba fg, Rgba? bg = null,
                          TextAttributes attrs = TextAttributes.None)
@@ -170,8 +172,8 @@ namespace TermBlade.Core.Buffer
       while (!remaining.IsEmpty)
       {
         if (col >= Width) break;
-        int graphemeLength = StringInfo.GetNextTextElementLength(remaining);
-        var grapheme = remaining[..graphemeLength];
+        int graphemeLength = char.IsControl(remaining[0]) ? 1 : StringInfo.GetNextTextElementLength(remaining);
+        var grapheme = char.IsControl(remaining[0]) ? "�".AsSpan() : remaining[..graphemeLength];
         int w = GraphemeWidth(grapheme);
         if (w == 0)
         {

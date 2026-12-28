@@ -348,7 +348,7 @@
 <tr><td><code>Dispose</code></td><td>Method</td><td><code>public void Dispose()</code></td></tr>
 <tr><td><code>DrawBox</code></td><td>Method</td><td><code>public void DrawBox(int x, int y, int width, int height, Rgba borderColor, Rgba bg, BorderStyle style = Single, BorderSides sides = All, bool fill = false, string? title = null, string? bottomTitle = null, TextAlignment titleAlign = Left, TextAlignment bottomTitleAlign = Left)</code></td></tr>
 <tr><td><code>DrawFrameBuffer</code></td><td>Method</td><td><code>public void DrawFrameBuffer(int destX, int destY, CellBuffer src, int srcX = 0, int srcY = 0, int? srcWidth = null, int? srcHeight = null)</code><p>Blit src onto this buffer at the given destination position. If RespectAlpha is set, semi-transparent source cells are blended.</p></td></tr>
-<tr><td><code>DrawText</code></td><td>Method</td><td><code>public void DrawText(string text, int x, int y, Rgba fg, Rgba? bg = null, TextAttributes attrs = None)</code></td></tr>
+<tr><td><code>DrawText</code></td><td>Method</td><td><code>public void DrawText(string text, int x, int y, Rgba fg, Rgba? bg = null, TextAttributes attrs = None)</code><p>Draw text, replacing terminal control characters with U+FFFD.</p></td></tr>
 <tr><td><code>EncodeUnicode</code></td><td>Method</td><td><code>public List&lt;(int Width, int Codepoint)&gt; EncodeUnicode(string text)</code><p>Decompose text into (displayWidth, codepoint) pairs, mirroring the Zig encodeUnicode / GraphemePool API.</p></td></tr>
 <tr><td><code>FillRect</code></td><td>Method</td><td><code>public void FillRect(int x, int y, int w, int h, Rgba bg)</code></td></tr>
 <tr><td><code>GetCell</code></td><td>Method</td><td><code>public Cell? GetCell(int x, int y)</code></td></tr>
@@ -359,7 +359,7 @@
 <tr><td><code>Resize</code></td><td>Method</td><td><code>public void Resize(int width, int height)</code></td></tr>
 <tr><td><code>RespectAlpha</code></td><td>Property</td><td><code>public bool RespectAlpha { get; set; }</code></td></tr>
 <tr><td><code>RuneWidth</code></td><td>Method</td><td><code>public static int RuneWidth(Rune rune)</code><p>Returns the approximate terminal width of one Unicode scalar: zero, one, or two columns.</p></td></tr>
-<tr><td><code>SetCell</code></td><td>Method</td><td><code>public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg, TextAttributes attrs = None)</code><p>Writes a Unicode scalar at a zero-based column and row. Coordinates outside the buffer are ignored.</p></td></tr>
+<tr><td><code>SetCell</code></td><td>Method</td><td><code>public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg, TextAttributes attrs = None)</code><p>Writes a Unicode scalar at a zero-based column and row. Coordinates outside the buffer are ignored. Control characters become U+FFFD. Zero marks a continuation cell.</p></td></tr>
 <tr><td><code>Width</code></td><td>Property</td><td><code>public int Width { get; }</code></td></tr>
 </tbody></table></div>
 </article>
@@ -561,7 +561,7 @@
 <div class="table-wrapper"><table class="components-table api-members-table"><thead><tr><th>Member</th><th>Kind</th><th>Signature and notes</th></tr></thead><tbody>
 <tr><td><code>Auto</code></td><td>Property</td><td><code>public static LayoutDimension Auto { get; }</code></td></tr>
 <tr><td><code>Fixed</code></td><td>Method</td><td><code>public static LayoutDimension Fixed(float v)</code></td></tr>
-<tr><td><code>Parse</code></td><td>Method</td><td><code>public static LayoutDimension Parse(object? value)</code></td></tr>
+<tr><td><code>Parse</code></td><td>Method</td><td><code>public static LayoutDimension Parse(object? value)</code><p>Parses a fixed or percentage dimension using invariant numeric syntax.</p></td></tr>
 <tr><td><code>Percent</code></td><td>Method</td><td><code>public static LayoutDimension Percent(float v)</code></td></tr>
 <tr><td><code>Resolve</code></td><td>Method</td><td><code>public float Resolve(float containerSize)</code></td></tr>
 <tr><td><code>Type</code></td><td>Property</td><td><code>public DimType Type { get; }</code></td></tr>
@@ -572,11 +572,10 @@
 <section id="termblade-core-termblade-core-plugins" class="component-section feature-card api-namespace"><h2>TermBlade.Core.Plugins</h2>
 <article id="t-termblade-core-plugins-iplugin" class="api-type"><div class="api-type-header"><span class="api-kind">Interface</span><h3>IPlugin</h3></div>
 <pre class="code-block api-signature"><code>TermBlade.Core.Plugins.IPlugin</code></pre>
-<p>Participates in registration and removal from a plugin registry.</p>
 <div class="table-wrapper"><table class="components-table api-members-table"><thead><tr><th>Member</th><th>Kind</th><th>Signature and notes</th></tr></thead><tbody>
-<tr><td><code>Name</code></td><td>Property</td><td><code>string Name { get; }</code><p>Case-insensitive key used to look up this plugin.</p></td></tr>
-<tr><td><code>Register</code></td><td>Method</td><td><code>void Register(PluginRegistry registry)</code><p>Attaches the plugin to the registry and initializes its resources.</p></td></tr>
-<tr><td><code>Unregister</code></td><td>Method</td><td><code>void Unregister(PluginRegistry registry)</code><p>Releases the resources held by this plugin before its registry entry is removed.</p></td></tr>
+<tr><td><code>Name</code></td><td>Property</td><td><code>string Name { get; }</code><p>Gets the plugin&#39;s stable registry name.</p></td></tr>
+<tr><td><code>Register</code></td><td>Method</td><td><code>void Register(PluginRegistry registry)</code><p>Initializes this plugin after its registry entry becomes visible.</p></td></tr>
+<tr><td><code>Unregister</code></td><td>Method</td><td><code>void Unregister(PluginRegistry registry)</code><p>Cleans up this plugin before its registry entry is removed.</p></td></tr>
 </tbody></table></div>
 </article>
 <article id="t-termblade-core-plugins-pluginregistry" class="api-type"><div class="api-type-header"><span class="api-kind">Class</span><h3>PluginRegistry</h3></div>
@@ -585,10 +584,10 @@
 <div class="table-wrapper"><table class="components-table api-members-table"><thead><tr><th>Member</th><th>Kind</th><th>Signature and notes</th></tr></thead><tbody>
 <tr><td><code>PluginRegistry</code></td><td>Constructor</td><td><code>public PluginRegistry()</code></td></tr>
 <tr><td><code>All</code></td><td>Property</td><td><code>public IEnumerable&lt;IPlugin&gt; All { get; }</code></td></tr>
-<tr><td><code>Get</code></td><td>Method</td><td><code>public IPlugin? Get(string name)</code></td></tr>
-<tr><td><code>Has</code></td><td>Method</td><td><code>public bool Has(string name)</code></td></tr>
-<tr><td><code>Register</code></td><td>Method</td><td><code>public void Register(IPlugin plugin)</code></td></tr>
-<tr><td><code>Unregister</code></td><td>Method</td><td><code>public void Unregister(string name)</code></td></tr>
+<tr><td><code>Get</code></td><td>Method</td><td><code>public IPlugin? Get(string name)</code><p>Gets a registered plugin by name.</p></td></tr>
+<tr><td><code>Has</code></td><td>Method</td><td><code>public bool Has(string name)</code><p>Checks whether a plugin is registered.</p></td></tr>
+<tr><td><code>Register</code></td><td>Method</td><td><code>public void Register(IPlugin plugin)</code><p>Registers a plugin and makes it visible to its registration callback.</p></td></tr>
+<tr><td><code>Unregister</code></td><td>Method</td><td><code>public void Unregister(string name)</code><p>Unregisters a plugin after its cleanup callback succeeds.</p></td></tr>
 </tbody></table></div>
 </article>
 </section>
@@ -1211,13 +1210,13 @@
 <article id="t-termblade-core-renderables-renderable" class="api-type"><div class="api-type-header"><span class="api-kind">Class</span><h3>Renderable</h3></div>
 <pre class="code-block api-signature"><code>TermBlade.Core.Renderables.Renderable : TermBlade.Core.Events.EventEmitter</code></pre>
 <div class="table-wrapper"><table class="components-table api-members-table"><thead><tr><th>Member</th><th>Kind</th><th>Signature and notes</th></tr></thead><tbody>
-<tr><td><code>Add</code></td><td>Method</td><td><code>public void Add(Renderable child)</code></td></tr>
+<tr><td><code>Add</code></td><td>Method</td><td><code>public void Add(Renderable child)</code><p>Adds or reparents a child renderable.</p></td></tr>
 <tr><td><code>AlignItems</code></td><td>Property</td><td><code>public virtual AlignItems AlignItems { get; set; }</code></td></tr>
 <tr><td><code>Blur</code></td><td>Method</td><td><code>public void Blur()</code></td></tr>
 <tr><td><code>Bottom</code></td><td>Property</td><td><code>public virtual int? Bottom { get; set; }</code></td></tr>
 <tr><td><code>ComputedHeight</code></td><td>Property</td><td><code>public int ComputedHeight { get; }</code></td></tr>
 <tr><td><code>ComputedWidth</code></td><td>Property</td><td><code>public int ComputedWidth { get; }</code></td></tr>
-<tr><td><code>Destroy</code></td><td>Method</td><td><code>public virtual void Destroy()</code></td></tr>
+<tr><td><code>Destroy</code></td><td>Method</td><td><code>public virtual void Destroy()</code><p>Destroys this renderable and its children, detaches it from its parent and renderer, and releases owned resources. Repeated calls have no effect.</p></td></tr>
 <tr><td><code>FlexDirection</code></td><td>Property</td><td><code>public virtual FlexDirection FlexDirection { get; set; }</code></td></tr>
 <tr><td><code>FlexGrow</code></td><td>Property</td><td><code>public virtual float FlexGrow { get; set; }</code></td></tr>
 <tr><td><code>FlexShrink</code></td><td>Property</td><td><code>public virtual float FlexShrink { get; set; }</code></td></tr>
@@ -1242,7 +1241,7 @@
 <tr><td><code>PaddingTop</code></td><td>Property</td><td><code>public virtual int PaddingTop { get; set; }</code></td></tr>
 <tr><td><code>Parent</code></td><td>Property</td><td><code>public Renderable? Parent { get; }</code></td></tr>
 <tr><td><code>Position</code></td><td>Property</td><td><code>public virtual string Position { get; set; }</code></td></tr>
-<tr><td><code>Remove</code></td><td>Method</td><td><code>public void Remove(string id)</code></td></tr>
+<tr><td><code>Remove</code></td><td>Method</td><td><code>public void Remove(string id)</code><p>Detaches a child renderable without destroying it.</p></td></tr>
 <tr><td><code>Render</code></td><td>Method</td><td><code>public virtual void Render(RenderBuffer buffer, double deltaTime)</code></td></tr>
 <tr><td><code>RequestRender</code></td><td>Method</td><td><code>public void RequestRender()</code></td></tr>
 <tr><td><code>Right</code></td><td>Property</td><td><code>public virtual int? Right { get; set; }</code></td></tr>
@@ -1660,7 +1659,7 @@
 <tr><td><code>GetCell</code></td><td>Method</td><td><code>public Cell? GetCell(int x, int y)</code></td></tr>
 <tr><td><code>Height</code></td><td>Property</td><td><code>public int Height { get; }</code></td></tr>
 <tr><td><code>SetCell</code></td><td>Method</td><td><code>public void SetCell(int x, int y, char ch, Rgba fg, Rgba bg, TextAttributes attrs = None)</code><p>Write one cell inside the current clip. Use DrawText for wide graphemes.</p></td></tr>
-<tr><td><code>SetCell</code></td><td>Method</td><td><code>public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg, TextAttributes attrs = None)</code><p>Write one cell inside the current clip. Use DrawText for wide graphemes.</p></td></tr>
+<tr><td><code>SetCell</code></td><td>Method</td><td><code>public void SetCell(int x, int y, int codepoint, Rgba fg, Rgba bg, TextAttributes attrs = None)</code><p>Write one cell inside the current clip. Use DrawText for wide graphemes. Control characters become U+FFFD. Zero marks a continuation cell.</p></td></tr>
 <tr><td><code>SetClipRegion</code></td><td>Method</td><td><code>public void SetClipRegion(int? x, int? y, int? width, int? height)</code><p>Replaces the drawing bounds. Pass four nulls to restore the full buffer.</p></td></tr>
 <tr><td><code>Width</code></td><td>Property</td><td><code>public int Width { get; }</code></td></tr>
 </tbody></table></div>

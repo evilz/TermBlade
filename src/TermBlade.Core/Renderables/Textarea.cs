@@ -320,4 +320,11 @@ public class TextareaRenderable : Renderable
     _cachedWidth = width;
     _cachedDocument = document;
   }
+
+  /// <inheritdoc />
+  protected override void DisposeResources()
+  {
+    _editBuffer.Dispose();
+    base.DisposeResources();
+  }
 }
