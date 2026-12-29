@@ -46,7 +46,12 @@
   private string Prompt => mode == "" ? status : $"{mode} > {draft}▏";
   private string Row(Todo item) =>
       $"{(item == Selected ? "›" : " ")} {(item.Done ? "[x]" : "[ ]")} {(item.Pinned ? "*" : " ")} {item.Title}";
-  private static string Ink(Todo item) => item.Done ? "#94a3b8" : item.Pinned ? "#fbbf24" : "#f1f5f9";
+  private static string Ink(Todo item) => item switch
+  {
+    { Done: true } => "#94a3b8",
+    { Pinned: true } => "#fbbf24",
+    _ => "#f1f5f9"
+  };
 
   protected override void OnInitialized()
   {

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/workshop.css" />
 </head>
 <body class="workshop">
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Main">
     <div class="container nav-content">
       <a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a>
       <div class="nav-links">
@@ -70,7 +70,7 @@ dotnet add package TermBlade.Razor</code></pre>
     new() { Name = "Test", Description = "Run the test suite", Value = "test" },
     new() { Name = "Ship", Description = "Create a release", Value = "ship" },
   ];
-  private int SelectedIndex { get; set; }
+  private const int SelectedIndex = 0;
 }</code></pre>
           <p>Layout runs before painting. The first two text nodes each reserve one row. The inner box uses four rows for the border, padding and the first task. Remove the explicit heights and a child can end up with no rows to paint.</p>
           <button type="button" class="try" data-stage="starter">Show the first frame</button>
@@ -181,7 +181,12 @@ await host.RunAsync();</code></pre>
   private string Prompt =&gt; mode == "" ? status : $"{mode} &gt; {draft}▏";
   private string Row(Todo item) =&gt;
       $"{(item == Selected ? "›" : " ")} {(item.Done ? "[x]" : "[ ]")} {(item.Pinned ? "*" : " ")} {item.Title}";
-  private static string Ink(Todo item) =&gt; item.Done ? "#94a3b8" : item.Pinned ? "#fbbf24" : "#f1f5f9";
+  private static string Ink(Todo item) =&gt; item switch
+  {
+    { Done: true } =&gt; "#94a3b8",
+    { Pinned: true } =&gt; "#fbbf24",
+    _ =&gt; "#f1f5f9"
+  };
 
   protected override void OnInitialized()
   {
@@ -300,21 +305,10 @@ await host.RunAsync();</code></pre>
       </article>
     <aside class="lab" aria-label="Interactive terminal">
       <div class="lab-head"><span class="lab-name">Try it here</span><a class="open-lab" href="wasm/?app=todo" target="_blank" rel="noopener">Full screen ↗</a></div>
-      <div class="lab-choices" role="group" aria-label="Launch a fresh demo">
-        <button data-stage="starter">First frame</button><button data-stage="dashboard">Select</button><button data-stage="todo" aria-pressed="true">Tasks</button><button data-stage="shell">Shell</button>
-      </div>
       <div class="lab-screen">
         <img src="assets/workshop/todo.png" alt="Task board with four tasks. The first is pinned and the last is complete." />
       </div>
-      <div class="lab-tools" hidden>
-        <div class="lab-keys" role="group" aria-label="Send a key to the application">
-          <button data-key="up" aria-label="Move up">↑</button><button data-key="down" aria-label="Move down">↓</button>
-          <button data-key="space">Done</button><button data-key="p">Pin</button><button data-key="f">Filter</button>
-          <button data-key="x">Delete</button><button data-key="u">Undo</button><button data-key="c">Clear filter</button>
-        </div>
-        <form class="lab-add"><input aria-label="New task title" maxlength="80" placeholder="New task title" required /><button type="submit">+ Add task</button></form>
-      </div>
-      <p class="lab-info" role="status">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</p>
+      <output class="lab-info">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</output>
     </aside>
   </main>
   <footer class="footer"><div class="container footer-content"><div class="footer-brand"><img src="img/favicon.svg" alt="" class="footer-logo" /><span>TermBlade</span></div><div class="footer-links"><a href="index.html">Home</a><a href="components.html">Components</a><a href="https://github.com/evilz/TermBlade" target="_blank" rel="noopener">GitHub</a></div><p class="footer-copy">MIT License</p></div></footer>

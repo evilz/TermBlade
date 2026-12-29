@@ -14,7 +14,8 @@ const server = createServer((request, response) => {
   const wasm = name.startsWith("/docs/wasm/");
   const docs = !wasm && name.startsWith("/docs/");
   const directory = docs ? resolve("..") : root;
-  const path = name.slice(wasm ? "/docs/wasm".length : docs ? "/docs".length : 0);
+  const prefix = docs ? "/docs" : "";
+  const path = name.slice(wasm ? "/docs/wasm".length : prefix.length);
   const file = resolve(directory, "." + (path === "/" ? "/index.html" : path));
   if (!file.startsWith(directory + sep) || !existsSync(file) || !extname(file)) {
     response.writeHead(404).end();
@@ -178,9 +179,11 @@ try {
     await checkFrame(result);
   }
   await page.setViewportSize({ width: 375, height: 790 });
-  await page.goto(base + "/docs/learn.html");
-  await checkFrame("TASKS");
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Horizontal overflow on mobile");
+  for (const path of ["index.html", "examples.html", "learn.html"]) {
+    await page.goto(base + "/docs/" + path);
+    await checkFrame("TASKS");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Horizontal overflow on " + path);
+  }
   if (workshop) await page.screenshot({path: "obj/workshop-mobile.png", scale: "css"});
   console.log("Verified tutorial, form, touch controls and all guide replays");
   assert.deepEqual(errors, []);

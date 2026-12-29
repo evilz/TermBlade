@@ -131,6 +131,7 @@
   margin: 0;
 }
 .component-preview .terminal-body {
+  position: relative;
   font-family: "Symbols Nerd Font", "Hack Nerd Font", "FiraCode Nerd Font", "JetBrainsMono Nerd Font", var(--font-mono);
   color: var(--text-secondary);
   min-height: 270px;
@@ -273,7 +274,6 @@
   height: 390px;
   inset: 0;
 }
-.component-preview .terminal-body { position: relative; }
 .component-preview .terminal-bar { flex-wrap: wrap; }
 .run-preview {
   margin-left: auto;

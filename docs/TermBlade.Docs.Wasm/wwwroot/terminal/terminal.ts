@@ -16,12 +16,13 @@ function getTerminalFontFamily(): string {
 }
 
 function createTerminal(readOnly: boolean): Terminal {
+  const interactiveSize = window.innerWidth < 430 ? 11 : 14;
   return new Terminal({
     cursorBlink: !readOnly,
     cursorStyle: "block",
     disableStdin: readOnly,
     fontFamily: getTerminalFontFamily(),
-    fontSize: readOnly ? 13 : (window.innerWidth < 430 ? 11 : 14),
+    fontSize: readOnly ? 13 : interactiveSize,
     lineHeight: 1.2,
     scrollback: readOnly ? 0 : 1000,
     convertEol: true,

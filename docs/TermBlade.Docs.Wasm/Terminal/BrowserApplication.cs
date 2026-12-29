@@ -73,9 +73,7 @@ internal sealed class BrowserApplication : IAsyncDisposable
       node.Focus();
       if (node.Focused) return true;
     }
-    foreach (var child in node.GetChildren())
-      if (FocusFirst(child)) return true;
-    return false;
+    return node.GetChildren().Any(FocusFirst);
   }
 
   internal Task<string> FrameAsync(int width, int height, string input = "")
@@ -84,18 +82,20 @@ internal sealed class BrowserApplication : IAsyncDisposable
     return _components.Dispatcher.InvokeAsync(() =>
     {
       _terminal.ApplySize(new CliRenderer.ConsoleSize(width, height));
-      if (input.Length != 0)
-      {
-        foreach (var item in _parser.Feed(Encoding.UTF8.GetBytes(input)))
-          if (item is KeyEvent key) Send(key);
-        if (input == "\x1b")
-          foreach (var item in _parser.FlushPending())
-            if (item is KeyEvent key) Send(key);
-      }
+      if (input.Length != 0) HandleInput(input);
       _output.GetStringBuilder().Clear();
       _terminal.RenderFrame(_output);
       return _output.ToString();
     });
+  }
+
+  private void HandleInput(string input)
+  {
+    foreach (var item in _parser.Feed(Encoding.UTF8.GetBytes(input)))
+      if (item is KeyEvent key) Send(key);
+    if (input != "\x1b") return;
+    foreach (var item in _parser.FlushPending())
+      if (item is KeyEvent key) Send(key);
   }
 
   private void Send(KeyEvent key)
@@ -110,6 +110,6 @@ internal sealed class BrowserApplication : IAsyncDisposable
     if (_disposed) return;
     _disposed = true;
     await _services.DisposeAsync();
-    _output.Dispose();
+    await _output.DisposeAsync();
   }
 }

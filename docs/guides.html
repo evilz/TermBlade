@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/workshop.css" />
 </head>
 <body class="workshop">
-  <nav class="navbar"><div class="container nav-content"><a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a><div class="nav-links"><a href="learn.html">Learn</a><a href="guides.html" class="active" aria-current="page">Guides</a><a href="examples.html">Examples</a><a href="components.html">Components</a><a href="api.html">API</a></div><button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button></div></nav>
+  <nav class="navbar" aria-label="Main"><div class="container nav-content"><a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a><div class="nav-links"><a href="learn.html">Learn</a><a href="guides.html" class="active" aria-current="page">Guides</a><a href="examples.html">Examples</a><a href="components.html">Components</a><a href="api.html">API</a></div><button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button></div></nav>
   <header class="workshop-intro">
     <div class="container">
       <p class="eyebrow">Guides · Keyboard interactions</p>
@@ -25,13 +25,13 @@
       <button class="try" data-stage="todo" data-replay="add">Restart &amp; replay add → pin → done</button>
       <p>Sorting changes the row number. Keep the task ID across the sort, then find its new index. A filtered-out task has no index, so clamp the old cursor to a visible row.</p>
       <pre class="code-block"><code>private void Refresh(int? keep = null)
-  {
-    Visible = tasks.Where(t =&gt; (filter == 0 || t.Done == (filter == 2))
-        &amp;&amp; t.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
-        .OrderByDescending(t =&gt; t.Pinned).ToList();
-    int index = Visible.FindIndex(t =&gt; t.Id == keep);
-    cursor = Math.Clamp(index &lt; 0 ? cursor : index, 0, Math.Max(0, Visible.Count - 1));
-  }</code></pre>
+{
+  Visible = tasks.Where(t =&gt; (filter == 0 || t.Done == (filter == 2))
+      &amp;&amp; t.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+      .OrderByDescending(t =&gt; t.Pinned).ToList();
+  int index = Visible.FindIndex(t =&gt; t.Id == keep);
+  cursor = Math.Clamp(index &lt; 0 ? cursor : index, 0, Math.Max(0, Visible.Count - 1));
+}</code></pre>
     </section>
     <section id="edit" class="tutorial-step">
       <p class="eyebrow">02 · Separate text from shortcuts</p>
@@ -40,16 +40,16 @@
       <button class="try" data-stage="todo" data-replay="edit">Restart &amp; replay edit</button>
       <p>Route the key according to the current mode. <code>PreventDefault</code> keeps focused controls from processing it again. Dispatch UI changes with <code>InvokeAsync</code>.</p>
       <pre class="code-block"><code>private void OnKey(object? data)
+{
+  if (data is not KeyEvent key || key.Ctrl || key.Alt) return;
+  key.PreventDefault();
+  _ = InvokeAsync(() =&gt;
   {
-    if (data is not KeyEvent key || key.Ctrl || key.Alt) return;
-    key.PreventDefault();
-    _ = InvokeAsync(() =&gt;
-    {
-      if (mode == "") Navigate(key.Name);
-      else Edit(key);
-      StateHasChanged();
-    });
-  }</code></pre>
+    if (mode == "") Navigate(key.Name);
+    else Edit(key);
+    StateHasChanged();
+  });
+}</code></pre>
       <p>Backspace removes a whole text element, so combining accents stay together. For a multi-line editor with cursor movement, use <a href="components.html#textarea">Textarea</a>.</p>
     </section>
     <section id="filter" class="tutorial-step">
@@ -60,36 +60,26 @@
       <button class="try" data-stage="todo" data-replay="empty">Try a search with no results</button>
       <p><code>tasks</code> is the source of truth. <code>Visible</code> is a derived list. A search changes the query and resets the cursor without deleting records. Press <kbd>c</kbd> to restore all rows.</p>
       <pre class="code-block"><code>if (mode == "Find")
-      {
-        query = title;
-        cursor = 0;
-        Refresh();
-        status = "Press c to clear search and filters.";
-      }</code></pre>
+{
+  query = title;
+  cursor = 0;
+  Refresh();
+  status = "Press c to clear search and filters.";
+}</code></pre>
     </section>
     <section id="undo" class="tutorial-step">
       <p class="eyebrow">04 · Recover a change</p>
       <h2>Undo a deletion</h2>
       <p>Press <kbd>x</kbd> on the first task, then <kbd>u</kbd>. All four tasks return. Pressing <kbd>u</kbd> again does nothing because the snapshot was consumed.</p>
       <button class="try" data-stage="todo" data-replay="undo">Restart &amp; replay delete → undo</button>
-      <p>Copy the list before a change. Each item is an immutable record, so replacing a task using <code>with</code> keeps the snapshot intact. Mutable items would also require copying each edited item.</p>
-      <pre class="code-block"><code>private void Change(Todo? replacement)
-  {
-    undo = (new List&lt;Todo&gt;(tasks), Selected?.Id);
-    if (mode == "Add")
-    {
-      ResetView();
-      tasks.Add(replacement!);
-    }
-    else if (Selected is { } item)
-    {
-      int index = tasks.IndexOf(item);
-      if (replacement == null) tasks.RemoveAt(index);
-      else tasks[index] = replacement;
-    }
-    Refresh(replacement?.Id);
-    status = replacement == null ? "Deleted. Press u to undo." : "Saved in this session. Press u to undo.";
-  }</code></pre>
+      <p>Before each change, store <code>undo = (new List&lt;Todo&gt;(tasks), Selected?.Id)</code>. Restore the snapshot inside <code>Navigate</code> as shown below. Each item is an immutable record, so replacing a task using <code>with</code> keeps the snapshot intact. Mutable items would also require copying each edited item.</p>
+      <pre class="code-block"><code>case "u" when undo is { } previous:
+  ResetView();
+  tasks = previous.Tasks;
+  undo = null;
+  Refresh(previous.SelectedId);
+  status = "Last change undone.";
+  break;</code></pre>
       <p>The example keeps one snapshot. For a large board, store the changed record and its previous index instead of copying the whole list after each command.</p>
     </section>
     <section class="tutorial-step" id="lifecycle">
@@ -98,10 +88,10 @@
       <button class="try" data-stage="shell">Open the browser shell</button>
       <p>The task board subscribes once in <code>OnInitialized</code>. It removes that same handler on disposal. The desktop host restores the terminal when it shuts down. In the browser each launch has its own Razor component tree.</p>
       <pre class="code-block"><code>protected override void OnInitialized()
-  {
-    Refresh();
-    App.KeyEvents.On("keypress", OnKey);
-  }</code></pre>
+{
+  Refresh();
+  App.KeyEvents.On("keypress", OnKey);
+}</code></pre>
       <pre class="code-block"><code>public void Dispose() =&gt; App.KeyEvents.Off("keypress", OnKey);</code></pre>
     </section>
     <section class="tutorial-step" id="performance">
@@ -114,21 +104,10 @@
   </article>
   <aside class="lab" aria-label="Interactive terminal">
       <div class="lab-head"><span class="lab-name">Try it here</span><a class="open-lab" href="wasm/?app=todo" target="_blank" rel="noopener">Full screen ↗</a></div>
-      <div class="lab-choices" role="group" aria-label="Launch a fresh demo">
-        <button data-stage="starter">First frame</button><button data-stage="dashboard">Select</button><button data-stage="todo" aria-pressed="true">Tasks</button><button data-stage="shell">Shell</button>
-      </div>
       <div class="lab-screen">
         <img src="assets/workshop/todo.png" alt="Task board with four tasks. The first is pinned and the last is complete." />
       </div>
-      <div class="lab-tools" hidden>
-        <div class="lab-keys" role="group" aria-label="Send a key to the application">
-          <button data-key="up" aria-label="Move up">↑</button><button data-key="down" aria-label="Move down">↓</button>
-          <button data-key="space">Done</button><button data-key="p">Pin</button><button data-key="f">Filter</button>
-          <button data-key="x">Delete</button><button data-key="u">Undo</button><button data-key="c">Clear filter</button>
-        </div>
-        <form class="lab-add"><input aria-label="New task title" maxlength="80" placeholder="New task title" required /><button type="submit">+ Add task</button></form>
-      </div>
-      <p class="lab-info" role="status">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</p>
+      <output class="lab-info">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</output>
     </aside>
   </main>
   <footer class="footer"><div class="container footer-content"><div class="footer-brand"><img src="img/favicon.svg" alt="" class="footer-logo" /><span>TermBlade</span></div><div class="footer-links"><a href="learn.html">Tutorial</a><a href="examples.html">Examples</a><a href="components.html">Components</a></div><p class="footer-copy">MIT License</p></div></footer><script src="js/main.js?v=docs-2"></script>

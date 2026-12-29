@@ -27,7 +27,7 @@ namespace TermBlade.Samples
                   BorderSides.All, title: "Stats");
       buf.DrawText($"Width  : {W}", 6, 8, fg, bg);
       buf.DrawText($"Height : {H}", 6, 9, fg, bg);
-      buf.DrawText("Runtime: .NET 9", 6, 10, fg, bg);
+      buf.DrawText($"Runtime: .NET {Environment.Version.Major}", 6, 10, fg, bg);
 
       PrintBuffer(buf);
     }

@@ -3,6 +3,19 @@ const lab = document.querySelector(".lab");
 const screen = lab.querySelector(".lab-screen");
 const still = screen.querySelector("img");
 const note = lab.querySelector(".lab-info");
+screen.insertAdjacentHTML("beforebegin", `
+  <fieldset class="lab-choices" aria-label="Launch a fresh demo">
+        <button data-stage="starter">First frame</button><button data-stage="dashboard">Select</button><button data-stage="todo" aria-pressed="true">Tasks</button><button data-stage="shell">Shell</button>
+      </fieldset>`);
+screen.insertAdjacentHTML("afterend", `
+  <div class="lab-tools" hidden>
+        <fieldset class="lab-keys" aria-label="Send a key to the application">
+          <button data-key="up" aria-label="Move up">↑</button><button data-key="down" aria-label="Move down">↓</button>
+          <button data-key="space">Done</button><button data-key="p">Pin</button><button data-key="f">Filter</button>
+          <button data-key="x">Delete</button><button data-key="u">Undo</button><button data-key="c">Clear filter</button>
+        </fieldset>
+        <form class="lab-add"><input aria-label="New task title" maxlength="80" placeholder="New task title" required /><button type="submit">+ Add task</button></form>
+      </div>`);
 const tools = lab.querySelector(".lab-tools");
 const open = lab.querySelector(".open-lab");
 const keys = { up: "\x1b[A", down: "\x1b[B", space: " " };
@@ -62,6 +75,7 @@ window.addEventListener("message", event => {
     if (replay) send(recipes[replay]);
   } else if (event.data?.type === "termblade:app") {
     stage = event.data.name;
+    open.href = stage === "shell" ? "wasm/" : "wasm/?app=" + encodeURIComponent(stage);
   } else return;
   note.textContent = hints[stage] || "Try the arrow keys. Press Ctrl+C to return to the shell.";
   tools.hidden = !["todo", "dashboard"].includes(stage);
