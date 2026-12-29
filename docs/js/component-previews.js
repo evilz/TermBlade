@@ -1,5 +1,6 @@
-// Replaces static preview bodies with the .NET 10 WASM + xterm.js TermBlade preview app.
+// Only a requested demo allocates a WebAssembly runtime.
 document.addEventListener('DOMContentLoaded', async () => {
+  if (typeof WebAssembly === 'undefined' || location.protocol === 'file:') return;
   let wasmAvailable = false;
   try {
     const response = await fetch('wasm/index.html', { method: 'HEAD' });
@@ -10,28 +11,52 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!wasmAvailable) return;
 
-  // Keep the static example for distant sections. Each iframe owns a WASM runtime.
-  const observer = new IntersectionObserver(entries => {
-    for (const { target: preview, isIntersecting } of entries) {
-      const body = preview.querySelector('.terminal-body');
-      const title = preview.querySelector('.terminal-title');
-      if (!body || !title) continue;
+  let active;
+  function stop() {
+    if (!active) return;
+    clearTimeout(active.timeout);
+    active.frame.remove();
+    active.preview.classList.remove('component-preview-live');
+    active.button.textContent = 'Run in terminal';
+    active.button.setAttribute('aria-expanded', 'false');
+    active = undefined;
+  }
 
-      if (!isIntersecting) {
-        body.querySelector('iframe')?.remove();
-        preview.classList.remove('component-preview-live');
-        continue;
-      }
+  window.addEventListener('message', event => {
+    if (!active || event.origin !== location.origin || event.source !== active.frame.contentWindow
+        || event.data?.type !== 'termblade:ready') return;
+    clearTimeout(active.timeout);
+    active.button.textContent = 'Stop';
+    active.preview.classList.add('component-preview-live');
+    active.frame.style.visibility = 'visible';
+  });
 
-      const component = title.textContent.trim().replace(/-preview$/, '');
-      if (!component || body.querySelector('iframe')) continue;
-      const iframe = document.createElement('iframe');
-      iframe.className = 'component-preview-frame';
-      iframe.title = component + ' TermBlade preview';
-      iframe.src = 'wasm/?preview=' + encodeURIComponent(component);
-      body.appendChild(iframe);
-      preview.classList.add('component-preview-live');
-    }
-  }, { rootMargin: '400px 0px' });
-  document.querySelectorAll('.component-preview').forEach(preview => observer.observe(preview));
+  for (const preview of document.querySelectorAll('.component-preview')) {
+    const body = preview.querySelector('.terminal-body');
+    const bar = preview.querySelector('.terminal-bar');
+    const component = preview.closest('section').querySelector('h2').textContent.trim();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'run-preview';
+    button.textContent = 'Run in terminal';
+    button.setAttribute('aria-expanded', 'false');
+    bar.append(button);
+    button.addEventListener('click', () => {
+      const wasOpen = active?.preview === preview;
+      stop();
+      if (wasOpen) return;
+      const frame = document.createElement('iframe');
+      frame.className = 'component-preview-frame';
+      frame.title = component + ' terminal';
+      frame.src = 'wasm/?app=' + encodeURIComponent(component);
+      frame.style.visibility = 'hidden';
+      button.textContent = 'Cancel loading';
+      button.setAttribute('aria-expanded', 'true');
+      active = { preview, frame, button, timeout: setTimeout(() => {
+        stop();
+        button.textContent = 'Retry terminal';
+      }, 30000) };
+      body.append(frame);
+    });
+  }
 });

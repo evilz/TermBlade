@@ -7,10 +7,11 @@
   <meta name="description" content="TermBlade is a terminal UI core library for .NET 10. Cell-based rendering, ANSI support, styled text, rope-backed editor, plugin architecture." />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workshop.css" />
 </head>
 <body>
   <!-- Navigation -->
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Main">
     <div class="container nav-content">
       <a href="./" class="nav-brand">
         <img src="img/favicon.svg" alt="" class="nav-logo" />
@@ -48,17 +49,13 @@
         <a href="learn.html" class="btn btn-primary btn-lg">Build your first app</a>
         <a href="https://www.nuget.org/packages/TermBlade.Core" class="btn btn-outline btn-lg" target="_blank" rel="noopener">NuGet Package</a>
       </div>
-      <div class="hero-terminal">
-        <div class="terminal-bar">
-          <span class="terminal-dot red"></span>
-          <span class="terminal-dot yellow"></span>
-          <span class="terminal-dot green"></span>
-          <span class="terminal-title">terminal</span>
-        </div>
-        <pre class="terminal-body"><code><span class="prompt">$</span> dotnet add package TermBlade.Core
-<span class="output">info : Adding PackageReference for 'TermBlade.Core'...</span>
-<span class="output">info : Package 'TermBlade.Core' installed successfully.</span></code></pre>
+      <div class="home-lab"><aside class="lab" aria-label="Interactive terminal">
+      <div class="lab-head"><span class="lab-name">Try it here</span><a class="open-lab" href="wasm/?app=todo" target="_blank" rel="noopener">Full screen ↗</a></div>
+      <div class="lab-screen">
+        <img src="assets/workshop/todo.png" alt="Task board with four tasks. The first is pinned and the last is complete." />
       </div>
+      <output class="lab-info">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</output>
+    </aside></div>
     </div>
   </header>
 
@@ -73,13 +70,13 @@
         <a class="learning-card" href="learn.html">
           <span class="learning-icon">01</span>
           <h3>Learn the basics</h3>
-          <p>Create a Razor terminal application, add layout, state, input, and run it.</p>
+          <p>Build the task manager above, from the first frame to keyboard input and undo.</p>
           <span>Follow the tutorial →</span>
         </a>
         <a class="learning-card" href="guides.html">
           <span class="learning-icon">02</span>
           <h3>Solve a task</h3>
-          <p>Pick a focused guide for tables, editors, dashboards, tools, and terminal lifecycle.</p>
+          <p>Replay editing, pinning and filtering in a live terminal. Follow each change in C#.</p>
           <span>Open the guides →</span>
         </a>
         <a class="learning-card" href="examples.html">
@@ -240,10 +237,10 @@ samples/TermBlade.Gallery/          # Interactive component gallery</code></pre>
             <span class="showcase-dot red"></span>
             <span class="showcase-dot yellow"></span>
             <span class="showcase-dot green"></span>
-            <span class="showcase-title">pwsh in TermBlade.Chess</span>
+            <span class="showcase-title">TermBlade.Chess</span>
           </div>
           <img
-            src="https://github.com/user-attachments/assets/7b8a03f9-5769-4c64-aa9a-639ceb3e9368"
+            src="assets/examples/chess.png"
             alt="TermBlade Chess — terminal chess game rendered in TermBlade.Razor"
             class="showcase-img"
             loading="lazy"
@@ -276,5 +273,6 @@ samples/TermBlade.Gallery/          # Interactive component gallery</code></pre>
   </footer>
 
   <script src="js/main.js?v=docs-2"></script>
+  <script type="module" src="js/workshop.js"></script>
 </body>
 </html>

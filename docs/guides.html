@@ -3,23 +3,113 @@
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermBlade guides — practical terminal UI recipes</title>
-  <meta name="description" content="Task-focused TermBlade guides for layouts, input, editors, data views, tools, and lifecycle management." />
+  <meta name="description" content="Run a Razor task board and learn how to handle selection, editing, search, undo and terminal cleanup." />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workshop.css" />
 </head>
-<body>
-  <nav class="navbar"><div class="container nav-content"><a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a><div class="nav-links"><a href="learn.html">Learn</a><a href="guides.html" class="active" aria-current="page">Guides</a><a href="examples.html">Examples</a><a href="components.html">Components</a><a href="api.html">API</a></div><button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button></div></nav>
-  <header class="learning-hero"><div class="container hero-content"><p class="eyebrow">How-to guides</p><h1>Build a terminal interface</h1><p>Choose a task to see its component parameters and Razor source.</p></div></header>
-  <main class="section"><div class="container"><div class="guide-grid">
-    <a class="guide-card" href="components.html#box"><span class="learning-icon">Layout</span><h3>Compose responsive layouts</h3><p>Use Box, Rows, Columns, Grid, Align, Padder, and flex properties to adapt to terminal resizing.</p><span>Open layout components →</span></a>
-    <a class="guide-card" href="components.html#input"><span class="learning-icon">Input</span><h3>Collect keyboard input</h3><p>Build fields, prompts, selectors, comboboxes, sliders, and confirmation flows with focus-aware components.</p><span>Open input components →</span></a>
-    <a class="guide-card" href="components.html#textarea"><span class="learning-icon">Editor</span><h3>Build an editor</h3><p>Start with Textarea, LineNumbers, Code, and the rope-backed EditBuffer for editing workflows.</p><span>Open editor components →</span></a>
-    <a class="guide-card" href="components.html#table"><span class="learning-icon">Data</span><h3>Display structured data</h3><p>Render tables, grids, trees, charts, diffs, JSON, markdown, and scrollable views.</p><span>Open data components →</span></a>
-    <a class="guide-card" href="https://github.com/evilz/TermBlade/blob/main/docs/pack-a-tool.md"><span class="learning-icon">Tools</span><h3>Ship a dotnet tool</h3><p>Create a command, test its output and install it from a local NuGet feed.</p><span>Package a .NET tool →</span></a>
-    <a class="guide-card" href="api.html"><span class="learning-icon">Core</span><h3>Render at cell level</h3><p>Use CellBuffer, Renderer, Rgba, and ANSI helpers when you need precise drawing and performance control.</p><span>Open the API reference →</span></a>
-  </div>
-
-  <section class="tutorial-step" id="lifecycle"><p class="eyebrow">Terminal lifecycle</p><h2>Host, focus, dispose</h2><p>Use <code>UseTermBladeRazor&lt;TComponent&gt;()</code> to own terminal setup and teardown. Components already remove their renderables when disposed. If you subscribe to renderer or key events yourself, unsubscribe in <code>Dispose</code>; the executable Razor samples provide a reusable base class that demonstrates this.</p><div class="callout">Do not block async Razor/WebAssembly code with <code>.Result</code>, <code>.Wait()</code>, or <code>GetAwaiter().GetResult()</code>. Keep UI work asynchronous.</div></section>
-  <section class="tutorial-step" id="performance"><p class="eyebrow">Performance</p><h2>Keep the frame path small</h2><p>TermBlade performs diff-based output, so only changed terminal cells are emitted. In per-frame code, avoid converting buffers to strings repeatedly, allocating temporary writers, or doing broad LINQ queries. The renderer and architecture rationale are documented in the repository.</p><p><a class="btn btn-outline btn-sm" href="https://github.com/evilz/TermBlade/blob/main/docs/performance.md" target="_blank" rel="noopener">Read performance guidance</a> <a class="btn btn-outline btn-sm" href="https://github.com/evilz/TermBlade/blob/main/docs/architecture.md" target="_blank" rel="noopener">Read architecture</a></p></section>
-  </div></main>
+<body class="workshop">
+  <nav class="navbar" aria-label="Main"><div class="container nav-content"><a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a><div class="nav-links"><a href="learn.html">Learn</a><a href="guides.html" class="active" aria-current="page">Guides</a><a href="examples.html">Examples</a><a href="components.html">Components</a><a href="api.html">API</a></div><button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button></div></nav>
+  <header class="workshop-intro">
+    <div class="container">
+      <p class="eyebrow">Guides · Keyboard interactions</p>
+      <h1>Make a task board work</h1>
+      <p>Each exercise sends real keystrokes to a fresh copy of the Razor app. Replay one, then try it yourself. If you need the project, <a href="learn.html">build it step by step</a> or <a href="assets/workshop/MyTerminalApp.zip" download>download the source</a>.</p>
+      <nav class="path-nav" aria-label="Guide topics"><a href="#add">Add &amp; pin</a><a href="#edit">Edit</a><a href="#filter">Search</a><a href="#undo">Undo</a><a href="#lifecycle">Focus &amp; cleanup</a><a href="#performance">Rendering</a></nav>
+    </div>
+  </header>
+  <main class="container workbench"><article class="tutorial-content">
+    <section id="add" class="tutorial-step">
+      <p class="eyebrow">01 · Keep the selected item</p>
+      <h2>Pin a task without losing it</h2>
+      <p>Press <kbd>a</kbd>, type <strong>Ship the guide</strong> and press <kbd>Enter</kbd>. Pin it with <kbd>p</kbd>, then press <kbd>Space</kbd>. The new task moves below the first pinned item and the counter reads <strong>2/5 complete</strong>.</p>
+      <button class="try" data-stage="todo" data-replay="add">Restart &amp; replay add → pin → done</button>
+      <p>Sorting changes the row number. Keep the task ID across the sort, then find its new index. A filtered-out task has no index, so clamp the old cursor to a visible row.</p>
+      <pre class="code-block"><code>private void Refresh(int? keep = null)
+{
+  Visible = tasks.Where(t =&gt; (filter == 0 || t.Done == (filter == 2))
+      &amp;&amp; t.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+      .OrderByDescending(t =&gt; t.Pinned).ToList();
+  int index = Visible.FindIndex(t =&gt; t.Id == keep);
+  cursor = Math.Clamp(index &lt; 0 ? cursor : index, 0, Math.Max(0, Visible.Count - 1));
+}</code></pre>
+    </section>
+    <section id="edit" class="tutorial-step">
+      <p class="eyebrow">02 · Separate text from shortcuts</p>
+      <h2>Edit a title safely</h2>
+      <p>Press <kbd>↓</kbd>, <kbd>e</kbd>, then type <strong>!</strong> and press <kbd>Enter</kbd>. Repeat with <kbd>Esc</kbd> to discard a draft. Try typing <strong>x</strong> while editing. It should insert a letter, even though the same key deletes a task in navigation mode.</p>
+      <button class="try" data-stage="todo" data-replay="edit">Restart &amp; replay edit</button>
+      <p>Route the key according to the current mode. <code>PreventDefault</code> keeps focused controls from processing it again. Dispatch UI changes with <code>InvokeAsync</code>.</p>
+      <pre class="code-block"><code>private void OnKey(object? data)
+{
+  if (data is not KeyEvent key || key.Ctrl || key.Alt) return;
+  key.PreventDefault();
+  _ = InvokeAsync(() =&gt;
+  {
+    if (mode == "") Navigate(key.Name);
+    else Edit(key);
+    StateHasChanged();
+  });
+}</code></pre>
+      <p>Backspace removes a whole text element, so combining accents stay together. For a multi-line editor with cursor movement, use <a href="components.html#textarea">Textarea</a>.</p>
+    </section>
+    <section id="filter" class="tutorial-step">
+      <p class="eyebrow">03 · Filter the original list</p>
+      <h2>Find unfinished work</h2>
+      <p>Press <kbd>f</kbd> to switch from All to Open. Press <kbd>/</kbd>, type <strong>test</strong> and press <kbd>Enter</kbd>. Only “Test keyboard shortcuts” remains. Press <kbd>Space</kbd> to finish it. The view empties because the task no longer matches Open.</p>
+      <button class="try" data-stage="todo" data-replay="filter">Restart &amp; find an open task</button>
+      <button class="try" data-stage="todo" data-replay="empty">Try a search with no results</button>
+      <p><code>tasks</code> is the source of truth. <code>Visible</code> is a derived list. A search changes the query and resets the cursor without deleting records. Press <kbd>c</kbd> to restore all rows.</p>
+      <pre class="code-block"><code>if (mode == "Find")
+{
+  query = title;
+  cursor = 0;
+  Refresh();
+  status = "Press c to clear search and filters.";
+}</code></pre>
+    </section>
+    <section id="undo" class="tutorial-step">
+      <p class="eyebrow">04 · Recover a change</p>
+      <h2>Undo a deletion</h2>
+      <p>Press <kbd>x</kbd> on the first task, then <kbd>u</kbd>. All four tasks return. Pressing <kbd>u</kbd> again does nothing because the snapshot was consumed.</p>
+      <button class="try" data-stage="todo" data-replay="undo">Restart &amp; replay delete → undo</button>
+      <p>Before each change, store <code>undo = (new List&lt;Todo&gt;(tasks), Selected?.Id)</code>. Restore the snapshot inside <code>Navigate</code> as shown below. Each item is an immutable record, so replacing a task using <code>with</code> keeps the snapshot intact. Mutable items would also require copying each edited item.</p>
+      <pre class="code-block"><code>case "u" when undo is { } previous:
+  ResetView();
+  tasks = previous.Tasks;
+  undo = null;
+  Refresh(previous.SelectedId);
+  status = "Last change undone.";
+  break;</code></pre>
+      <p>The example keeps one snapshot. For a large board, store the changed record and its previous index instead of copying the whole list after each command.</p>
+    </section>
+    <section class="tutorial-step" id="lifecycle">
+      <p class="eyebrow">05 · Terminal lifecycle</p><h2>Hand input back to the shell</h2>
+      <p>Press <kbd>Ctrl+C</kbd> or choose Shell, type <code>run dashboard</code> and press Enter. Press ↓. The footer should advance once to Test. If one press skips two rows, check for duplicate subscriptions.</p>
+      <button class="try" data-stage="shell">Open the browser shell</button>
+      <p>The task board subscribes once in <code>OnInitialized</code>. It removes that same handler on disposal. The desktop host restores the terminal when it shuts down. In the browser each launch has its own Razor component tree.</p>
+      <pre class="code-block"><code>protected override void OnInitialized()
+{
+  Refresh();
+  App.KeyEvents.On("keypress", OnKey);
+}</code></pre>
+      <pre class="code-block"><code>public void Dispose() =&gt; App.KeyEvents.Off("keypress", OnKey);</code></pre>
+    </section>
+    <section class="tutorial-step" id="performance">
+      <p class="eyebrow">06 · Rendering</p><h2>Test a narrow viewport</h2>
+      <p>Open the board, add three tasks and move to the bottom. Only five rows are drawn at once. Resize the terminal. The selected task and the completed count should survive the resize.</p>
+      <button class="try" data-stage="todo">Restart the board</button>
+      <p>The browser recomputes layout on resize. When only a task changes, the renderer emits a diff. The sample filters after edits instead of doing it for every cell. See <a href="https://github.com/evilz/TermBlade/blob/main/docs/performance.md">performance measurements</a> and <a href="https://github.com/evilz/TermBlade/blob/main/docs/architecture.md">rendering architecture</a>.</p>
+      <p>Next, try <a href="components.html#box">responsive layouts</a>, <a href="components.html#input">input fields</a>, <a href="components.html#table">tables</a> or <a href="https://github.com/evilz/TermBlade/blob/main/docs/pack-a-tool.md">packaging a .NET tool</a>.</p>
+    </section>
+  </article>
+  <aside class="lab" aria-label="Interactive terminal">
+      <div class="lab-head"><span class="lab-name">Try it here</span><a class="open-lab" href="wasm/?app=todo" target="_blank" rel="noopener">Full screen ↗</a></div>
+      <div class="lab-screen">
+        <img src="assets/workshop/todo.png" alt="Task board with four tasks. The first is pinned and the last is complete." />
+      </div>
+      <output class="lab-info">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</output>
+    </aside>
+  </main>
   <footer class="footer"><div class="container footer-content"><div class="footer-brand"><img src="img/favicon.svg" alt="" class="footer-logo" /><span>TermBlade</span></div><div class="footer-links"><a href="learn.html">Tutorial</a><a href="examples.html">Examples</a><a href="components.html">Components</a></div><p class="footer-copy">MIT License</p></div></footer><script src="js/main.js?v=docs-2"></script>
+  <script type="module" src="js/workshop.js"></script>
 </body></html>

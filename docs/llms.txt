@@ -7,15 +7,17 @@ Prefer a gallery demo for the target component. Check the installed package vers
 ## Start here
 
 - [Quick start](https://github.com/evilz/TermBlade#quick-start) — draw a frame and print it.
-- [Razor tutorial](https://evilz.github.io/TermBlade/learn.html) — create the project, host a component and handle input.
+- [Razor tutorial](https://www.evilznet.com/TermBlade/learn.html) — build a task manager in three runnable stages.
+- [Keyboard guides](https://www.evilznet.com/TermBlade/guides.html) — replay edits, filters, pinning and undo.
+- [Task manager source](https://github.com/evilz/TermBlade/blob/main/samples/TermBlade.Razor.Samples/Components/TodoSample.razor) — the same Razor component runs in the [browser terminal](https://www.evilznet.com/TermBlade/wasm/?app=todo) and the console. State lasts for one session.
 - [French introduction](https://github.com/evilz/TermBlade/blob/main/docs/demarrage.fr.md) — premiers pas et exemples.
 - [Local MCP setup](https://github.com/evilz/TermBlade/blob/main/docs/mcp.md) — use search_components and get_component to check parameters and retrieve Razor source.
 
 ## Reference and examples
 
-- [Component catalog](https://evilz.github.io/TermBlade/components.html) — usage, parameters and demos.
+- [Component catalog](https://www.evilznet.com/TermBlade/components.html) — usage, parameters and demos.
 - [Razor demo sources](https://github.com/evilz/TermBlade/tree/main/samples/TermBlade.Gallery/Components/Demos) — one file per component.
-- [API reference](https://evilz.github.io/TermBlade/api.html) — public types in the libraries and tools.
+- [API reference](https://www.evilznet.com/TermBlade/api.html) — public types in the libraries and tools.
 - [Pack a .NET tool](https://github.com/evilz/TermBlade/blob/main/docs/pack-a-tool.md) — build, test and install a local command.
 
 ## Implementation

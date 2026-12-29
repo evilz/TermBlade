@@ -34,6 +34,47 @@ public class TutorialDocumentationTests
     Assert.Contains("private Task OnSelectionChanged(int index)", tutorialCode);
   }
 
+  [Theory]
+  [InlineData("dashboard-code", "docs/TermBlade.Docs.Wasm/Terminal/Previews/Demos/Starter.razor")]
+  [InlineData("todo-code", "samples/TermBlade.Razor.Samples/Components/TodoSample.razor")]
+  public void TutorialCheckpointsUseTheCompiledComponents(string id, string source)
+  {
+    var component = File.ReadAllText(Path.Combine(FindRepositoryRoot(), source));
+    Assert.Equal(NormalizeNewlines(component).Trim(), ReadCodeBlock(id));
+  }
+
+  [Fact]
+  public void GuideExcerptsMatchTaskManagerSource()
+  {
+    var guides = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "docs", "guides.html"));
+    var code = ReadCodeBlock("todo-code");
+    var excerpts = Regex.Matches(guides, """<pre class="code-block"><code>(.*?)</code></pre>""",
+        RegexOptions.Singleline, TimeSpan.FromSeconds(1));
+    Assert.NotEmpty(excerpts);
+    foreach (Match excerpt in excerpts)
+    {
+      var snippet = WebUtility.HtmlDecode(excerpt.Groups[1].Value);
+      Assert.Contains(TrimLines(snippet), TrimLines(code));
+    }
+
+    static string TrimLines(string text) => string.Join("\n", text.Split('\n').Select(line => line.Trim()));
+  }
+
+  [Fact]
+  public void NativeExamplesLinkToFullSizeScreenshots()
+  {
+    var docs = Path.Combine(FindRepositoryRoot(), "docs");
+    var examples = File.ReadAllText(Path.Combine(docs, "examples.html"));
+    foreach (var sample in new[] { "layout", "editor", "input", "diff", "treeview", "ascii",
+                                    "calendar", "gallery", "chess", "files", "csv" })
+    {
+      var image = $"assets/examples/{sample}.png";
+      Assert.Contains($"href=\"{image}\"", examples);
+      Assert.Contains($"src=\"{image}\"", examples);
+      Assert.True(File.Exists(Path.Combine(docs, image)), image);
+    }
+  }
+
   [Fact]
   public void LearnTutorialDashboard_RendersOnCompactTerminal()
   {

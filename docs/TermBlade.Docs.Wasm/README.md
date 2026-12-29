@@ -24,7 +24,9 @@ npm run build
 dotnet run
 ```
 
-Open the URL printed by the host. Use Backspace to correct a command and Ctrl+C to cancel it. The shell ignores arrow and navigation keys.
+Open the URL printed by the host. Append `?app=todo` for the task manager or `?app=dashboard` for the keyboard selector. Click inside the terminal to type. Press Ctrl+C to dispose the current app and return to the command prompt. Changing demos discards the session.
+
+At the prompt, type `help` and press Enter. Use Backspace to correct a command and Ctrl+C to cancel it. The shell ignores arrow and navigation keys.
 
 ### Rebuild JS after TypeScript changes
 
@@ -40,6 +42,10 @@ npm run build
 | `help` | Show available commands |
 | `clear` | Clear the terminal screen |
 | `components` | List all TermBlade components |
+| `run todo` | Add, edit, filter, pin and undo tasks |
+| `run starter` | Show the first layout in Learn |
+| `run dashboard` | Move the selection with the arrow keys |
+| `run <component>` | Mount a gallery component, for example `run Slider`. Static demos have no key bindings. |
 | `demo <name>` | Render the first frame of a gallery demo, for example `demo Table` |
 | `about` | Show information about TermBlade |
 
@@ -77,6 +83,9 @@ From this directory, build the bundle as above. Set `CHROME_BIN` to an installed
 dotnet publish -c Release -o obj/site
 node verify.mjs
 node verify.mjs --capture
+node verify.mjs --workshop
 ```
 
-The first check exercises cancellation, editing, command errors and four representative previews. The capture option visits every showcase and writes its first frame to `docs/assets/components/<Name>.png`. Review the images before committing them. The tests check that each section links to its own PNG.
+The default check exercises the shell, resize, gallery launches, keyboard input, touch controls and the five guided replays. Use `--workshop` to refresh the terminal screenshots in `docs/assets/workshop/`. From the repository root, run `python tools/workshop.py` after changing a tutorial component. It refreshes Learn and the source ZIP. Run `python tests/check-examples.py` to build the checkpoints and downloaded project.
+
+The default check includes four representative previews. The capture option visits every showcase and writes its first frame to `docs/assets/components/<Name>.png`. Review the images before committing them. The tests check that each section links to its own PNG.

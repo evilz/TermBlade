@@ -35,6 +35,19 @@ public sealed class XtermInterop : ITerminalOutput, IAsyncDisposable
     if (module is not null) await module.InvokeVoidAsync("initReadOnlyTerminal", elementId);
   }
 
+  internal async Task<int[]> DimensionsAsync() =>
+      _module == null ? [80, 24] : await _module.InvokeAsync<int[]>("dimensions");
+
+  internal async Task NotifyAppAsync(string name)
+  {
+    if (_module is not null) await _module.InvokeVoidAsync("notifyApp", name);
+  }
+
+  internal async Task NotifyReadyAsync()
+  {
+    if (_module is not null) await _module.InvokeVoidAsync("ready");
+  }
+
   public async Task WriteAsync(string text)
   {
     if (_module is not null)

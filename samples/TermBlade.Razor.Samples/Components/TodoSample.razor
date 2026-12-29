@@ -1,0 +1,158 @@
+@using TermBlade.Core.Input
+@using TermBlade.Razor.Hosting
+@using System.Globalization
+@implements IDisposable
+@inject TermBladeAppContext App
+
+<Box Width="100%" Height="100%" BackgroundColor="#101827" FlexDirection="FlexDirection.Column"
+     PaddingLeft="1" PaddingRight="1" PaddingTop="1">
+  <Text Height="1" Bg="#101827" Attributes="TextAttributes.Bold" Fg="#5eead4" Content="@Header" Wrap="false" />
+  <Text Height="1" Bg="#101827" Fg="#9fb4cb" Content="@ViewLabel" Wrap="false" />
+  <Box BackgroundColor="#101827" Height="7" Width="100%" Border="true" BorderColor="#36516b" PaddingTop="1" PaddingLeft="1"
+       PaddingRight="1" FlexDirection="FlexDirection.Column">
+    @foreach (var item in Visible.Skip(Math.Max(0, cursor - 4)).Take(5))
+    {
+      <TermBlade.Razor.Components.Text Height="1" Wrap="false" Content="@Row(item)" Fg="@Ink(item)"
+            Bg="@(item == Selected ? "#234362" : "#101827")" />
+    }
+    @if (Visible.Count == 0)
+    {
+      <TermBlade.Razor.Components.Text Height="1" Bg="#101827" Content="No matches. Press c to reset." Fg="#fbbf24" />
+    }
+  </Box>
+  <Text Height="1" Bg="#101827" Content="@Prompt" Fg="#fbbf24" Wrap="false" />
+  <Text Height="1" Bg="#101827" Content="↑↓ move   Space done   p pin   f filter" Fg="#bfd3ed" Wrap="false" />
+  <Text Height="1" Bg="#101827" Content="a add  e edit  / find  x delete  u undo" Fg="#bfd3ed" Wrap="false" />
+</Box>
+
+@code {
+  private sealed record Todo(int Id, string Title, bool Done = false, bool Pinned = false);
+  private List<Todo> tasks =
+  [
+    new(1, "Review the pull request", Pinned: true),
+    new(2, "Write the release notes"),
+    new(3, "Test keyboard shortcuts"),
+    new(4, "Build the dashboard", Done: true)
+  ];
+  private List<Todo> Visible = [];
+  private (List<Todo> Tasks, int? SelectedId)? undo;
+  private int nextId = 5, cursor, filter;
+  private readonly string[] filters = ["All", "Open", "Done"];
+  private string mode = "", draft = "", query = "", status = "Choose a task or press a to add one.";
+  private Todo? Selected => Visible.ElementAtOrDefault(cursor);
+  private string Header => $"TASKS   {tasks.Count(t => t.Done)}/{tasks.Count} complete";
+  private string ViewLabel => $"{filters[filter]}  ·  {Visible.Count} {(Visible.Count == 1 ? "match" : "matches")}"
+      + (query.Length == 0 ? "" : $"  /{query}");
+  private string Prompt => mode == "" ? status : $"{mode} > {draft}▏";
+  private string Row(Todo item) =>
+      $"{(item == Selected ? "›" : " ")} {(item.Done ? "[x]" : "[ ]")} {(item.Pinned ? "*" : " ")} {item.Title}";
+  private static string Ink(Todo item) => item switch
+  {
+    { Done: true } => "#94a3b8",
+    { Pinned: true } => "#fbbf24",
+    _ => "#f1f5f9"
+  };
+
+  protected override void OnInitialized()
+  {
+    Refresh();
+    App.KeyEvents.On("keypress", OnKey);
+  }
+
+  private void Refresh(int? keep = null)
+  {
+    Visible = tasks.Where(t => (filter == 0 || t.Done == (filter == 2))
+        && t.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(t => t.Pinned).ToList();
+    int index = Visible.FindIndex(t => t.Id == keep);
+    cursor = Math.Clamp(index < 0 ? cursor : index, 0, Math.Max(0, Visible.Count - 1));
+  }
+
+  private void OnKey(object? data)
+  {
+    if (data is not KeyEvent key || key.Ctrl || key.Alt) return;
+    key.PreventDefault();
+    _ = InvokeAsync(() =>
+    {
+      if (mode == "") Navigate(key.Name);
+      else Edit(key);
+      StateHasChanged();
+    });
+  }
+
+  private void Navigate(string key)
+  {
+    var item = Selected;
+    switch (key)
+    {
+      case "down": cursor = Math.Clamp(cursor + 1, 0, Math.Max(0, Visible.Count - 1)); break;
+      case "up": cursor = Math.Max(0, cursor - 1); break;
+      case "a": mode = "Add"; draft = ""; break;
+      case "e" when item != null: mode = "Edit"; draft = item.Title; break;
+      case "/": mode = "Find"; draft = query; break;
+      case "f": filter = (filter + 1) % filters.Length; cursor = 0; Refresh(); break;
+      case "c": ResetView(); Refresh(); break;
+      case "u" when undo is { } previous:
+        ResetView();
+        tasks = previous.Tasks;
+        undo = null;
+        Refresh(previous.SelectedId);
+        status = "Last change undone.";
+        break;
+      case " " or "space" or "return" when item != null: Change(item with { Done = !item.Done }); break;
+      case "p" when item != null: Change(item with { Pinned = !item.Pinned }); break;
+      case "x" when item != null: Change(null); break;
+    }
+  }
+
+  private void Edit(KeyEvent key)
+  {
+    if (key.Name == "escape") mode = "";
+    else if (key.Name == "return")
+    {
+      string title = draft.Trim();
+      if (mode == "Find")
+      {
+        query = title;
+        cursor = 0;
+        Refresh();
+        status = "Press c to clear search and filters.";
+      }
+      else if (title.Length == 0) return;
+      else if (mode == "Add") Change(new Todo(nextId++, title));
+      else if (Selected is { } item) Change(item with { Title = title });
+      mode = "";
+    }
+    else if (key.Name == "backspace" && draft.Length > 0)
+      draft = draft[..StringInfo.ParseCombiningCharacters(draft)[^1]];
+    else if (key.Char is char c && !char.IsControl(c) && !char.IsSurrogate(c)) draft += c;
+    else if (key.Key.Length == 2 && char.IsSurrogatePair(key.Key, 0)) draft += key.Key;
+  }
+
+  private void Change(Todo? replacement)
+  {
+    undo = (new List<Todo>(tasks), Selected?.Id);
+    if (mode == "Add")
+    {
+      ResetView();
+      tasks.Add(replacement!);
+    }
+    else if (Selected is { } item)
+    {
+      int index = tasks.IndexOf(item);
+      if (replacement == null) tasks.RemoveAt(index);
+      else tasks[index] = replacement;
+    }
+    Refresh(replacement?.Id);
+    status = replacement == null ? "Deleted. Press u to undo." : "Saved in this session. Press u to undo.";
+  }
+
+  private void ResetView()
+  {
+    filter = cursor = 0;
+    query = "";
+    status = "All tasks";
+  }
+
+  public void Dispose() => App.KeyEvents.Off("keypress", OnKey);
+}

@@ -4,6 +4,7 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 
 let terminal: Terminal | null = null;
 let fitAddon: FitAddon | null = null;
+let removeControls: (() => void) | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
 type DotNetTerminalRef = {
@@ -15,12 +16,13 @@ function getTerminalFontFamily(): string {
 }
 
 function createTerminal(readOnly: boolean): Terminal {
+  const interactiveSize = window.innerWidth < 430 ? 11 : 14;
   return new Terminal({
     cursorBlink: !readOnly,
     cursorStyle: "block",
     disableStdin: readOnly,
     fontFamily: getTerminalFontFamily(),
-    fontSize: readOnly ? 13 : 14,
+    fontSize: readOnly ? 13 : interactiveSize,
     lineHeight: 1.2,
     scrollback: readOnly ? 0 : 1000,
     convertEol: true,
@@ -85,13 +87,38 @@ export function initTerminal(elementId: string, dotnetRef: DotNetTerminalRef): v
 
   const source = terminal;
   let input = Promise.resolve();
-  source?.onData((data: string) => {
+  function enqueue(method: string, ...args: unknown[]) {
     input = input.then(async () => {
-      if (terminal === source) await dotnetRef.invokeMethodAsync("OnTerminalData", data);
+      if (terminal === source) await dotnetRef.invokeMethodAsync(method, ...args);
     }).catch(error => {
       if (terminal === source) console.error("Terminal input failed", error);
     });
-  });
+  }
+  source?.onData(data => enqueue("OnTerminalData", data));
+  source?.onResize(({ cols, rows }) => enqueue("OnTerminalResize", cols, rows));
+  const controls = (event: MessageEvent) => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    if (event.data?.type !== "termblade:keys" || typeof event.data.keys !== "string") return;
+    if (event.data.keys.length > 200) return;
+    source?.focus();
+    enqueue("OnTerminalData", event.data.keys);
+  };
+  window.addEventListener("message", controls);
+  removeControls = () => window.removeEventListener("message", controls);
+}
+
+export function dimensions(): number[] {
+  return [terminal?.cols ?? 80, terminal?.rows ?? 24];
+}
+
+export function notifyApp(name: string): void {
+  if (window.parent !== window)
+    window.parent.postMessage({ type: "termblade:app", name }, location.origin);
+}
+
+export function ready(): void {
+  if (window.parent !== window)
+    window.parent.postMessage({ type: "termblade:ready" }, location.origin);
 }
 
 /**
@@ -140,6 +167,8 @@ export function fit(): void {
  * Dispose the current xterm.js instance.
  */
 export function dispose(): void {
+  removeControls?.();
+  removeControls = null;
   resizeObserver?.disconnect();
   resizeObserver = null;
   terminal?.dispose();

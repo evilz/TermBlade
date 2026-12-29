@@ -13,11 +13,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TermBlade.Tests" />
     <ProjectReference Include="../../src/TermBlade.Core/TermBlade.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/TermBlade.Razor/TermBlade.Razor.csproj" />
+    <Content Include="../../samples/TermBlade.Razor.Samples/Components/TodoSample.razor;../../samples/TermBlade.Razor.Samples/Components/TutorialDashboardSample.razor" Link="Terminal/Previews/Demos/%(Filename)%(Extension)" />
     <Content Include="../../samples/TermBlade.Gallery/Components/Demos/*.razor" Link="Terminal/Previews/Demos/%(Filename)%(Extension)" />
   </ItemGroup>
 

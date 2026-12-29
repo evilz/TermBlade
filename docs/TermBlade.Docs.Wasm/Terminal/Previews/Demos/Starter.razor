@@ -1,0 +1,18 @@
+<Box Width="100%" Height="100%" PaddingLeft="2" PaddingTop="1"
+     BackgroundColor="#0d1117" FlexDirection="FlexDirection.Column">
+  <Text Height="1" Content="TermBlade dashboard" Fg="#58a6ff" Attributes="TextAttributes.Bold" />
+  <Text Height="1" Content="Available tasks" Fg="#8b949e" />
+  <Box Height="4" MarginTop="1" Border="true" BorderColor="#30363d" PaddingLeft="1" PaddingTop="1">
+    <Text Height="1" Content="@Items[SelectedIndex].Name" Fg="#ffffff" />
+  </Box>
+</Box>
+
+@code {
+  private static readonly List<SelectOption> Items =
+  [
+    new() { Name = "Build", Description = "Compile the application", Value = "build" },
+    new() { Name = "Test", Description = "Run the test suite", Value = "test" },
+    new() { Name = "Ship", Description = "Create a release", Value = "ship" },
+  ];
+  private const int SelectedIndex = 0;
+}

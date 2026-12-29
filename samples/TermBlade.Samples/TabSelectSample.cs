@@ -56,7 +56,7 @@ internal static class TabSelectSample
     var tabContents = new[] {
             "Home content - Welcome to TermBlade!",
             "Settings - Configure your terminal experience",
-            "About - TermBlade v1.0 for .NET 9",
+            $"About - TermBlade for .NET {Environment.Version.Major}",
             "Help - Press ←→ to navigate tabs"
         };
 

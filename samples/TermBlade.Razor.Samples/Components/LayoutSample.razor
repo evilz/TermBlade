@@ -7,7 +7,7 @@
         <Box Width="30" Height="8" Border="true" BorderStyle="single" BorderColor="#ffc800" Title="Stats" LayoutPosition="absolute" Left="4" Top="6">
             <Text Content="Width  : full terminal" Fg="#ffffff" LayoutPosition="absolute" Left="2" Top="2" Width="24" Height="1" />
             <Text Content="Height : full terminal" Fg="#ffffff" LayoutPosition="absolute" Left="2" Top="3" Width="24" Height="1" />
-            <Text Content="Runtime: .NET 9 + Razor" Fg="#ffffff" LayoutPosition="absolute" Left="2" Top="4" Width="24" Height="1" />
+            <Text Content="@($"Runtime: .NET {Environment.Version.Major} + Razor")" Fg="#ffffff" LayoutPosition="absolute" Left="2" Top="4" Width="24" Height="1" />
         </Box>
         <Text Content="Press q or Esc to exit" Fg="#aaaaaa" LayoutPosition="absolute" Left="4" Top="15" Width="24" Height="1" />
     </Box>

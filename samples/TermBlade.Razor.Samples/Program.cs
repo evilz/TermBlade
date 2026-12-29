@@ -47,8 +47,9 @@ var hostBuilder = sample switch
   "treeview" => builder.UseTermBladeRazor<TreeViewSample>(),
   "calendar" => builder.UseTermBladeRazor<CalendarSample>(),
   "chess" => builder.UseTermBladeRazor<ChessSample>(),
+  "todo" => builder.UseTermBladeRazor<TodoSample>(),
   "tutorial" => builder.UseTermBladeRazor<TutorialDashboardSample>(),
-  _ => throw new InvalidOperationException($"Unknown sample: '{sample}'. Available samples: layout, styled, editor, scroll, input, keypress, ascii, framebuffer, code, markdown, diff, select, slider, tabs, console, treeview, calendar, chess, tutorial, openapi, github")
+  _ => throw new InvalidOperationException($"Unknown sample: '{sample}'. Available samples: layout, styled, editor, scroll, input, keypress, ascii, framebuffer, code, markdown, diff, select, slider, tabs, console, treeview, calendar, chess, tutorial, todo, openapi, github")
 };
 
 var host = hostBuilder.Build();

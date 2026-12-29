@@ -45,10 +45,11 @@ h1:focus {
 
 .terminal-header .subtitle {
     font-size: 0.75rem;
-    color: #565f89;
+    color: #a4b7d0;
 }
 
 .terminal-container {
+    overflow: hidden;
     flex: 1;
     padding: 0.5rem;
     min-height: 0;
@@ -153,3 +154,16 @@ h1:focus {
 .preview-terminal-container .xterm-viewport {
     overflow: hidden !important;
 }
+
+.terminal-header button {
+    margin-left: auto;
+    font: 12px var(--font-terminal);
+    padding: 5px 9px;
+    background: #222c43;
+    border: 1px solid #485b79;
+    color: #b7d6ff;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.terminal-header button:hover { border-color: #5eead4; }
+@media (max-width: 420px) { .terminal-header .subtitle { display: none; } }
