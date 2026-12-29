@@ -98,6 +98,8 @@ public static class ComponentPreviewService
         ["TreeView"] = renderer => renderer.MountComponentAsync<TreeViewDemo>(),
       };
 
+  internal static Func<NoopComponentRenderer, Task>? Find(string name) => Demos.GetValueOrDefault(name);
+
   internal static IEnumerable<string> Names => Demos.Keys;
 
   /// <summary>Renders a static preview without starting a console reader or render loop.</summary>

@@ -883,6 +883,12 @@ public partial class CliRenderer : IDisposable
   private void RefreshConsoleSize(bool queryTerminal)
   {
     var size = GetCurrentConsoleSize(new ConsoleSize(TerminalWidth, TerminalHeight), queryTerminal);
+    ApplySize(size);
+  }
+
+  internal void ApplySize(ConsoleSize size)
+  {
+    CellBuffer.ValidateSize(size.Width, size.Height);
     if (size.Width != TerminalWidth || size.Height != TerminalHeight)
     {
       TerminalWidth = size.Width;

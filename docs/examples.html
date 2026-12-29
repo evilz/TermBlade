@@ -5,11 +5,34 @@
   <title>TermBlade examples — runnable Core, Razor, and tools</title>
   <meta name="description" content="Run every TermBlade sample: Core API, Razor host, component gallery, chess, CSV viewer, and file manager." />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/workshop.css" />
 </head>
 <body>
   <nav class="navbar"><div class="container nav-content"><a href="index.html" class="nav-brand"><img src="img/favicon.svg" alt="" class="nav-logo" /><span class="nav-title">TermBlade</span></a><div class="nav-links"><a href="learn.html">Learn</a><a href="guides.html">Guides</a><a href="examples.html" class="active" aria-current="page">Examples</a><a href="components.html">Components</a><a href="api.html">API</a></div><button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button></div></nav>
   <header class="learning-hero"><div class="container hero-content"><p class="eyebrow">Repository examples</p><h1>Run the samples</h1><p>Run these commands from the repository root with the .NET 10 SDK. Use an interactive terminal for keyboard and mouse input.</p><div class="path-nav"><a href="#core">Core</a><a href="#razor">Razor</a><a href="#apps">Applications</a><a href="#tools">Tools</a><a href="components.html">All components</a></div></div></header>
   <main class="section"><div class="container">
+    <section class="tutorial-step workbench"><div><p class="eyebrow">Try the Razor samples</p><h2>From the browser to your terminal</h2>
+    <p>Click the app and press <kbd>a</kbd> to add a task. Choose Select for the dashboard. Choose Shell and type <code>run Slider</code> to try a component.</p>
+    <pre class="code-block"><code>dotnet run --project samples/TermBlade.Razor.Samples -- todo
+dotnet run --project samples/TermBlade.Razor.Samples -- tutorial</code></pre>
+    <p><a href="learn.html">Build the task board</a> or <a href="guides.html">replay the keyboard exercises</a>. Samples that use local files or the GitHub CLI run on your machine.</p></div><aside class="lab" aria-label="Interactive terminal">
+      <div class="lab-head"><span class="lab-name">Try it here</span><a class="open-lab" href="wasm/?app=todo" target="_blank" rel="noopener">Full screen ↗</a></div>
+      <div class="lab-choices" role="group" aria-label="Launch a fresh demo">
+        <button data-stage="starter">First frame</button><button data-stage="dashboard">Select</button><button data-stage="todo" aria-pressed="true">Tasks</button><button data-stage="shell">Shell</button>
+      </div>
+      <div class="lab-screen">
+        <img src="assets/workshop/todo.png" alt="Task board with four tasks. The first is pinned and the last is complete." />
+      </div>
+      <div class="lab-tools" hidden>
+        <div class="lab-keys" role="group" aria-label="Send a key to the application">
+          <button data-key="up" aria-label="Move up">↑</button><button data-key="down" aria-label="Move down">↓</button>
+          <button data-key="space">Done</button><button data-key="p">Pin</button><button data-key="f">Filter</button>
+          <button data-key="x">Delete</button><button data-key="u">Undo</button><button data-key="c">Clear filter</button>
+        </div>
+        <form class="lab-add"><input aria-label="New task title" maxlength="80" placeholder="New task title" required /><button type="submit">+ Add task</button></form>
+      </div>
+      <p class="lab-info" role="status">Screenshot of the task board. The interactive terminal loads here when WebAssembly is available.</p>
+    </aside></section>
     <section id="core" class="tutorial-step"><p class="eyebrow">TermBlade.Core samples</p><h2>Imperative rendering examples</h2><div class="example-grid">
       <div class="example-card"><p class="example-meta">Layout · colors · borders</p><h3>Layout and styled text</h3><p>Draw boxes, text, and terminal styling directly through the core rendering API.</p><code>dotnet run --project samples/TermBlade.Samples -- layout</code></div>
       <div class="example-card"><p class="example-meta">Editing · undo/redo</p><h3>Editor</h3><p>Explore the rope-backed edit buffer and interactive editor behavior.</p><code>dotnet run --project samples/TermBlade.Samples -- editor</code></div>
@@ -35,4 +58,5 @@ tbcsv ./data.csv</code></div></div></section>
     <section class="tutorial-step"><p class="eyebrow">Visual reference</p><h2>Need a specific component?</h2><p>The <a href="components.html">component gallery</a> contains every public Razor component, a source sample, parameters, and a live terminal preview. It is the best place to choose a component once you know the behavior you need.</p></section>
   </div></main>
   <footer class="footer"><div class="container footer-content"><div class="footer-brand"><img src="img/favicon.svg" alt="" class="footer-logo" /><span>TermBlade</span></div><div class="footer-links"><a href="learn.html">Tutorial</a><a href="guides.html">Guides</a><a href="components.html">Components</a></div><p class="footer-copy">MIT License</p></div></footer><script src="js/main.js?v=docs-2"></script>
+  <script type="module" src="js/workshop.js"></script>
 </body></html>

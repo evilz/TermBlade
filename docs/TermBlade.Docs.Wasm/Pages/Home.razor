@@ -1,16 +1,18 @@
-﻿@page "/"
-@inject NavigationManager Navigation
+@page "/"
+
+@if (string.IsNullOrWhiteSpace(Preview))
+{
+    <TerminalPage Application="@Application" />
+}
+else
+{
+    <PreviewPage Name="@Preview" />
+}
 
 @code {
     [SupplyParameterFromQuery(Name = "preview")]
     public string? Preview { get; set; }
 
-    protected override void OnInitialized()
-    {
-        var target = string.IsNullOrWhiteSpace(Preview)
-            ? "terminal"
-            : $"preview?component={Uri.EscapeDataString(Preview)}";
-
-        Navigation.NavigateTo(target, replace: true);
-    }
+    [SupplyParameterFromQuery(Name = "app")]
+    public string? Application { get; set; }
 }

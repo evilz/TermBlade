@@ -88,6 +88,7 @@ dotnet run --project samples/TermBlade.Samples -- styled   # text attributes
 dotnet run --project samples/TermBlade.Samples -- editor   # edit buffer demo
 dotnet run --project samples/TermBlade.Samples -- scroll   # scrolling content
 dotnet run --project samples/TermBlade.Samples -- input    # keyboard input
+dotnet run --project samples/TermBlade.Razor.Samples -- todo     # Interactive task manager
 dotnet run --project samples/TermBlade.Razor.Samples -- layout   # Razor-hosted layout demo
 dotnet run --project samples/TermBlade.Razor.Samples -- editor   # Razor-hosted editor demo
 dotnet run --project samples/TermBlade.Razor.Samples -- console  # Razor-hosted overlay demo
@@ -174,9 +175,9 @@ Visit the [TermBlade documentation site](https://www.evilznet.com/TermBlade/) fo
 
 ### Interactive Documentation (xterm.js + Blazor WASM)
 
-An interactive terminal-based documentation app is available in `docs/TermBlade.Docs.Wasm/`.
-It uses **xterm.js** as a rendering surface and **Blazor WebAssembly** for a fake shell
-that demonstrates TermBlade components with ANSI output — no backend, no OS access.
+[Open the task manager](https://www.evilznet.com/TermBlade/wasm/?app=todo) and press **a** to add a task. Press **p** to pin it, **Space** to finish it or **u** to undo the last change. Tasks stay in memory until you leave the app.
+
+[Build it step by step](https://www.evilznet.com/TermBlade/learn.html), [replay the keyboard exercises](https://www.evilznet.com/TermBlade/guides.html) or [download the .NET 10 project](https://www.evilznet.com/TermBlade/assets/workshop/MyTerminalApp.zip) and run `dotnet run` in the extracted folder. The browser runs the bundled Razor components in WebAssembly and displays ANSI output through xterm.js. Press **Ctrl+C** for the browser command prompt and try `run dashboard` or `run Slider`. The prompt has no access to the operating system shell.
 
 ```bash
 # Run locally

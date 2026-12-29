@@ -5,6 +5,7 @@ import html
 import os
 import re
 import subprocess
+import zipfile
 
 root = Path(__file__).resolve().parents[1]
 readme = (root / "README.md").read_text(encoding="utf-8")
@@ -43,9 +44,20 @@ with TemporaryDirectory() as temp:
     project.write_text(project.read_text(encoding="utf-8-sig").replace("Microsoft.NET.Sdk", "Microsoft.NET.Sdk.Razor"), encoding="utf-8")
     (app / "Program.cs").write_text(snippet("program-code"), encoding="utf-8")
     (app / "_Imports.razor").write_text(snippet("imports-code"), encoding="utf-8")
-    for example in ("dashboard-code", "input-code"):
+    for example in ("dashboard-code", "input-code", "todo-code"):
         (app / "Dashboard.razor").write_text(snippet(example), encoding="utf-8")
         run(app, "dotnet", "build")
+
+    archive = root / "docs/assets/workshop/MyTerminalApp.zip"
+    download = workspace / "download"
+    download.mkdir()
+    with zipfile.ZipFile(archive) as project_zip:
+        for name in ("Dashboard.razor", "Program.cs", "_Imports.razor", "MyTerminalApp.csproj"):
+            content = project_zip.read(name).decode("utf-8")
+            if name != "MyTerminalApp.csproj":
+                assert content.strip() == (app / name).read_text(encoding="utf-8").strip(), name
+            (download / name).write_text(content, encoding="utf-8")
+    run(download, "dotnet", "build")
 
     note = workspace / "note"
     note.mkdir()

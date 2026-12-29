@@ -53,3 +53,9 @@ The generator reads the compiled assemblies and XML comments in the test output.
 A line chart spaces samples by index. A time series uses elapsed time between the first and last samples. Both feed the same Braille rasterizer, which reuses its pixel grid across frames. A single finite value draws one dot. Missing or nonfinite values break the line.
 
 Line charts, heat maps and candles use finite bounds from the data or explicit limits. Heat maps leave missing cells blank. A pie ignores nonpositive or nonfinite weights, so a single positive slice fills the circle. Each chart intersects its own drawing area with its parent's clip and restores that clip after painting.
+
+## Browser terminal
+
+The documentation site links the tutorial and gallery Razor files at build time. For each launch, `BrowserApplication` creates a service provider and mounts the selected component with a closed generic call. It uses an in-memory terminal without starting the native console loop. xterm.js sends keyboard data and resize events in order. The host parses keys with `StdinParser`, updates the focused control and calls `CliRenderer.RenderFrame`. Resizing invalidates the previous frame. An unchanged frame emits no ANSI output.
+
+The workshop controls send key sequences to their own same-origin iframe. The gallery starts one application on request and keeps the static example visible until the terminal is ready. Leaving an app disposes its component tree and subscriptions. State is local to that launch. The `demo` command and `?preview=` route still capture a single frame for screenshots.

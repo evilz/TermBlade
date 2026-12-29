@@ -9,8 +9,16 @@
 
 <div class="terminal-page">
     <div class="terminal-header">
-        <h1>🗡️ TermBlade</h1>
-        <span class="subtitle">Interactive Documentation Terminal</span>
+        <h1>@(_active ?? "TermBlade")</h1>
+        <span class="subtitle">WebAssembly</span>
+        @if (_active != null)
+        {
+            <button type="button" @onclick="LeaveAsync">Shell · Ctrl+C</button>
+        }
+        else
+        {
+            <button type="button" @onclick='() => LaunchAsync("todo")'>Run todo</button>
+        }
     </div>
     <div class="terminal-container">
         <div id="xterm-container" style="width:100%;height:100%;"></div>
@@ -18,6 +26,10 @@
 </div>
 
 @code {
+    [Parameter] public string? Application { get; set; }
+    private BrowserApplication? _app;
+    private string? _active;
+    private int _cols, _rows;
     private XtermInterop? _xterm;
     private FakeShell? _shell;
     private DotNetObjectReference<TerminalPage>? _dotnetRef;
@@ -36,15 +48,21 @@
             _shell = new FakeShell();
             _shell.SetOutput(_xterm);
 
-            // Register commands
+            var size = await _xterm.DimensionsAsync();
+            _cols = size[0];
+            _rows = size[1];
+            _shell.RegisterCommand(new RunCommand(LaunchAsync));
             _shell.RegisterCommand(new HelpCommand(_shell));
             _shell.RegisterCommand(new ClearCommand());
             _shell.RegisterCommand(new ComponentsCommand());
             _shell.RegisterCommand(new DemoCommand());
             _shell.RegisterCommand(new AboutCommand());
 
-            await _shell.StartAsync();
-            if (_xterm is not null) await _xterm.FocusAsync();
+            if (string.IsNullOrEmpty(Application)) await _shell.StartAsync();
+            else await LaunchAsync(Application);
+            if (_xterm is null) return;
+            await _xterm.NotifyReadyAsync();
+            if (Application is null) await _xterm.FocusAsync();
         }
         catch
         {
@@ -53,18 +71,72 @@
         }
     }
 
+    private async Task LaunchAsync(string name)
+    {
+        if (_xterm == null || _shell == null || _app != null) return;
+        var app = await BrowserApplication.OpenAsync(name, _cols, _rows);
+        if (app == null)
+        {
+            await _xterm.WriteLineAsync("Unknown app. Try run todo or components.");
+            if (Application != null) await _xterm.WriteAsync(_shell.Prompt);
+            return;
+        }
+        if (_xterm == null || _shell == null)
+        {
+            await app.DisposeAsync();
+            return;
+        }
+        _app = app;
+        _active = name;
+        _shell.InApplication = true;
+        await _xterm.WriteAsync("\u001b[?25l\u001b[?7l\u001b[2J\u001b[H" + await app.FrameAsync(_cols, _rows));
+        StateHasChanged();
+        await _xterm.NotifyAppAsync(name.ToLowerInvariant());
+        if (Application == null) await _xterm.FocusAsync();
+    }
+
+    private async Task LeaveAsync()
+    {
+        var app = _app;
+        _app = null;
+        _active = null;
+        if (app != null) await app.DisposeAsync();
+        if (_shell == null || _xterm == null) return;
+        _shell.InApplication = false;
+        await _xterm.WriteAsync("\u001b[0m\u001b[?25h\u001b[?7h\u001b[2J\u001b[H");
+        await _shell.StartAsync();
+        await _xterm.NotifyAppAsync("shell");
+        StateHasChanged();
+        await _xterm.FocusAsync();
+    }
+
+    [JSInvokable]
+    public async Task OnTerminalResize(int cols, int rows)
+    {
+        _cols = cols;
+        _rows = rows;
+        if (_app != null && _xterm != null)
+            await _xterm.WriteAsync(await _app.FrameAsync(cols, rows));
+    }
+
     [JSInvokable]
     public async Task OnTerminalData(string data)
     {
-        if (_shell is not null)
+        if (_app == null)
         {
-            await _shell.ProcessInputAsync(data);
+            if (_shell != null) await _shell.ProcessInputAsync(data);
         }
+        else if (data == "\u0003") await LeaveAsync();
+        else if (_xterm != null)
+            await _xterm.WriteAsync(await _app.FrameAsync(_cols, _rows, data));
     }
 
     public async ValueTask DisposeAsync()
     {
         _shell = null;
+        var app = _app;
+        _app = null;
+        if (app != null) await app.DisposeAsync();
         var terminal = _xterm;
         var reference = _dotnetRef;
         _xterm = null;

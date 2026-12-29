@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TermBlade.Tests" />
+    <InternalsVisibleTo Include="TermBlade.Docs.Wasm" />
   </ItemGroup>
 
 </Project>

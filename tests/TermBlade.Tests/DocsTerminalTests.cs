@@ -39,6 +39,68 @@ public class DocsTerminalTests
     Assert.Equal(1, js.Disposals);
   }
 
+  [Fact]
+  public async Task RunHandsTheTerminalToTheApplicationUntilExit()
+  {
+    var shell = new FakeShell { Prompt = "> " };
+    var output = new Output();
+    shell.SetOutput(output);
+    shell.RegisterCommand(new RunCommand(name =>
+    {
+      shell.InApplication = name == "todo";
+      return Task.CompletedTask;
+    }));
+    await shell.ProcessInputAsync("run\r");
+    Assert.Contains("Usage: run todo", output.Text.ToString());
+    Assert.EndsWith("> ", output.Text.ToString());
+    await shell.ProcessInputAsync("run todo\r");
+    Assert.True(shell.InApplication);
+    Assert.EndsWith("run todo\n", output.Text.ToString());
+  }
+
+  [Fact]
+  public async Task BrowserDashboardHandlesArrowsResizeAndDisposal()
+  {
+    Assert.Null(await BrowserApplication.OpenAsync("unknown", 64, 18));
+    await using var app = await BrowserApplication.OpenAsync("DASHBOARD", 64, 18);
+    Assert.NotNull(app);
+    Assert.Contains("Selected: Build", await Screen(app, 64));
+    Assert.Empty(await app.FrameAsync(64, 18));
+    Assert.Contains("Selected: Test", await Screen(app, 65, "\u001b[B"));
+    Assert.Contains("Selected: Test", await Screen(app, 42));
+    await app.DisposeAsync();
+    await Assert.ThrowsAsync<ObjectDisposedException>(() => app.FrameAsync(64, 18));
+  }
+
+  [Fact]
+  public async Task BrowserTodoPreservesSelectionAcrossChangesAndHandlesEmptyViews()
+  {
+    await using var app = await BrowserApplication.OpenAsync("todo", 64, 18);
+    Assert.NotNull(app);
+    Assert.Contains("1/4 complete", await Screen(app, 64));
+    Assert.Contains("Add > Café", await Screen(app, 65, "aCafé!\u007f"));
+    Assert.Contains("Café", await Screen(app, 66, "\r"));
+    Assert.Contains("2/5 complete", await Screen(app, 67, "p "));
+    Assert.Contains("Edit > Café", await Screen(app, 68, "e"));
+    Assert.Contains("Café!", await Screen(app, 69, "!\r"));
+    Assert.DoesNotContain("Café", await Screen(app, 70, "x"));
+    Assert.Contains("Café!", await Screen(app, 71, "u"));
+    Assert.DoesNotContain("Café", await Screen(app, 72, "f"));
+    Assert.Contains("Café!", await Screen(app, 73, "f"));
+    Assert.Contains("No matches", await Screen(app, 74, "/missing\r"));
+    Assert.Contains("5 matches", await Screen(app, 75, "xpec"));
+    await app.FrameAsync(75, 18, "aIgnored");
+    Assert.DoesNotContain("Ignored", await Screen(app, 76, "\u001b"));
+  }
+
+  private static async Task<string> Screen(BrowserApplication app, int width, string input = "")
+  {
+    // Changing the width forces a full frame, including cells omitted by an ANSI diff.
+    var frame = await app.FrameAsync(width, 18, input);
+    return System.Text.RegularExpressions.Regex.Replace(frame, @"\x1b\[[0-9;?]*[a-zA-Z]", "",
+        System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+  }
+
   private sealed class Module : IJSRuntime, IJSObjectReference
   {
     public object? Reference { get; private set; }

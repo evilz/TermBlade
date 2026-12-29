@@ -15,6 +15,8 @@ public sealed class FakeShell
   private bool _afterCr;
   private ITerminalOutput _output = null!;
 
+  internal bool InApplication { get; set; }
+
   public string Prompt { get; set; } = "\x1b[38;2;0;200;100mtermblade\x1b[0m \x1b[38;2;100;100;255m❯\x1b[0m ";
 
   public void RegisterCommand(ITerminalCommand command)
@@ -34,14 +36,12 @@ public sealed class FakeShell
   /// </summary>
   public async Task StartAsync()
   {
-    await _output.WriteLineAsync("\x1b[1;38;2;0;200;100m");
-    await _output.WriteLineAsync("  ╔══════════════════════════════════════════╗");
-    await _output.WriteLineAsync("  ║         🗡️  TermBlade Interactive        ║");
-    await _output.WriteLineAsync("  ║         Documentation Terminal           ║");
-    await _output.WriteLineAsync("  ╚══════════════════════════════════════════╝\x1b[0m");
-    await _output.WriteLineAsync("");
-    await _output.WriteLineAsync("  \x1b[2mType \x1b[0m\x1b[1mhelp\x1b[0m\x1b[2m to see available commands.\x1b[0m");
-    await _output.WriteLineAsync("");
+    await _output.WriteLineAsync("  \x1b[1;36mTermBlade Interactive\x1b[0m  /  WASM");
+    await _output.WriteLineAsync("  run todo        Manage a task list");
+    await _output.WriteLineAsync("  run dashboard   Navigate a selector");
+    await _output.WriteLineAsync("  run Slider      Try a gallery component");
+    await _output.WriteLineAsync("  components      List available demos");
+    await _output.WriteLineAsync("  Ctrl+C returns to this prompt. Type help for commands.");
     await _output.WriteAsync(Prompt);
   }
 
@@ -88,6 +88,7 @@ public sealed class FakeShell
             await ExecuteCommandAsync(line);
           }
 
+          if (InApplication) return;
           await _output.WriteAsync(Prompt);
           break;
 
@@ -103,6 +104,7 @@ public sealed class FakeShell
         case '\x03': // Ctrl+C
           _inputBuffer.Clear();
           await _output.WriteLineAsync("^C");
+          if (InApplication) return;
           await _output.WriteAsync(Prompt);
           break;
 

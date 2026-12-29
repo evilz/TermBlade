@@ -6,11 +6,13 @@
 
 <PageTitle>TermBlade Component Preview</PageTitle>
 
-<div class="preview-page" data-component="@Component">
+<div class="preview-page" data-component="@(Name ?? Component)">
     <div id="preview-xterm-container" class="preview-terminal-container"></div>
 </div>
 
 @code {
+    [Parameter] public string? Name { get; set; }
+
     [SupplyParameterFromQuery(Name = "component")]
     public string? Component { get; set; }
 
@@ -22,7 +24,7 @@
 
         _xterm = new XtermInterop(JS);
         await _xterm.InitReadOnlyAsync("preview-xterm-container");
-        await _xterm.WriteAsync(await ComponentPreviewService.RenderPreviewAsync(Component ?? "text"));
+        await _xterm.WriteAsync(await ComponentPreviewService.RenderPreviewAsync(Name ?? Component ?? "text"));
         await _xterm.FitAsync();
     }
 
